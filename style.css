@@ -641,3 +641,23 @@ body {
     max-width: 100%;
   }
 }
+.match-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.match-table th,
+.match-table td {
+  border: 1px solid #cbd5e1;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.match-table th {
+  background-color: #f1f5f9;
+  font-weight: 600;
+}

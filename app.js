@@ -1,3 +1,9 @@
+// Telegram Web App ni tayyorlash
+if (window.Telegram && window.Telegram.WebApp) {
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+}
+
 const SHARED_33_35_OPTIONS = [
   "A) Vestminster statuti",
   "B) Versal shartnomasi",
@@ -69,15 +75,15 @@ const OPEN_KEYS = {
   37: { a: ["bagrationlar"], b: ["aleksandr i"] },
   38: { a: ["parij tinchlik konferensiyasi", "parij konferensiyasi"], b: ["vudro vilson"] },
   39: { a: ["chju yuanchjan"], b: ["yunle", "chju di", "yunle (chju di)"] },
-  40: { a: ["mo'g'uliston", "moguliston", "mo‘g‘uliston"], b: ["ilono'tdi darasi", "ilono'tdi", "jizzax yaqinidagi ilono'tdi darasi", "ilono‘tdi darasi (jizzax yaqinida)"] },
+  40: { a: ["moguliston"], b: ["ilonotdi darasi", "ilonotdi", "jizzax yaqinidagi ilonotdi darasi"] },
   41: { a: ["lindon jonson"], b: ["buyuk jamiyat"] },
   42: { a: ["ernazarbiy", "ernazar maqsutov", "ernazarbiy (ernazar maqsutov)"], b: ["yekaterina ii"] },
-  43: { a: ["orenburg-toshkent temir yo'li", "orenburg–toshkent temir yo'li", "orenburg toshkent temir yo'li"], b: ["nikolay ii"] },
+  43: { a: ["orenburg-toshkent temir yoli", "orenburg toshkent temir yoli"], b: ["nikolay ii"] },
   44: { a: ["vladimir"], b: ["avliyo sofiya ibodatxonasi", "ayo sofiya", "avliyo sofiya"] },
   45: { a: ["aleksandriya esxata"], b: ["spitaman"] },
 };
 
-// 1-variant.docx tartibiga moslashtirilgan kalitlar (26: Sharof Rashidov, 27: yer-suv islohoti)
+// 1-variant.docx tartibiga moslashtirilgan kalitlar
 const RASCH_CLOSED_KEYS = {
   1: "C", 2: "C", 3: "A", 4: "D", 5: "D", 6: "B", 7: "D", 8: "B",
   9: "D", 10: "C", 11: "B", 12: "C", 13: "A", 14: "A", 15: "B", 16: "B",
@@ -95,20 +101,20 @@ const RASCH_OPEN_KEYS = {
   36: { a: ["genrix v"], b: ["lankasterlar"] },
   37: { a: ["oltin orda"], b: ["oq orda"] },
   38: { a: ["anton dreksler"], b: ["pivo isyoni"] },
-  39: { a: ["ma'mun ibn ma'mun", "mamun ibn mamun"], b: ["oltuntosh"] },
+  39: { a: ["mamun ibn mamun"], b: ["oltuntosh"] },
   40: { a: ["usmon xoja"], b: ["porso xojayev"] },
   41: { a: ["yazid ii"], b: ["said al-harashiy", "said al harashiy"] },
   42: { a: ["xojand"], b: ["qatvon"] },
-  43: { a: ["skobelev"], b: ["n. veryovkin-roxalskiy", "veryovkin-roxalskiy", "n veryovkin roxalskiy"] },
+  43: { a: ["skobelev"], b: ["n. veryovkin-roxalskiy", "veryovkin-roxalskiy", "n veryovkin roxalskiy", "veryovkin roxalskiy"] },
   44: { a: ["mirkomil mirsharopov"], b: ["maykop"] },
   45: { a: ["muqanna"], b: ["hamid olimjon"] },
 };
 
 const questions = [
   { id: 1, section: "closed", topic: "Qadimgi dunyo", type: "single", text: "Makedoniyalik Aleksandr ahamoniylar shohi Doro III ustidan mil. avv. 331-yilda hal qiluvchi g'alaba qozongan jangni aniqlang.", options: ["A) Gavgamela jangi", "B) Granik jangi", "C) Iss jangi", "D) Marafon jangi"] },
-  { id: 2, section: "closed", topic: "Qadimgi Rim", type: "single", text: "Qadimgi Rimga oid to‘g‘ri ma'lumotlarni aniqlang: 1) 12 ta mis lavhaga o‘yib yozilgan qonunlar forumga joylashtirilgan; 2) plebeylardan iborat qo‘shinlar Muqaddas tog‘ga ketib qolish bilan ogohlantirgan; 3) gladiatorlar janglari amfiteatrlarda bo'lib o'tgan; 4) patritsiylar 12 jadval qonunlarini qabul qilishga majbur bo‘lgan; 5) Rimning markaziy maydoni agora deb atalgan; 6) Odeon Rimning eng katta amfiteatri bo‘lgan.", options: ["A) 1, 2, 5, 6", "B) 1, 2, 3, 4", "C) 2, 3, 4, 6", "D) 1, 3, 4, 5"] },
+  { id: 2, section: "closed", topic: "Qadimgi Rim", type: "single", text: "Qadimgi Rimga oid to‘g‘ri ma'lumotlarni aniqlang:<br>1) 12 ta mis lavhaga o‘yib yozilgan qonunlar forumga joylashtirilgan;<br>2) plebeylardan iborat qo‘shinlar Muqaddas tog‘ga ketib qolish bilan ogohlantirgan;<br>3) gladiatorlar janglari amfiteatrlarda bo'lib o'tgan;<br>4) patritsiylar 12 jadval qonunlarini qabul qilishga majbur bo‘lgan;<br>5) Rimning markaziy maydoni agora deb atalgan;<br>6) Odeon Rimning eng katta amfiteatri bo‘lgan.", options: ["A) 1, 2, 5, 6", "B) 1, 2, 3, 4", "C) 2, 3, 4, 6", "D) 1, 3, 4, 5"] },
   { id: 3, section: "closed", topic: "Tarixshunoslik", type: "single", text: "Qadimgi tarixchilar va ularning asarlari to‘g‘ri juftlangan javobni aniqlang.", options: ["A) Gerodot - \"Geografiya\"; Strabon - \"Tarix\"; Kvint Kursiy Ruf - \"Makedoniyalik Aleksandr tarixi\"", "B) Gerodot - \"Tarix\"; Strabon - \"Makedoniyalik Aleksandr tarixi\"; Kvint Kursiy Ruf - \"Geografiya\"", "C) Gerodot - \"Tarix\"; Strabon - \"Geografiya\"; Kvint Kursiy Ruf - \"Makedoniyalik Aleksandr tarixi\"", "D) Gerodot - \"Tarix\"; Strabon - \"Geografiya\"; Kvint Kursiy Ruf - \"Rim tarixi\""] },
-  { id: 4, section: "closed", topic: "Xronologiya", type: "single", text: "Quyidagi voqealarni xronologik ketma-ketlikda joylashtiring: 1) Gavgamela jangi; 2) Utrext uniyasi; 3) Vladimirning xristianlikni qabul qildirishi; 4) Misrda mamluklar davlati; 5) Karlovits sulhi; 6) Otton I ning imperatorlik toji.", options: ["A) 1, 3, 6, 4, 2, 5", "B) 1, 6, 3, 2, 4, 5", "C) 1, 6, 3, 4, 2, 5", "D) 6, 1, 3, 4, 2, 5"] },
+  { id: 4, section: "closed", topic: "Xronologiya", type: "single", text: "Quyidagi voqealarni xronologik ketma-ketlikda joylashtiring:<br>1) Gavgamela jangi;<br>2) Utrext uniyasi;<br>3) Vladimirning xristianlikni qabul qildirishi;<br>4) Misrda mamluklar davlati;<br>5) Karlovits sulhi;<br>6) Otton I ning imperatorlik toji.", options: ["A) 1, 3, 6, 4, 2, 5", "B) 1, 6, 3, 2, 4, 5", "C) 1, 6, 3, 4, 2, 5", "D) 6, 1, 3, 4, 2, 5"] },
   { id: 5, section: "closed", topic: "Atamalar", type: "single", image: "images/q5.png", text: "Quyida berilgan atamalar va ularning izohi to‘g‘ri moslashtirilgan javobni toping.", options: ["A) I-a, II-d, III-g, IV-e, V-b", "B) I-c, II-d, III-e, IV-a, V-b", "C) I-c, II-d, III-g, IV-a, V-e", "D) I-c, II-g, III-b, IV-d, V-e"] },
   { id: 6, section: "closed", topic: "O'rta asrlar atamalari", type: "single", image: "images/q6.png", text: "Quyida berilgan atamalar va ularning izohi to‘g‘ri moslashtirilgan javobni toping.", options: ["A) I-d, II-c, III-e, IV-a, V-f", "B) I-g, II-c, III-b, IV-a, V-e", "C) I-d, II-g, III-e, IV-b, V-f", "D) I-d, II-c, III-b, IV-e, V-g"] },
   { id: 7, section: "closed", topic: "Tarixiy shaxs", type: "single", text: "Buyuk polyak astronomi (1473-1543); Yer Quyosh va o‘z o‘qi atrofida aylanadi, degan xulosaga kelgan shaxsni aniqlang.", options: ["A) Nikolay Kopernik", "B) Galileo Galiley", "C) Jordano Bruno", "D) Isaak Nyuton"] },
@@ -152,14 +158,77 @@ const questions = [
   { id: 45, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "Makedoniyalik Aleksandr O‘rta Osiyoda bir nechta shahar va qal'alar qurdirgan.", labelA: "a) Sirdaryo bo‘yida, Xo‘jand yaqinida barpo etilgan qal'a:", labelB: "b) Mil. avv. 328-yil kuzida Aleksandr bilan jangda qatnashgan sug‘d sarkardasi:" },
 ];
 
-// 1-variant.docx asosidagi to'liq Rasch / Mock test savollari
+// 1-variant.docx asosidagi to'liq Rasch / Mock test savollari (jadvallar bilan)
 const RASCH_QUESTIONS = [
   { id: 1, section: "closed", topic: "Qadimgi Sharq", type: "single", text: "Hukmdor va u boshqargan davlat o‘zaro nomuvofiq berilgan javobni toping.", options: ["A) Xammurapi – Bobil podshosi", "B) Ashshurbanipal – Ossuriya podshosi", "C) Sargon I – Yangi Bobil podshosi", "D) Ramzes II – Misr fir’avni"] },
-  { id: 2, section: "closed", topic: "Qadimgi Sharq hukmdorlari", type: "single", text: "Quyidagi hukmdorlarning faoliyati bilan bog‘liq ma’lumotlar to‘g‘ri ko‘rsatilgan javobni aniqlang. I. Tutmos III; II. Sargon I; III. Xammurapi. a) tarixda “Misr Napoleoni” deb atalgan; b) Akkad va Shumer shaharlarini o‘z hokimiyati ostida birlashtirgan; c) mil. avv. 1792–1750-yillarda hukmronlik qilgan; d) Falastin, Finikiya va Suriyani bo‘ysundirish yurishlarini davom ettirgan; e) qonunlari bilan tarixda nom qoldirgan; f) mil. avv. 2334–2279-yillarda hukmronlik qilgan.", options: ["A) I – a, d; II – b, f; III – c", "B) I – b, f; II – d; III – c, e", "C) I – a, d; II – b, f; III – c, e", "D) I – a, d; II – b, f; III – e"] },
+  {
+    id: 2,
+    section: "closed",
+    topic: "Qadimgi Sharq hukmdorlari",
+    type: "single",
+    text: `Quyidagi hukmdorlarning faoliyati bilan bog‘liq ma’lumotlar to‘g‘ri ko‘rsatilgan javobni aniqlang:
+    <table class="match-table">
+      <tr><th>Hukmdorlar</th><th>Ma’lumotlar</th></tr>
+      <tr><td><b>I.</b> Tutmos III</td><td><b>a)</b> tarixda “Misr Napoleoni” deb atalgan</td></tr>
+      <tr><td><b>II.</b> Sargon I</td><td><b>b)</b> Akkad va Shumer shaharlarini o‘z hokimiyati ostida birlashtirgan</td></tr>
+      <tr><td><b>III.</b> Xammurapi</td><td><b>c)</b> mil. avv. 1792–1750-yillarda hukmronlik qilgan</td></tr>
+      <tr><td></td><td><b>d)</b> Falastin, Finikiya va Suriyani bo‘ysundirish yurishlarini davom ettirgan</td></tr>
+      <tr><td></td><td><b>e)</b> qonunlari bilan tarixda nom qoldirgan</td></tr>
+      <tr><td></td><td><b>f)</b> mil. avv. 2334–2279-yillarda hukmronlik qilgan</td></tr>
+    </table>`,
+    options: ["A) I – a, d; II – b, f; III – c", "B) I – b, f; II – d; III – c, e", "C) I – a, d; II – b, f; III – c, e", "D) I – a, d; II – b, f; III – e"]
+  },
   { id: 3, section: "closed", topic: "Qadimgi Yevropa", type: "single", text: "Franklar, burgundlar kabi german qabilalari qatoriga kiruvchi qabilalarni aniqlang.", options: ["A) Langobardlar, vestgotlar", "B) Xunnlar, vestgotlar", "C) Langobardlar, slavyanlar", "D) Xunnlar, slavyanlar"] },
-  { id: 4, section: "closed", topic: "Xronologiya", type: "single", text: "Quyidagi voqealarning to‘g‘ri xronologik ketma-ketligini aniqlang. 1) Xitoyda Gomindan partiyasi tuzildi; 2) Rossiyada birinchi inqilob boshlandi; 3) Birinchi jahon urushi boshlandi; 4) Xitoyda Sinxay inqilobi boshlandi; 5) Xitoyda “Ikkinchi inqilob” bo‘ldi; 6) Eronda Muhammad Alishoh taxtdan tushirildi.", options: ["A) 6, 2, 4, 1, 5, 3", "B) 2, 6, 1, 4, 5, 3", "C) 2, 4, 6, 1, 5, 3", "D) 2, 6, 4, 1, 5, 3"] },
-  { id: 5, section: "closed", topic: "Iqtisodiy atamalar", type: "single", text: "Quyida berilgan atamalar va ularning izohi to‘g‘ri moslashtirilgan javobni toping. 1. Iqtisodiy kon’yunktura; 2. Subsidiya; 3. Investitsiya; 4. Eksport; 5. Konvertatsiya. Izohlar: a) mahsulot, xizmat yoki kapitalni o‘z mamlakatidan tashqariga chiqarish; b) qimmatli qog‘ozlar, tovarlar, xomashyo, qimmatbaho metallar va valyutalar kabi aktivlarni sotish va sotib olish mumkin bo‘lgan savdo maydonchasi; c) pul harakati, foiz stavkalari, valyuta kursi, ish haqi, ishlab chiqarish va iste’mol dinamikasi bilan tavsiflanuvchi iqtisodiyot holati; d) milliy valyutaning amaldagi kurs bo‘yicha boshqa xorijiy valyutalarga erkin va cheklanmagan miqdorda almashtirilishi; e) davlat yoki muassasa tomonidan boshqa davlat, muassasa, shaxsga ko‘rsatiladigan moliyaviy yoki moddiy yordam; f) ma’lum xarajatlarni qoplash uchun qaytarib bermaslik sharti bilan beriladigan pul mablag‘i; g) iqtisodiyotning biron-bir sohasiga uzoq muddatli kapital kiritish.", options: ["A) I – c, II – e, III – g, IV – f, V – d", "B) I – c, II – e, III – f, IV – b, V – a", "C) I – b, II – c, III – d, IV – a, V – g", "D) I – c, II – e, III – g, IV – a, V – d"] },
-  { id: 6, section: "closed", topic: "Siyosiy atamalar", type: "single", text: "Quyida berilgan atamalar va ularning izohi to‘g‘ri moslashtirilgan javobni toping. I) Anarxizm; II) Avtarkiya; III) Separatizm; IV) Rezervatsiya; V) Segregatsiya. Izohlar: a) urushda ko‘rilgan zararni qoplash uchun yengilgan davlat tomonidan g‘olib davlatga to‘lanadigan tovon; b) ajralib chiqishga intilish; ittifoqchilardan birining ularning roziligisiz dushman bilan bitim tuzishi; c) har qanday hokimiyat va davlat tuzumini rad etuvchi ta’limot; d) xalqaro muammolarni hal qilishda ishtirok etishdan bosh tortish siyosati; e) aholini majburan irqiy guruhlarga bo‘lish; f) o‘z-o‘zini ta’minlashga asoslangan, tashqi iqtisodiy aloqalardan uzilgan biqiq xo‘jalik siyosati; g) tub joy aholisining omon qolgan qismini zo‘rlab joylashtirish uchun ajratilgan hudud.", options: ["A) I – c, II – d, III – b, IV – f, V – g", "B) I – c, II – f, III – b, IV – g, V – e", "C) I – c, II – f, III – d, IV – g, V – e", "D) I – a, II – f, III – d, IV – c, V – g"] },
+  {
+    id: 4,
+    section: "closed",
+    topic: "Xronologiya",
+    type: "single",
+    text: `Quyidagi voqealarning to‘g‘ri xronologik ketma-ketligini aniqlang:<br>
+    1) Xitoyda Gomindan partiyasi tuzildi;<br>
+    2) Rossiyada birinchi inqilob boshlandi;<br>
+    3) Birinchi jahon urushi boshlandi;<br>
+    4) Xitoyda Sinxay inqilobi boshlandi;<br>
+    5) Xitoyda “Ikkinchi inqilob” bo‘ldi;<br>
+    6) Eronda Muhammad Alishoh taxtdan tushirildi.`,
+    options: ["A) 6, 2, 4, 1, 5, 3", "B) 2, 6, 1, 4, 5, 3", "C) 2, 4, 6, 1, 5, 3", "D) 2, 6, 4, 1, 5, 3"]
+  },
+  {
+    id: 5,
+    section: "closed",
+    topic: "Iqtisodiy atamalar",
+    type: "single",
+    text: `Quyida berilgan atamalar va ularning izohi to‘g‘ri moslashtirilgan javobni toping:
+    <table class="match-table">
+      <tr><th>Atamalar</th><th>Izohlar</th></tr>
+      <tr><td><b>I.</b> Iqtisodiy kon’yunktura</td><td><b>a)</b> mahsulot, xizmat yoki kapitalni o‘z mamlakatidan tashqariga chiqarish</td></tr>
+      <tr><td><b>II.</b> Subsidiya</td><td><b>b)</b> qimmatli qog‘ozlar, tovarlar, xomashyo, qimmatbaho metallar va valyutalar kabi aktivlarni sotish va sotib olish mumkin bo‘lgan savdo maydonchasi</td></tr>
+      <tr><td><b>III.</b> Investitsiya</td><td><b>c)</b> pul harakati, foiz stavkalari, valyuta kursi, ish haqi, ishlab chiqarish va iste’mol dinamikasi bilan tavsiflanuvchi iqtisodiyot holati</td></tr>
+      <tr><td><b>IV.</b> Eksport</td><td><b>d)</b> milliy valyutaning amaldagi kurs bo‘yicha boshqa xorijiy valyutalarga erkin va cheklanmagan miqdorda almashtirilishi</td></tr>
+      <tr><td><b>V.</b> Konvertatsiya</td><td><b>e)</b> davlat yoki muassasa tomonidan boshqa davlat, muassasa, shaxsga ko‘rsatiladigan moliyaviy yoki moddiy yordam</td></tr>
+      <tr><td></td><td><b>f)</b> ma’lum xarajatlarni qoplash uchun qaytarib bermaslik sharti bilan beriladigan pul mablag‘i</td></tr>
+      <tr><td></td><td><b>g)</b> iqtisodiyotning biron-bir sohasiga uzoq muddatli kapital kiritish</td></tr>
+    </table>`,
+    options: ["A) I – c, II – e, III – g, IV – f, V – d", "B) I – c, II – e, III – f, IV – b, V – a", "C) I – b, II – c, III – d, IV – a, V – g", "D) I – c, II – e, III – g, IV – a, V – d"]
+  },
+  {
+    id: 6,
+    section: "closed",
+    topic: "Siyosiy atamalar",
+    type: "single",
+    text: `Quyida berilgan atamalar va ularning izohi to‘g‘ri moslashtirilgan javobni toping:
+    <table class="match-table">
+      <tr><th>Atamalar</th><th>Izohlar</th></tr>
+      <tr><td><b>I)</b> Anarxizm</td><td><b>a)</b> urushda ko‘rilgan zararni qoplash uchun yengilgan davlat tomonidan g‘olib davlatga to‘lanadigan tovon</td></tr>
+      <tr><td><b>II)</b> Avtarkiya</td><td><b>b)</b> ajralib chiqishga intilish; ittifoqchilardan birining ularning roziligisiz dushman bilan bitim tuzishi</td></tr>
+      <tr><td><b>III)</b> Separatizm</td><td><b>c)</b> har qanday hokimiyat va davlat tuzumini rad etuvchi ta’limot</td></tr>
+      <tr><td><b>IV)</b> Rezervatsiya</td><td><b>d)</b> xalqaro muammolarni hal qilishda ishtirok etishdan bosh tortish siyosati</td></tr>
+      <tr><td><b>V)</b> Segregatsiya</td><td><b>e)</b> aholini majburan irqiy guruhlarga bo‘lish</td></tr>
+      <tr><td></td><td><b>f)</b> o‘z-o‘zini ta’minlashga asoslangan, tashqi iqtisodiy aloqalardan uzilgan biqiq xo‘jalik siyosati</td></tr>
+      <tr><td></td><td><b>g)</b> tub joy aholisining omon qolgan qismini zo‘rlab joylashtirish uchun ajratilgan hudud</td></tr>
+    </table>`,
+    options: ["A) I – c, II – d, III – b, IV – f, V – g", "B) I – c, II – f, III – b, IV – g, V – e", "C) I – c, II – f, III – d, IV – g, V – e", "D) I – a, II – f, III – d, IV – c, V – g"]
+  },
   { id: 7, section: "closed", topic: "Yangi tarix", type: "single", text: "Tarixiy shaxsni aniqlang. Tokugava sulolasining oxirgi syoguni uning foydasiga hokimiyatdan voz kechdi; uning hukmronligi rasman “Meydzi” – ma’rifatli boshqaruv deb ataldi; shu davrda Yaponiyada modernizatsiya boshlandi.", options: ["A) Tokugava Yosinobu", "B) Komey", "C) Taysyo", "D) Mutsuxito"] },
   { id: 8, section: "closed", topic: "XX asr tarixi", type: "single", text: "Tarixiy shaxsni aniqlang. Bu sarkarda o‘ttiz yildan ortiq hokimiyatda turdi; Potsdam konferensiyasi uning hukumatini fashistik davlatlar yordamida hokimiyatga kelgani uchun qoraladi; shu sababli mamlakati BMTga qabul qilinmay, yakkalanib qoldi.", options: ["A) Antoniu Salazar", "B) Fransisko Franko", "C) Benito Mussolini", "D) Xuan Karlos I"] },
   { id: 9, section: "closed", topic: "O'rta asrlar", type: "single", text: "Tarixiy davlatni aniqlang. Bu davlat hukmdori turkman va qipchoqlarni bo‘ysundirgan, Sirdaryo etaklari va Mang‘ishloq yarimorolini egallagan; uning vorislari Elarslon, Sultonshoh va Takash bu siyosatni davom ettirgan.", options: ["A) Qoraxoniylar davlati", "B) Saljuqiylar davlati", "C) G‘aznaviylar davlati", "D) Xorazmshohlar (Anushteginiylar) davlati"] },
@@ -167,24 +236,131 @@ const RASCH_QUESTIONS = [
   { id: 11, section: "closed", topic: "Turkiston tarixi", type: "single", text: "1886-yilda tasdiqlangan “Turkiston o‘lkasini idora qilish to‘g‘risidagi nizom” haqida to‘g‘ri hukmni aniqlang.", options: ["A) Zarafshon okrugi Farg‘ona viloyati tarkibiga kiritildi", "B) Turkiston yerlari, o‘rmonlari va yerosti qazilma boyliklari davlat mulki deb e’lon qilindi", "C) Qurama uyezdining nomi Xo‘jand uyezdi deb o‘zgartirildi", "D) nizomni imperator Aleksandr II tasdiqladi"] },
   { id: 12, section: "closed", topic: "Xronologiya", type: "single", text: "XIX asrda sodir bo‘lgan voqeani aniqlang.", options: ["A) Imomqulixon Toshkentni qozoqlardan ozod etdi", "B) Kebekxon pul islohotini o‘tkazdi", "C) Avliyootada Rossiyadan kelgan dehqonlarning birinchi manzilgohi paydo bo‘ldi", "D) Mahmud Torobiy qo‘zg‘oloni bo‘ldi"] },
   { id: 13, section: "closed", topic: "Mustaqil O'zbekiston", type: "single", text: "O‘zbekiston Respublikasi qachon BMTga a’zo bo‘ldi?", options: ["A) 1992-yil 2-martda", "B) 1991-yil 31-avgustda", "C) 1992-yil 8-dekabrda", "D) 2001-yil 15-iyunda"] },
-  { id: 14, section: "closed", topic: "Xronologiya", type: "single", text: "Quyidagi voqealarning xronologik ketma-ketligini aniqlang. 1) Buxoroda shayboniylar sulolasi faoliyati tugab, hokimiyat ashtarxoniylarga o‘tdi; 2) Iskandarxon Buxoro xonligi taxtiga o‘tirdi; 3) Panipat jangidan so‘ng Boburiylar davlati tashkil topdi; 4) Abdullaxon II vafotidan so‘ng Abdulmo‘minxon taxtga o‘tirdi; 5) Ivan Grozniy Hojitarxon (Astraxan) xonligini bosib oldi; 6) Bobur Samarqandni uchinchi marta qo‘lga kiritdi.", options: ["A) 6, 3, 5, 2, 4, 1", "B) 6, 3, 2, 5, 4, 1", "C) 3, 6, 5, 2, 4, 1", "D) 6, 5, 3, 2, 1, 4"] },
+  {
+    id: 14,
+    section: "closed",
+    topic: "Xronologiya",
+    type: "single",
+    text: `Quyidagi voqealarning xronologik ketma-ketligini aniqlang:<br>
+    1) Buxoroda shayboniylar sulolasi faoliyati tugab, hokimiyat ashtarxoniylarga o‘tdi;<br>
+    2) Iskandarxon Buxoro xonligi taxtiga o‘tirdi;<br>
+    3) Panipat jangidan so‘ng Boburiylar davlati tashkil topdi;<br>
+    4) Abdullaxon II vafotidan so‘ng Abdulmo‘minxon taxtga o‘tirdi;<br>
+    5) Ivan Grozniy Hojitarxon (Astraxan) xonligini bosib oldi;<br>
+    6) Bobur Samarqandni uchinchi marta qo‘lga kiritdi.`,
+    options: ["A) 6, 3, 5, 2, 4, 1", "B) 6, 3, 2, 5, 4, 1", "C) 3, 6, 5, 2, 4, 1", "D) 6, 5, 3, 2, 1, 4"]
+  },
   { id: 15, section: "closed", topic: "Xalqaro munosabatlar", type: "single", text: "Birinchi jahon urushidan keyin Millatlar Ligasi mandati bilan berilgan hududlar to‘g‘ri juftlangan javobni aniqlang.", options: ["A) Suriya va Livan – Buyuk Britaniya; Iroq – Fransiya", "B) Suriya va Livan – Fransiya; Iroq – Buyuk Britaniya", "C) Livan – Italiya; Iroq – Buyuk Britaniya", "D) Suriya – Fransiya; Iroq – Italiya"] },
   { id: 16, section: "closed", topic: "Madaniyat", type: "single", text: "XVII–XVIII asrlarda Xivada ijod qilgan usta xattotlar to‘g‘ri berilgan javobni aniqlang.", options: ["A) Muhammad Yusuf Roziy, Unsuriy, Farruxiy", "B) Muhammad Yusuf Roziy, Bobojon Sanoiy, Muhammad Rizo Oxund", "C) Bobojon Sanoiy, Hamadoniy, Utbiy", "D) Manuchehriy, Gardiziy, Muhammad Rizo Oxund"] },
   { id: 17, section: "closed", topic: "Turkiston tarixi", type: "single", text: "1868-yilda Urgut aholisining qarshiligini bostirish uchun K. P. Kaufman qo‘shin bilan yuborgan generalni aniqlang.", options: ["A) Chernyayev", "B) Abramov", "C) Romanovskiy", "D) Perovskiy"] },
   { id: 18, section: "closed", topic: "Xonliklar tarixi", type: "single", text: "Sherg‘oziyxon (1715–1727) davrida parokandaligi, ayniqsa, yaqqol namoyon bo‘lgan davlatni aniqlang.", options: ["A) Buxoro xonligi", "B) Qo‘qon xonligi", "C) Qozoq xonligi", "D) Xiva xonligi"] },
   { id: 19, section: "closed", topic: "Qadimgi Rim", type: "single", text: "Qadimgi Rimda savdo-sotiq va yig‘inlar o‘tkazilgan, 12 jadval qonunlari joylashtirilgan markaziy maydon qanday nomlangan?", options: ["A) forum", "B) agora", "C) akropol", "D) kolizey"] },
-  { id: 20, section: "closed", topic: "Sanoat inqilobi", type: "single", text: "Quyida berilgan ixtirochilar va ularning ixtirolari to‘g‘ri moslashtirilgan javobni toping. 1) Jon Key; 2) J. Xargrivs; 3) J. Uatt; 4) R. Arkrayt. Ixtirolar: a) 1733-yilda to‘quv dastgohini ixtiro qilgan; b) 1765-yilda bir yo‘la 15–18 yigirgich ishlaydigan “Jenni” mexanik urchug‘ini ixtiro qilgan; c) 1785-yilda mexanik to‘quv dastgohini yaratgan; d) bug‘ mashinasini yaratgan (1769, takomillashgani 1784); e) 1769-yilda suv yigiruv mashinasiga patent olgan, “fabrikalar otasi”; f) 1767-yilda suv g‘ildiragi bilan harakatga keltiriladigan mashina yaratgan.", options: ["A) 1 – f, 2 – b, 3 – c, 4 – e", "B) 1 – a, 2 – b, 3 – d, 4 – f", "C) 1 – a, 2 – b, 3 – d, 4 – e", "D) 1 – a, 2 – e, 3 – c, 4 – b"] },
+  {
+    id: 20,
+    section: "closed",
+    topic: "Sanoat inqilobi",
+    type: "single",
+    text: `Quyida berilgan ixtirochilar va ularning ixtirolari to‘g‘ri moslashtirilgan javobni toping:
+    <table class="match-table">
+      <tr><th>Ixtirochilar</th><th>Ixtirolar</th></tr>
+      <tr><td><b>1)</b> Jon Key</td><td><b>a)</b> 1733-yilda to‘quv dastgohini ixtiro qilgan</td></tr>
+      <tr><td><b>2)</b> J. Xargrivs</td><td><b>b)</b> 1765-yilda bir yo‘la 15–18 yigirgich ishlaydigan “Jenni” mexanik urchug‘ini ixtiro qilgan</td></tr>
+      <tr><td><b>3)</b> J. Uatt</td><td><b>c)</b> 1785-yilda mexanik to‘quv dastgohini yaratgan</td></tr>
+      <tr><td><b>4)</b> R. Arkrayt</td><td><b>d)</b> bug‘ mashinasini yaratgan (1769, takomillashgani 1784)</td></tr>
+      <tr><td></td><td><b>e)</b> 1769-yilda suv yigiruv mashinasiga patent olgan, “fabrikalar otasi”</td></tr>
+      <tr><td></td><td><b>f)</b> 1767-yilda suv g‘ildiragi bilan harakatga keltiriladigan mashina yaratgan</td></tr>
+    </table>`,
+    options: ["A) 1 – f, 2 – b, 3 – c, 4 – e", "B) 1 – a, 2 – b, 3 – d, 4 – f", "C) 1 – a, 2 – b, 3 – d, 4 – e", "D) 1 – a, 2 – e, 3 – c, 4 – b"]
+  },
   { id: 21, section: "closed", topic: "Yangi tarix", type: "single", text: "1603-yilda qirolicha Yelizaveta I ning o‘limi bilan Angliyada qaysi sulola hukmronligi yakun topgan?", options: ["A) Styuartlar", "B) Tyudorlar", "C) Plantagenetlar", "D) Lankasterlar"] },
   { id: 22, section: "closed", topic: "Buyuk geografik kashfiyotlar", type: "single", text: "1498-yilda Vasko da Gama ekspeditsiyasiga Hindistonning Kalikut portiga yetib kelishda yordam bergan arab dengizchisini aniqlang.", options: ["A) Bartolomeu Diash", "B) Amerigo Vespuchchi", "C) Fernan Magellan", "D) Ahmad ibn Majid"] },
-  { id: 23, section: "closed", topic: "Shaxslar va davlatlar", type: "single", text: "Tarixiy shaxs va uning faoliyati o‘zaro mos berilgan qatorlarni aniqlang. 1) Alptegin – G‘azna va Kobul viloyatlarini mustaqil idora etishga intilib, G‘aznaviylar davlatiga asos solgan; 2) Xammurapi – Ossuriya podsholigiga asos solgan; 3) Chandragupta I – guptalar sulolasiga asos solgan; 4) Qutbiddin Oybek – Dehli sultonligiga asos solgan; 5) Odoakr – Vizantiya imperiyasiga asos solgan; 6) Navuxodonosor II – uning davrida Yangi Bobil podsholigi ravnaq cho‘qqisiga erishgan; 7) Sarduri I – Urartu davlatiga asos solgan.", options: ["A) 1, 2, 3, 4, 6", "B) 1, 3, 5, 6, 7", "C) 2, 3, 4, 6, 7", "D) 1, 3, 4, 6, 7"] },
+  {
+    id: 23,
+    section: "closed",
+    topic: "Shaxslar va davlatlar",
+    type: "single",
+    text: `Tarixiy shaxs va uning faoliyati o‘zaro mos berilgan qatorlarni aniqlang:
+    <table class="match-table">
+      <tr><th>№</th><th>Shaxs</th><th>Faoliyat</th></tr>
+      <tr><td><b>1</b></td><td>Alptegin</td><td>G‘azna va Kobul viloyatlarini mustaqil idora etishga intilib, G‘aznaviylar davlatiga asos solgan</td></tr>
+      <tr><td><b>2</b></td><td>Xammurapi</td><td>Ossuriya podsholigiga asos solgan</td></tr>
+      <tr><td><b>3</b></td><td>Chandragupta I</td><td>guptalar sulolasiga asos solgan</td></tr>
+      <tr><td><b>4</b></td><td>Qutbiddin Oybek</td><td>Dehli sultonligiga asos solgan</td></tr>
+      <tr><td><b>5</b></td><td>Odoakr</td><td>Vizantiya imperiyasiga asos solgan</td></tr>
+      <tr><td><b>6</b></td><td>Navuxodonosor II</td><td>uning davrida Yangi Bobil podsholigi ravnaq cho‘qqisiga erishgan</td></tr>
+      <tr><td><b>7</b></td><td>Sarduri I</td><td>Urartu davlatiga asos solgan</td></tr>
+    </table>`,
+    options: ["A) 1, 2, 3, 4, 6", "B) 1, 3, 5, 6, 7", "C) 2, 3, 4, 6, 7", "D) 1, 3, 4, 6, 7"]
+  },
   { id: 24, section: "closed", topic: "Buxoro xonligi", type: "single", text: "Buxoro xonligida yer egaligining qaysi shakli davlatdan yer sotib olish orqali qaror topgan?", options: ["A) Mulki xolis", "B) Suyurg‘ol", "C) Vaqf", "D) Amlok"] },
   { id: 25, section: "closed", topic: "Buxoro xonligi", type: "single", text: "Buxoro xonligida xonning shaxsan o‘ziga tegishli “mulki xos” yerlaridan olingan daromad nimaga sarflangan?", options: ["A) qo‘shinni saqlash va qurol-yarog‘ xarajatlariga", "B) xonning xarajatlariga hamda vaqflarga xayr-ehson uchun", "C) davlat xazinasiga xiroj sifatida", "D) sug‘orish inshootlari qurilishiga"] },
   { id: 26, section: "closed", topic: "Tarixiy shaxs", type: "single", text: "Tarixiy shaxsni aniqlang. Ikkinchi jahon urushi qatnashchisi bo‘lgan bu arbob 1949–1950-yillarda Yozuvchilar uyushmasi raisi bo‘lgan. U “Bo‘rondan kuchli”, “Qudratli to‘lqin”, “G‘oliblar” romanlari muallifi. 1950-yilda Oliy Kengash Rayosati raisi, 1959-yildan umrining oxirigacha O‘zbekiston KP MK birinchi kotibi bo‘lgan. Toshkent metropoliteni uning tashabbusi bilan qurilgan.", options: ["A) Usmon Yusupov", "B) Amin Niyozov", "C) Sharof Rashidov", "D) Inomjon Usmonxo‘jayev"] },
-  { id: 27, section: "closed", topic: "Sovet davri", type: "single", text: "Turkistonda o‘tkazilgan yer-suv islohotining birinchi bosqichi nimalarga qaratilgan edi? 1) boy-quloq xo‘jaliklarini tugatish va ko‘chmanchi aholini o‘troq holatga o‘tkazishga; 2) vaqf yerlarini diniy muassasalarga qaytarib berishga; 3) katta yer egaligini yo‘qotib, yerlarni yersiz va kam yerli dehqonlar, batraklar, chorakorlar o‘rtasida mehnat normalari bo‘yicha taqsimlashga; 4) dehqon xo‘jaliklarini kolxozlarga birlashtirishga; 5) Rossiya imperiyasi mustamlakachilik siyosatining ayrim sarqitlarini tugatishga; 6) diniy yetakchilarning ta’sirini kuchaytirishga.", options: ["A) 1, 3, 5", "B) 1, 2, 3", "C) 3, 4, 5", "D) 1, 5, 6"] },
+  {
+    id: 27,
+    section: "closed",
+    topic: "Sovet davri",
+    type: "single",
+    text: `Turkistonda o‘tkazilgan yer-suv islohotining birinchi bosqichi nimalarga qaratilgan edi?<br>
+    1) boy-quloq xo‘jaliklarini tugatish va ko‘chmanchi aholini o‘troq holatga o‘tkazishga;<br>
+    2) vaqf yerlarini diniy muassasalarga qaytarib berishga;<br>
+    3) katta yer egaligini yo‘qotib, yerlarni yersiz va kam yerli dehqonlar, batraklar, chorakorlar o‘rtasida mehnat normalari bo‘yicha taqsimlashga;<br>
+    4) dehqon xo‘jaliklarini kolxozlarga birlashtirishga;<br>
+    5) Rossiya imperiyasi mustamlakachilik siyosatining ayrim sarqitlarini tugatishga;<br>
+    6) diniy yetakchilarning ta’sirini kuchaytirishga.`,
+    options: ["A) 1, 3, 5", "B) 1, 2, 3", "C) 3, 4, 5", "D) 1, 5, 6"]
+  },
   { id: 28, section: "closed", topic: "Madaniyat", type: "single", text: "BMT binosi peshtoqiga yozilgan “Odam bolalari ibtidoda bir gavhardan bino bo‘lganligi tufayli yaxlit bir vujud kabidirlar...” degan so‘zlar muallifi va asarini aniqlang.", options: ["A) Jaloliddin Rumiy – “Masnaviyi ma’naviy”", "B) Amir Xusrav Dehlaviy – “Xamsa”", "C) Yusuf Xos Hojib – “Qutadg‘u bilig”", "D) Sa’diy Sheroziy – “Guliston”"] },
-  { id: 29, section: "closed", topic: "Adabiyot", type: "single", text: "Quyida berilgan mualliflar va ularning asarlari to‘g‘ri moslashtirilgan javobni toping. 1) Kibriyo Qahhorova; 2) Piter Abrahams; 3) L. Tolstoy; 4) A. Chexov. Asarlar: a) “Olchazor”; b) “Bolalik”; c) “Chorak asr hamnafas”; d) “Qabrdagi gulchambar”; e) “Dengiz bo‘risi”; f) “Oqqush ko‘li”.", options: ["A) 1 – c, 2 – f, 3 – e, 4 – a", "B) 1 – c, 2 – d, 3 – b, 4 – a", "C) 1 – e, 2 – d, 3 – b, 4 – f", "D) 1 – c, 2 – d, 3 – e, 4 – f"] },
-  { id: 30, section: "closed", topic: "Allomalar", type: "single", text: "Quyida berilgan mualliflar va ularning asarlari to‘g‘ri moslashtirilgan javobni toping. 1) Hakim at-Termiziy; 2) Mahmud Zamaxshariy; 3) Abu Ali ibn Sino; 4) Abu Nasr Forobiy. Asarlar: a) “Kitob haqiqat al-odamiya”; b) “Vorislik huquqi ilmi bo‘yicha mashq”; c) “Risolatun fi taqsim al-mavjudot”; d) “Fozil odamlar shahri”; e) “Saydana”; f) “Ihyou ulumid-din”.", options: ["A) 1 – a, 2 – b, 3 – c, 4 – d", "B) 1 – a, 2 – b, 3 – e, 4 – c", "C) 1 – f, 2 – b, 3 – c, 4 – d", "D) 1 – a, 2 – d, 3 – e, 4 – c"] },
-  { id: 31, section: "closed", topic: "Jahon adabiyoti", type: "single", text: "Quyida berilgan mualliflar va ularning asarlari to‘g‘ri moslashtirilgan javobni toping. 1) Jek London; 2) Viktor Gyugo; 3) Bernard Shou; 4) Jyul Vern. Asarlar: a) “Mayor Barbara”; b) “Don Kixot”; c) “Kapitan Grant bolalari”; d) “Dengiz bo‘risi”; e) “Dahshatli yil”; f) “Romeo va Julyetta”.", options: ["A) 1 – d, 2 – e, 3 – a, 4 – c", "B) 1 – d, 2 – e, 3 – c, 4 – b", "C) 1 – e, 2 – a, 3 – b, 4 – c", "D) 1 – d, 2 – e, 3 – a, 4 – b"] },
+  {
+    id: 29,
+    section: "closed",
+    topic: "Adabiyot",
+    type: "single",
+    text: `Quyida berilgan mualliflar va ularning asarlari to‘g‘ri moslashtirilgan javobni toping:
+    <table class="match-table">
+      <tr><th>Mualliflar</th><th>Asarlar</th></tr>
+      <tr><td><b>1)</b> Kibriyo Qahhorova</td><td><b>a)</b> “Olchazor”</td></tr>
+      <tr><td><b>2)</b> Piter Abrahams</td><td><b>b)</b> “Bolalik”</td></tr>
+      <tr><td><b>3)</b> L. Tolstoy</td><td><b>c)</b> “Chorak asr hamnafas”</td></tr>
+      <tr><td><b>4)</b> A. Chexov</td><td><b>d)</b> “Qabrdagi gulchambar”</td></tr>
+      <tr><td></td><td><b>e)</b> “Dengiz bo‘risi”</td></tr>
+      <tr><td></td><td><b>f)</b> “Oqqush ko‘li”</td></tr>
+    </table>`,
+    options: ["A) 1 – c, 2 – f, 3 – e, 4 – a", "B) 1 – c, 2 – d, 3 – b, 4 – a", "C) 1 – e, 2 – d, 3 – b, 4 – f", "D) 1 – c, 2 – d, 3 – e, 4 – f"]
+  },
+  {
+    id: 30,
+    section: "closed",
+    topic: "Allomalar",
+    type: "single",
+    text: `Quyida berilgan mualliflar va ularning asarlari to‘g‘ri moslashtirilgan javobni toping:
+    <table class="match-table">
+      <tr><th>Allomalar</th><th>Asarlar</th></tr>
+      <tr><td><b>1)</b> Hakim at-Termiziy</td><td><b>a)</b> “Kitob haqiqat al-odamiya”</td></tr>
+      <tr><td><b>2)</b> Mahmud Zamaxshariy</td><td><b>b)</b> “Vorislik huquqi ilmi bo‘yicha mashq”</td></tr>
+      <tr><td><b>3)</b> Abu Ali ibn Sino</td><td><b>c)</b> “Risolatun fi taqsim al-mavjudot”</td></tr>
+      <tr><td><b>4)</b> Abu Nasr Forobiy</td><td><b>d)</b> “Fozil odamlar shahri”</td></tr>
+      <tr><td></td><td><b>e)</b> “Saydana”</td></tr>
+      <tr><td></td><td><b>f)</b> “Ihyou ulumid-din”</td></tr>
+    </table>`,
+    options: ["A) 1 – a, 2 – b, 3 – c, 4 – d", "B) 1 – a, 2 – b, 3 – e, 4 – c", "C) 1 – f, 2 – b, 3 – c, 4 – d", "D) 1 – a, 2 – d, 3 – e, 4 – c"]
+  },
+  {
+    id: 31,
+    section: "closed",
+    topic: "Jahon adabiyoti",
+    type: "single",
+    text: `Quyida berilgan mualliflar va ularning asarlari to‘g‘ri moslashtirilgan javobni toping:
+    <table class="match-table">
+      <tr><th>Mualliflar</th><th>Asarlar</th></tr>
+      <tr><td><b>1)</b> Jek London</td><td><b>a)</b> “Mayor Barbara”</td></tr>
+      <tr><td><b>2)</b> Viktor Gyugo</td><td><b>b)</b> “Don Kixot”</td></tr>
+      <tr><td><b>3)</b> Bernard Shou</td><td><b>c)</b> “Kapitan Grant bolalari”</td></tr>
+      <tr><td><b>4)</b> Jyul Vern</td><td><b>d)</b> “Dengiz bo‘risi”</td></tr>
+      <tr><td></td><td><b>e)</b> “Dahshatli yil”</td></tr>
+      <tr><td></td><td><b>f)</b> “Romeo va Julyetta”</td></tr>
+    </table>`,
+    options: ["A) 1 – d, 2 – e, 3 – a, 4 – c", "B) 1 – d, 2 – e, 3 – c, 4 – b", "C) 1 – e, 2 – a, 3 – b, 4 – c", "D) 1 – d, 2 – e, 3 – a, 4 – b"]
+  },
   { id: 32, section: "closed", topic: "Fan tarixi", type: "single", text: "I. Nyutondan boshlangan mexanikaga asoslangan dunyoqarash inqirozga yuz tutdi. Bunga … kashf etilishi katta turtki bo‘ldi. Nuqtalar o‘rniga mos javobni toping.", options: ["A) bug‘ mashinasi va telegraf", "B) elektron va radioaktivlik", "C) gravitatsiya va optika qonunlari", "D) qon aylanish va hujayra"] },
   { id: 33, section: "matching", topic: "Moslashtirish (33–35)", type: "matching", text: "Qaysi voqea natijasida “Amerika respublikalari xalqaro ittifoqi” tuzilgan?", options: RASCH_SHARED_33_35_OPTIONS },
   { id: 34, section: "matching", topic: "Moslashtirish (33–35)", type: "matching", text: "Qaysi shartnoma bilan Turkiyaning urushdan keyingi chegaralari belgilanib, mustaqilligi tan olindi?", options: RASCH_SHARED_33_35_OPTIONS },
@@ -310,8 +486,9 @@ const exportJsonBtn = document.getElementById("export-json-btn");
 function normalizeText(value) {
   return String(value || "")
     .toLowerCase()
-    .replace(/[öo’ʻ`‘ʼ]/g, (ch) => (ch === "ö" ? "o" : ch === "o" ? "o" : "'"))
-    .replace(/[ğg]/g, (ch) => (ch === "ğ" ? "g" : "g"))
+    .replace(/[’ʻ`‘ʼ']/g, "")
+    .replace(/ö/g, "o")
+    .replace(/ğ/g, "g")
     .replace(/[–—−-]/g, "-")
     .replace(/[“”".,;()]/g, " ")
     .replace(/\s+/g, " ")
@@ -525,7 +702,7 @@ function render() {
     counterEl.textContent = "0 / 0-savol";
     topicEl.textContent = "Mavzu";
     progressFill.style.width = "0%";
-    qText.textContent = "Ushbu bo‘lim bo‘yicha savollar topilmadi.";
+    qText.innerHTML = "Ushbu bo‘lim bo‘yicha savollar topilmadi.";
     optContainer.innerHTML = "";
     mapContainer.innerHTML = "";
     return;
@@ -535,7 +712,8 @@ function render() {
   counterEl.textContent = `${currentIndex + 1} / ${activeQuestions.length}-savol`;
   topicEl.textContent = q.topic;
   progressFill.style.width = `${((currentIndex + 1) / activeQuestions.length) * 100}%`;
-  qText.textContent = `${q.id}. ${q.text}`;
+  // Jadvallar chiroyli chiqishi uchun innerHTML ishlatildi
+  qText.innerHTML = `${q.id}. ${q.text}`;
 
   optContainer.innerHTML = "";
 
@@ -675,6 +853,7 @@ function finishTest() {
   if (window.Telegram && window.Telegram.WebApp) {
     try {
       window.Telegram.WebApp.sendData(JSON.stringify(resultRecord));
+      window.Telegram.WebApp.close();
     } catch (err) {
       console.error("Telegram sendData xatoligi:", err);
     }
