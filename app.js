@@ -655,7 +655,7 @@ function finishTest() {
   const config = MODE_CONFIG[currentMode] || MODE_CONFIG.cert;
   const maxTotal = config.rawScale ? SCORING_RULES.totalMax : res.maxScore;
 
-  saveMyResult({
+  const resultRecord = {
     user: currentUser ? currentUser.login : "guest",
     userName: currentUser ? currentUser.name : "Mehmon",
     mode: currentMode,
@@ -667,7 +667,18 @@ function finishTest() {
     rawTotal: res.rawTotal,
     maxTotal,
     binaryVector: res.binaryVector,
-  });
+  };
+
+  saveMyResult(resultRecord);
+
+  // Telegram Web App orqali botga (@leo_msa_bot) natijani yuborish
+  if (window.Telegram && window.Telegram.WebApp) {
+    try {
+      window.Telegram.WebApp.sendData(JSON.stringify(resultRecord));
+    } catch (err) {
+      console.error("Telegram sendData xatoligi:", err);
+    }
+  }
 
   if (config.rawScale) {
     resultSummary.innerHTML =
