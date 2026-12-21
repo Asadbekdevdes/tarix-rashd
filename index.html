@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarix Rasch Testi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Kirish (Login) oynasi -->
+  <div id="login-modal" class="modal">
+    <div class="modal-card login-card">
+      <div class="logo login-logo">T</div>
+      <h2>Tarix Rasch Testiga kirish</h2>
+      <p class="subtitle">Davom etish uchun login va parolingizni kiriting</p>
+
+      <form id="login-form" class="login-form">
+        <div class="input-group">
+          <label for="login-input">Login</label>
+          <input
+            id="login-input"
+            type="text"
+            class="short-input"
+            placeholder="Masalan: islomjon"
+            autocomplete="username"
+            required
+          />
+        </div>
+        <div class="input-group">
+          <label for="password-input">Parol</label>
+          <input
+            id="password-input"
+            type="password"
+            class="short-input"
+            placeholder="Parolni kiriting"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <p id="login-error" class="login-error hidden">Login yoki parol noto‘g‘ri!</p>
+        <button type="submit" class="btn btn-primary login-btn">Testni boshlash →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Yuqori panel -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div>
+        <h1>Tarix Rasch Testi</h1>
+        <span class="subtitle">Tarix fanidan tayyorlov portali</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div id="timer-box" class="timer-box hidden">
+        <span class="timer-label">Qolgan vaqt:</span>
+        <span id="timer" class="timer">60:00</span>
+      </div>
+
+      <div class="profile-box">
+        <div class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+          </svg>
+        </div>
+        <span id="student-name-badge" class="profile-name">Xush kelibsiz</span>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm hidden">Chiqish</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login'dan keyingi bosh menyu (Dashboard) -->
+  <section id="dashboard-view" class="dashboard-view hidden">
+    <div class="dashboard-grid">
+      <button type="button" class="menu-card" data-mode="cert">Milliy sertifikat test</button>
+      <button type="button" class="menu-card" data-mode="topic">Mavzulashtirilgan test</button>
+      <button type="button" class="menu-card" data-mode="attestation">Attestatsiya test</button>
+      <button type="button" class="menu-card" data-mode="terms">Asarlar va atamalar test</button>
+      <button type="button" class="menu-card" data-mode="guides">Qo‘llanmalar</button>
+      <button type="button" class="menu-card" data-mode="results">Natijalarim</button>
+      <button type="button" class="menu-card menu-card-wide" data-mode="rasch">Rasch mock test</button>
+    </div>
+  </section>
+
+  <!-- Qo'llanmalar bo'limi -->
+  <section id="guides-view" class="section-view hidden">
+    <div class="section-header">
+      <div>
+        <h2>Qo‘llanmalar</h2>
+        <p class="subtitle">Milliy sertifikat, attestatsiya va manba tahlili bo‘yicha materiallar</p>
+      </div>
+      <button type="button" class="btn btn-secondary back-home-btn">Bosh menyuga qaytish</button>
+    </div>
+    <div id="guides-list" class="guides-list"></div>
+  </section>
+
+  <!-- Natijalarim bo'limi -->
+  <section id="results-view" class="section-view hidden">
+    <div class="section-header">
+      <div>
+        <h2>Natijalarim</h2>
+        <p class="subtitle">Joriy foydalanuvchi bo‘yicha saqlangan urinishlar va Rasch eksporti</p>
+      </div>
+      <div class="section-actions">
+        <button id="export-json-btn" type="button" class="btn btn-secondary">JSON yuklab olish</button>
+        <button type="button" class="btn btn-primary back-home-btn">Bosh menyuga qaytish</button>
+      </div>
+    </div>
+    <div id="results-list" class="results-list"></div>
+  </section>
+
+  <!-- Asosiy test oynasi -->
+  <main id="exam-layout" class="layout hidden">
+    <section class="main-panel">
+      <div class="exam-top-bar">
+        <button type="button" class="btn btn-secondary btn-sm back-home-btn">← Bosh menyu</button>
+        <span id="mode-indicator" class="tag">Milliy sertifikat test</span>
+      </div>
+
+      <div id="topic-toolbar" class="topic-toolbar hidden">
+        <label for="topic-select">Mavzuni tanlang:</label>
+        <select id="topic-select" class="short-input topic-select"></select>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="question-counter">1 / 45-savol</span>
+          <span id="topic-tag" class="tag">Mavzu</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="passage-box" class="passage hidden">
+        <h3 id="passage-title"></h3>
+        <p id="passage-text"></p>
+      </div>
+
+      <article class="card">
+        <p id="question-text" class="question-text"></p>
+        <div id="options-container" class="options"></div>
+      </article>
+
+      <div class="actions">
+        <button id="prev-btn" class="btn btn-secondary" type="button">← Oldingi</button>
+        <button id="flag-btn" class="btn btn-flag" type="button">⚑ Shubhali</button>
+        <button id="next-btn" class="btn btn-primary" type="button">Keyingi →</button>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <h3>Savollar xaritasi</h3>
+      <div id="question-map" class="map-grid"></div>
+      <div class="legend">
+        <span><i class="dot dot-current"></i> Joriy</span>
+        <span><i class="dot dot-answered"></i> Belgilangan</span>
+        <span><i class="dot dot-flagged"></i> Shubhali</span>
+      </div>
+      <button id="finish-btn" class="btn btn-finish" type="button">Testni yakunlash</button>
+    </aside>
+  </main>
+
+  <!-- Natija oynasi -->
+  <div id="result-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Test yakunlandi</h2>
+      <p id="result-summary" class="result-summary"></p>
+      <div class="modal-actions">
+        <button id="restart-btn" class="btn btn-primary" type="button">Qayta ishlash</button>
+        <button id="modal-home-btn" class="btn btn-secondary" type="button">Bosh menyu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
