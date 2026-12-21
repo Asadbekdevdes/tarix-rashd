@@ -802,6 +802,3 @@ logoutBtn?.addEventListener("click", () => {
   hideAllViews();
   loginModal?.classList.remove("hidden");
 });
-```[cite: 35, 36]
-
-Eslatma: `1-variant.docx` ichida javob kalitlari keltirilmagani sababli `RASCH_CLOSED_KEYS` (jumladan 26- va 27-savollar bo‘yicha) yakuniy tekshiruvda kalitlar varaqasi bilan yana bir bor solishtirib qo‘yilsa, Rasch ballari yanada aniq chiqadi[cite: 35, 36].
