@@ -73,18 +73,28 @@
     </div>
   </header>
 
-  <!-- Login'dan keyingi bosh menyu (Dashboard) -->
+ <!-- Login'dan keyingi bosh menyu (Dashboard) -->
   <section id="dashboard-view" class="dashboard-view hidden">
     <div class="dashboard-grid">
-      <button type="button" class="menu-card" data-mode="cert">Milliy sertifikat test</button>
-      <button type="button" class="menu-card" data-mode="topic">Mavzulashtirilgan test</button>
-      <button type="button" class="menu-card" data-mode="attestation">Attestatsiya (1-variant)</button>
-      <button type="button" class="menu-card" data-mode="attestation2">Attestatsiya (2-variant)</button>
+      <button type="button" class="menu-card" data-folder="cert">Milliy sertifikat test</button>
+      <button type="button" class="menu-card" data-folder="attestation">Attestatsiya test</button>
+      <button type="button" class="menu-card" data-folder="topic">Mavzulashtirilgan test</button>
       <button type="button" class="menu-card" data-mode="terms">Asarlar va atamalar test</button>
       <button type="button" class="menu-card" data-mode="guides">Qo‘llanmalar</button>
       <button type="button" class="menu-card" data-mode="results">Natijalarim</button>
-      <button type="button" class="menu-card" data-mode="rasch">Rasch mock test</button>
     </div>
+  </section>
+
+  <!-- Katalog (ichki papkalar / variantlar) bo'limi -->
+  <section id="folder-view" class="section-view hidden">
+    <div class="section-header">
+      <div>
+        <h2 id="folder-title">Katalog</h2>
+        <p id="folder-subtitle" class="subtitle">Kerakli variant yoki bo‘limni tanlang</p>
+      </div>
+      <button type="button" class="btn btn-secondary back-home-btn">← Bosh menyu</button>
+    </div>
+    <div id="folder-grid" class="dashboard-grid"></div>
   </section>
 
   <!-- Qo'llanmalar bo'limi -->
@@ -178,6 +188,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

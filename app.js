@@ -658,6 +658,30 @@ const MODE_CONFIG = {
   guides: { label: "Qo‘llanmalar", durationSec: 0, hasTimer: false, rawScale: false },
   results: { label: "Natijalarim", durationSec: 0, hasTimer: false, rawScale: false },
 };
+// Katalog (papka) tuzilmasi — yangi variant/folder qo'shish uchun shu yerga qo'shiladi
+const CATALOG_FOLDERS = {
+  cert: {
+    title: "Milliy sertifikat test",
+    subtitle: "Milliy sertifikat variantini tanlang",
+    items: [
+      { label: "Milliy sertifikat (1-variant)", mode: "cert" },
+      { label: "Rasch mock test (2-variant)", mode: "rasch" },
+    ],
+  },
+  attestation: {
+    title: "Attestatsiya test",
+    subtitle: "Attestatsiya variantini tanlang",
+    items: [
+      { label: "Attestatsiya (1-variant)", mode: "attestation" },
+      { label: "Attestatsiya (2-variant)", mode: "attestation2" },
+    ],
+  },
+  topic: {
+    title: "Mavzulashtirilgan test",
+    subtitle: "Kerakli mavzuni tanlang",
+    dynamicTopics: true,
+  },
+};
 
 let currentMode = "dashboard";
 let selectedTopic = "ALL";
@@ -705,6 +729,10 @@ const examLayout = document.getElementById("exam-layout");
 const topicToolbar = document.getElementById("topic-toolbar");
 const topicSelect = document.getElementById("topic-select");
 const exportJsonBtn = document.getElementById("export-json-btn");
+const folderView = document.getElementById("folder-view");
+const folderTitle = document.getElementById("folder-title");
+const folderSubtitle = document.getElementById("folder-subtitle");
+const folderGrid = document.getElementById("folder-grid");
 
 function escapeAttr(str) {
   return String(str || "")
@@ -834,12 +862,44 @@ function renderResults() {
 
 function hideAllViews() {
   dashboardView?.classList.add("hidden");
+  folderView?.classList.add("hidden");
   guidesView?.classList.add("hidden");
   resultsView?.classList.add("hidden");
   examLayout?.classList.add("hidden");
   topicToolbar?.classList.add("hidden");
   timerBox?.classList.add("hidden");
 }
+
+function openFolder(folderKey) {
+  const folder = CATALOG_FOLDERS[folderKey];
+  if (!folder) return;
+
+  stopTimer();
+  hideAllViews();
+  folderTitle.textContent = folder.title;
+  folderSubtitle.textContent = folder.subtitle;
+
+  let items = folder.items || [];
+  if (folder.dynamicTopics) {
+    const topics = [...new Set(questions.map((q) => q.topic))];
+    items = [
+      { label: "Barcha mavzular", mode: "topic", topic: "ALL" },
+      ...topics.map((t) => ({ label: t, mode: "topic", topic: t })),
+    ];
+  }
+
+  folderGrid.innerHTML = items
+    .map(
+      (item) =>
+        `<button type="button" class="menu-card" data-mode="${escapeAttr(item.mode)}" ${
+          item.topic ? `data-topic="${escapeAttr(item.topic)}"` : ""
+        }>${item.label}</button>`
+    )
+    .join("");
+
+  folderView?.classList.remove("hidden");
+}
+function showDashboard() {
 
 function showDashboard() {
   stopTimer();
@@ -1121,10 +1181,24 @@ function finishTest() {
   }
 }
 
-// Dashboard tugmalari
+// Asosiy menyu tugmalari (katalog yoki to'g'ridan-to'g'ri bo'lim)
 dashboardView?.addEventListener("click", (e) => {
   const card = e.target.closest(".menu-card");
   if (!card) return;
+  if (card.dataset.folder) {
+    openFolder(card.dataset.folder);
+    return;
+  }
+  openSection(card.dataset.mode);
+});
+
+// Ichki katalog (folder) tugmalari
+folderGrid?.addEventListener("click", (e) => {
+  const card = e.target.closest(".menu-card");
+  if (!card) return;
+  if (card.dataset.topic) {
+    selectedTopic = card.dataset.topic;
+  }
   openSection(card.dataset.mode);
 });
 
