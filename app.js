@@ -59,8 +59,6 @@ const CLOSED_KEYS = {
   9: "A", 10: "D", 11: "D", 12: "B", 13: "D", 14: "A", 15: "B", 16: "A",
   17: "A", 18: "D", 19: "C", 20: "C", 21: "B", 22: "D", 23: "A", 24: "C",
   25: "C", 26: "B", 27: "D", 28: "B", 29: "D", 30: "C", 31: "B", 32: "B",
-  101: "A",
-  102: "A",
 };
 
 const MATCHING_KEYS = {
@@ -107,6 +105,14 @@ const RASCH_OPEN_KEYS = {
   43: { a: ["skobelev"], b: ["n. veryovkin-roxalskiy", "veryovkin-roxalskiy", "n veryovkin roxalskiy", "veryovkin roxalskiy"] },
   44: { a: ["mirkomil mirsharopov"], b: ["maykop"] },
   45: { a: ["muqanna"], b: ["hamid olimjon"] },
+};
+
+// ATTESTATSIYA 1-VARIANT KALITLARI (1–35)
+const ATTESTATION_KEYS = {
+  1: "B", 2: "C", 3: "D", 4: "A", 5: "B", 6: "C", 7: "C", 8: "A", 9: "C", 10: "D",
+  11: "C", 12: "B", 13: "C", 14: "B", 15: "D", 16: "C", 17: "B", 18: "A", 19: "D", 20: "B",
+  21: "D", 22: "B", 23: "A", 24: "A", 25: "C", 26: "A", 27: "D", 28: "B", 29: "C", 30: "B",
+  31: "A", 32: "A", 33: "D", 34: "D", 35: "A"
 };
 
 const questions = [
@@ -376,33 +382,91 @@ const RASCH_QUESTIONS = [
   { id: 45, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "VIII asrning ikkinchi yarmida Movarounnahrda xalifalikka qarshi katta qo‘zg‘olon ko‘tarildi.", labelA: "a) “Oq kiyimlilar” qo‘zg‘oloniga boshchilik qilgan shaxsni yozing.", labelB: "b) “Muqanna” dramasini yozgan o‘zbek shoirini yozing." },
 ];
 
+// ATTESTATSIYA 1-VARIANT (35 ta to'liq savol)
 const ATTESTATION_QUESTIONS = [
+  { id: 1, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "O‘zaro moslikni aniqlang.<br>1. Xlodvig<br>2. Karl Martell<br>3. Buyuk Karl<br><br>a) Yetti kun davom etgan Puate jangida arablarning hujumini to‘xtatgan.<br>b) Rim zodagonlarining isyoni davrida papa Lev III ni himoya qilib, imperator deb e’lon qilingan.<br>c) Frank qabilalarini birlashtirib, qirollikka asos solgan va xristianlikni qabul qilgan.<br>d) Fransiyada Kapetinglar sulolasiga asos solgan.<br>e) Angliyada Qizil va Oq gullar urushi davrida taxt uchun kurashgan.", options: ["A) 1-c, 2-b, 3-a", "B) 1-c, 2-a, 3-b", "C) 1-a, 2-c, 3-b", "D) 1-b, 2-a, 3-c"] },
+  { id: 2, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Quyidagi asarlardan Muhammad ibn Muso al-Xorazmiyga tegishlilarini aniqlang.<br>1) «Kitob at-tafhim»;<br>2) «Usturlob yordamida azimutni aniqlash haqida kitob»;<br>3) «Yetti iqlimni hisoblash haqida»;<br>4) «Usturlob bilan ishlash haqida kitob»;<br>5) «Saydana»;<br>6) «Hisob al-hind».", options: ["A) 1, 4, 6", "B) 3, 4, 6", "C) 2, 4, 6", "D) 2, 4, 5"] },
+  { id: 3, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Quyidagi voqealarni xronologik ketma-ketlikda belgilang.<br>1) Buxoro Xalq Sovet Respublikasi e’lon qilindi;<br>2) Turkiston ASSR tashkil topdi;<br>3) O‘zbekiston SSR tashkil etilganligi to‘g‘risida deklaratsiya imzolandi;<br>4) Xorazm Xalq Sovet Respublikasi tashkil etildi.", options: ["A) 2, 4, 3, 1", "B) 2, 1, 4, 3", "C) 4, 2, 1, 3", "D) 2, 4, 1, 3"] },
+  { id: 4, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Miloddan avvalgi 621-yilda Afinada xalq boshqaruvini bekor qilgan, «siyoh qolib qon bilan yozilgan» deb ta’riflangan qonunlarni kim yaratgan?", options: ["A) Drakont", "B) Likurg", "C) Kleysfen", "D) Pisistrat"] },
+  { id: 5, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Ispaniyada 1936-1939-yillardagi fuqarolar urushi qanday oqibat bilan yakunlandi?", options: ["A) Hokimiyat monarxiyaga qaytarilib, Ispaniyada konstitutsiyaviy qirollik tiklandi", "B) Falangistlar g‘alaba qozonib, Franko rejimi o‘rnatildi va u mamlakatni yana o‘ttiz yil boshqardi", "C) Respublikachilar g‘alaba qozonib, Germaniya va Italiya qo‘shinlari mamlakatdan chiqarildi", "D) Mamlakat SSSR yordamida sotsialistik respublikaga aylantirildi"] },
+  { id: 6, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Ismoil Somoniyning Safforiylar davlatiga barham berishi natijasida qanday o‘zgarish yuz berdi?", options: ["A) Akasi Nasr I mag‘lub etilib, butun Movarounnahr yagona hokimiyat ostida birlashtirildi", "B) Xorazm Somoniylar davlatiga qo‘shib olinib, Urganch yangi poytaxt deb e’lon qilindi", "C) Butun Movarounnahr va Xuroson yagona davlat tarkibida birlashtirilib, Buxoro poytaxtga aylantirildi", "D) Taroz shahri zabt etilib, dashtliklarga qaqshatqich zarba berildi va davlat chegaralari shimolga kengaydi"] },
+  { id: 7, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Fransiya prezidenti Jak Shirak hukumati o‘tkazgan islohotlarni aniqlang.<br>1) Ish haftasi 35 soatgacha qisqartirildi;<br>2) Tashqi siyosatda yagona Yevropani vujudga keltirish siyosati davom ettirildi;<br>3) Milliylashtirilgan korxonalar egalariga qaytarila boshlandi;<br>4) Yirik banklar va sanoat guruhlari milliylashtirildi;<br>5) Immigratsiya cheklandi;<br>6) Yirik sarmoyadorlarga solinadigan soliqlar kamaytirildi.", options: ["A) 1, 2, 5, 6", "B) 1, 2, 3, 5", "C) 2, 3, 5, 6", "D) 1, 2, 3, 6"] },
+  { id: 8, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Lamansh ostidagi Yevrotunnel ochilgan 1994-yilda Fransiya prezidenti kim edi?", options: ["A) Fransua Mitteran", "B) Valeri Jiskar d’Esten", "C) Jorj Pompidu", "D) Jak Shirak"] },
+  { id: 9, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Quyidagilar orasidan nomuvofiqlikka yo‘l qo‘yilgan javobni aniqlang.", options: ["A) Mahmud Chag‘miniy - «Mulaxxas fi-l-hay’a»", "B) Abu Nasr Forobiy - «As-siyosat al-madaniyya»", "C) Nizomulmulk - «Qutadg‘u bilig»", "D) Istaxriy - «Kitob masolik va-l-mamolik»"] },
+  { id: 10, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Mirzo Ulug‘bek davrida Samarqandda faoliyat yuritgan olimlar va ularning faoliyatini o‘zaro moslashtiring.<br>1. Ali Qushchi | 2. G‘iyosiddin Jamshid | 3. Muhammad Havofiy | 4. Iso Usturlobiy<br><br>a) 1473-yilda Istanbulga borib, rasadxona qurgan.<br>b) Rasadxonada Sharqdagi eng katta astronomik o‘lchov asbobi - ulkan sekstantni o‘rnatishda yordam bergan.<br>c) Ulug‘bek madrasasining birinchi mudarrisi bo‘lgan.<br>d) Rasadxona uchun astronomik o‘lchov asboblarini yasagan usta.<br>e) Mahmud Chag‘miniyning «Mulaxxas» asariga sharh yozgan.", options: ["A) 1-c, 2-b, 3-a, 4-d", "B) 1-a, 2-d, 3-c, 4-b", "C) 1-b, 2-a, 3-c, 4-d", "D) 1-a, 2-b, 3-c, 4-d"] },
+  { id: 11, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Portugaliyada 1974-yilda diktatura tuzumi ag‘darilgach, hokimiyatga kelgan Milliy qutqaruv kengashiga kim boshchilik qildi?", options: ["A) Mariu Suaresh", "B) Antonio Eanish", "C) Antonio de Spinola", "D) Marselu Kaetanu"] },
   {
-    id: 101,
+    id: 12,
     section: "closed",
-    topic: "Pedagogika va metodika",
+    topic: "Attestatsiya 1-variant",
     type: "single",
-    text: "Tarix darsida manba tahlili topshirig‘i o‘quvchida qaysi ko‘nikmani ustuvor rivojlantiradi?",
-    options: [
-      "A) Dalilni tanqidiy solishtirish va xulosa chiqarish",
-      "B) Faqat sanalarni mexanik yodlash",
-      "C) Xarita chizig‘ini ko‘chirish",
-      "D) Glossariy ko‘chirish",
-    ],
+    text: `Quyidagi jadvaldan shaxs va uning faoliyati to‘g‘ri berilgan qatorlarni toping:
+    <table class="match-table">
+      <tr><th>№</th><th>Shaxs</th><th>Faoliyati</th></tr>
+      <tr><td>1</td><td>Spartak</td><td>Kapuyadagi gladiatorlik maktabidan qochib, Vezuviy tog‘idagi qoyaga chiqib olgan frakiyalik qul</td></tr>
+      <tr><td>2</td><td>Sezar</td><td>Mil. avv. 71-yilda Spartak qo‘shinini mag‘lub etgan Rim sarkardasi</td></tr>
+      <tr><td>3</td><td>Krass</td><td>Galliyadagi zafarli urushdan so‘ng Rubikon daryosidan kechib o‘tgan</td></tr>
+      <tr><td>4</td><td>Pompey</td><td>Krass halok bo‘lgach, hokimiyat uchun Sezarning asosiy raqibiga aylangan</td></tr>
+      <tr><td>5</td><td>Solon</td><td>Qarzdorlarni qul qilishni bekor qilgan Afina hukmdori</td></tr>
+      <tr><td>6</td><td>Perikl</td><td>Mil. avv. 594-yilda Afinada aristokratiya o‘rniga demokratiyani joriy etgan</td></tr>
+    </table>`,
+    options: ["A) 1, 5, 6", "B) 1, 4, 5", "C) 2, 4, 5", "D) 1, 4, 6"]
   },
   {
-    id: 102,
+    id: 13,
     section: "closed",
-    topic: "O'zbekiston tarixi",
+    topic: "Attestatsiya 1-variant",
     type: "single",
-    text: "Amir Temur saltanatida devonbegi lavozimi asosan qaysi sohaga mas’ul bo‘lgan?",
-    options: [
-      "A) Moliya, soliq va davlat hujjatlari",
-      "B) Faqat elchilik protokoli",
-      "C) Shaharsozlik nazorati",
-      "D) Harbiy razvedka",
-    ],
+    text: `Saljuqiylar va g‘aznaviylar davriga oid jadvalni tahlil qilib, sabab va natija to‘g‘ri berilgan qatorlarni aniqlang:
+    <table class="match-table">
+      <tr><th>№</th><th>SABAB</th><th>NATIJA</th></tr>
+      <tr><td>1</td><td>1055-yilda xalifa al-Qoim To‘g‘rulbekni tan olib, uning nomiga xutba o‘qitdi</td><td>Bog‘dod xalifaligi g‘aznaviylarga qaram bo‘lib qoldi</td></tr>
+      <tr><td>2</td><td>Muhammad Shayboniyxon Movarounnahrni bosib oldi</td><td>Eron safaviylar davlatiga xavf tug‘ildi</td></tr>
+      <tr><td>3</td><td>Salohiddin Ayyubiy 1187-yilda Quddusni egalladi</td><td>Birinchi salib yurishi boshlandi</td></tr>
+      <tr><td>4</td><td>1071-yilda Manskert jangida saljuqiylar g‘alaba qozondi</td><td>Kichik Osiyoga turklarning kirib kelishi kuchaydi</td></tr>
+      <tr><td>5</td><td>Dandanaqon jangida Ma’sud G‘aznaviy mag‘lubiyatga uchradi</td><td>Xurosonda saljuqiylar hukmronligi o‘rnatilib, To‘g‘rulbek hukmdor deb tan olindi</td></tr>
+      <tr><td>6</td><td>1017-yilda Xorazmshoh Ma’mun II saroy fitnasi tufayli o‘ldirildi</td><td>Mahmud G‘aznaviy Xorazmni bosib olib, Oltintoshni noib qildi</td></tr>
+    </table>`,
+    options: ["A) 1, 2, 4, 6", "B) 1, 4, 5, 6", "C) 2, 4, 5, 6", "D) 1, 2, 5, 6"]
   },
+  { id: 14, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Nuqtalar o‘rnida tushirib qoldirilgan shahar nomlarini aniqlang.<br>Chernyayev qo‘shinlari 1864-yilda 1. ______ ni, 1865-yilda 2. ______ ni, general Kaufman esa 1868-yilda 3. ______ ni egalladi.", options: ["A) 1 - Chimkent, 2 - Toshkent, 3 - Buxoro", "B) 1 - Chimkent, 2 - Toshkent, 3 - Samarqand", "C) 1 - Chimkent, 2 - Jizzax, 3 - Samarqand", "D) 1 - Toshkent, 2 - Chimkent, 3 - Samarqand"] },
+  { id: 15, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Quyidagi ma’lumotlarni tahlil qilib, Eyler-Venn diagrammasiga mos keladigan javoblarni aniqlang (I - Somoniylar, II - Safforiylar, III - Umumiy).<br>a) Davlat poytaxti Buxoro shahri bo‘lgan;<br>b) Hukmdoriga Bog‘dod xalifasi al-Mu’tazid tomonidan hukmdorlik yorlig‘i yoki farmoni yuborilgan;<br>c) Davlatiga Ismoil Somoniy tomonidan barham berilgan;<br>d) Movarounnahrda hokimiyat Nasr I qo‘liga o‘tgach vujudga kelgan;<br>e) Xuroson hududini o‘z tarkibiga olgan;<br>f) Nasr I davrida Xurosonni boshqargan.", options: ["A) I - a, f; II - c, d; III - b, e", "B) I - d, e; II - c, f; III - a, b", "C) I - a, d; II - e, f; III - b, c", "D) I - a, d; II - c, f; III - b, e"] },
+  { id: 16, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Amir Temur davrida viloyat, tuman va shaharlarda moliya ishlarini yurituvchi uchta vazirning vazifalariga KIRMAYDIGAN faoliyatni aniqlang.", options: ["A) Soliqlardan tushgan mablag‘larni navkarlar o‘rtasida taqsimlash", "B) Egasiz mulklarni boshqarish", "C) Sug‘orish inshootlarini qurish va suv taqsimotini nazorat qilish", "D) Xiroj miqdorini belgilash va uni yig‘ish"] },
+  { id: 17, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Qadimgi sivilizatsiyalar va ularga oid ma’lumotlarni o‘zaro moslashtiring.<br>1. Misr | 2. Mesopotamiya | 3. Xitoy | 4. Hindiston<br><br>a) Fir’avn Tutmos III davrida Suriya, Falastin va Finikiya bosib olingan.<br>b) Mil. avv. XIII asrda Ramzes II davrida Xettlar bilan Kadesh jangi bo‘lgan.<br>c) Mil. avv. 525-yilda Fors podshosi Kambiz II tomonidan bosib olingan.<br>d) Hukmdor Sargon I tarixda birinchi muntazam qo‘shin tuzgan.<br>e) Podsho Nabuxodonosor II Quddusni bosib olgan, Bobil eng qudratli davlatga aylangan.<br>f) Mil. avv. 612-yilda Bobil va Midiya birlashib, Nineviyani egallagan.<br>g) Hukmdor Sin Shixuandi mamlakatni viloyatlarga bo‘lib boshqargan.<br>h) U-Di hukmronlik qilgan davr Xan davlati tarixida «Oltin davr» hisoblanadi.<br>i) Ashoka hukmronligi davrida Mauriya davlati gullab-yashnagan.<br>j) Tutanxamon taxminan 8-9 yoshida taxtga o‘tirgan.", options: ["A) 1-a,b,j; 2-c,d,e,f; 3-g,h; 4-i", "B) 1-a,b,c,j; 2-d,e,f; 3-g,h; 4-i", "C) 1-a,b,c,j; 2-d,e; 3-f,g,h; 4-i", "D) 1-a,b,c; 2-d,e,f; 3-g,h,j; 4-i"] },
+  { id: 18, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "O‘zbekistonda 1993-yil 7-mayda ta’sis etilgan orden qaysi?", options: ["A) «Sog‘lom avlod uchun»", "B) «Mustaqillik»", "C) «El-yurt hurmati»", "D) «Amir Temur»"] },
+  { id: 19, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "2025-yil 17-iyunda «Markaziy Osiyo - Xitoy» formatidagi ikkinchi sammit qaysi shaharda bo‘lib o‘tdi?", options: ["A) Dushanbe", "B) Sian", "C) Samarqand", "D) Ostona"] },
+  { id: 20, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Amir Temur davrida olingan soliqlarga oid to‘g‘ri ma’lumotlarni belgilang.<br>1) Harbiy yurishlar vaqtida mag‘lub etilgan aholidan «sari shumor» (jizya) solig‘i olingan;<br>2) Mag‘lub etilgan aholidan olinadigan soliq «avorizot» deb atalgan;<br>3) Harbiy safarbarlik e’lon qilingan paytda xazinaga favqulodda «avorizot» solig‘i yig‘ilgan;<br>4) Favqulodda soliq «sari shumor» nomi bilan yig‘ilgan.", options: ["A) 1 va 4", "B) 1 va 3", "C) 2 va 3", "D) 2 va 4"] },
+  { id: 21, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Hindiston va Pokiston Shanxay hamkorlik tashkilotiga to‘laqonli a’zo sifatida qaysi sammitda qabul qilingan?", options: ["A) 2016-yil Toshkent sammitida", "B) 2003-yil Moskva sammitida", "C) 2005-yil Ostona sammitida", "D) 2017-yil Ostona sammitida"] },
+  { id: 22, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Xiva xoni Muhammad Rahimxon I faoliyati bilan bog‘liq to‘g‘ri ma’lumotlarni belgilang.<br>1) Afg‘onistonda ikkinchi marta hokimiyat tepasiga kelgan Shoh Mahmudga yordam berdi;<br>2) «Majburiyatlar akti» imzolangan paytda Xivada hukmronlik qilgan;<br>3) 1811-yilda qoraqalpoqlarni to‘liq Xiva xonligiga bo‘ysundirdi;<br>4) 5 tanobgacha yer berilgan xo‘jaliklar yiliga 3 tillo soliq to‘lagan.", options: ["A) 2 va 4", "B) 1 va 3", "C) 2 va 3", "D) 1 va 4"] },
+  { id: 23, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Yunon-fors urushlari davrida Kserksning flot qoldiqlari bilan Yunonistonni tark etishiga bevosita sabab bo‘lgan voqeani aniqlang.", options: ["A) Yunon shahar-davlatlari birlashgan flotining tor Salamin bo‘g‘ozida forslarni mag‘lub etishi", "B) Miltiad boshchiligidagi yunonlarning Marafon jangida g‘alaba qozonishi", "C) Yunonlar va forslar o‘rtasida Plateya yonida quruqlikda jang bo‘lib o‘tishi", "D) Sparta podshosi Leonid boshchiligidagi yunonlarning Fermopil darasida qahramonlarcha halok bo‘lishi"] },
+  { id: 24, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Mirzo Ulug‘bek tomonidan bunyod etilgan inshootlarni aniqlang.<br>1) Sherdor madrasasi; 2) Samarqanddagi madrasa; 3) G‘ijduvondagi madrasa; 4) Buxorodagi madrasa; 5) Gur-i Amir maqbarasi; 6) Bibixonim jome masjidi; 7) Samarqand rasadxonasi.", options: ["A) 2, 3, 4, 7", "B) 1, 2, 4, 7", "C) 3, 4, 6, 7", "D) 2, 4, 5, 7"] },
+  { id: 25, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Quyida berilgan tarixiy voqealar to‘g‘ri xronologik ketma-ketlikda joylashtirilgan javobni aniqlang.<br>1) O‘zbekistonda Konstitutsiyaviy referendum o‘tkazildi.<br>2) Shavkat Mirziyoyev Prezident etib saylandi.<br>3) «Harakatlar strategiyasi» e’lon qilindi.<br>4) «Taraqqiyot strategiyasi» qabul qilindi.<br>5) Prezidentning muddatidan oldingi saylovi o‘tkazildi.", options: ["A) 2, 3, 1, 4, 5", "B) 2, 4, 3, 1, 5", "C) 2, 3, 4, 1, 5", "D) 2, 3, 4, 5, 1"] },
+  { id: 26, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Anushteginiy Otsizga «Xorazm viloyati va unga qo‘shib olingan hamda olinadigan g‘arbiy, sharqiy chegaralardagi viloyatlarning hukmdori» sifatida tan oluvchi yorliqni qaysi xalifa yuborgan?", options: ["A) Al-Muqtafi", "B) Al-Muqtadir", "C) An-Nosir", "D) Al-Qoim"] },
+  { id: 27, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Quyidagi atamalarni izohi bilan to‘g‘ri moslashtiring.<br>1. protektorat | 2. mandat | 3. anshlyus<br><br>a) kuchli davlat himoyasiga o‘tgan, tashqi siyosati va mudofaasi shu davlat qo‘lida bo‘lgan qaram hudud;<br>b) Millatlar Ligasi tomonidan g‘olib davlatga mag‘lub davlat mustamlakalarini boshqarish huquqining berilishi;<br>c) mag‘lub davlatning g‘olib davlatga to‘laydigan tovoni;<br>d) bir davlatning boshqa davlat hududini o‘ziga qo‘shib olishi.", options: ["A) 1-b, 2-a, 3-d", "B) 1-d, 2-b, 3-a", "C) 1-a, 2-d, 3-b", "D) 1-a, 2-b, 3-d"] },
+  { id: 28, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Quyida keltirilgan Afrika davlatlari orasidan 1960-yilda mustaqillikka erishganlarini aniqlang.<br>1) Nigeriya; 2) Jazoir; 3) Angola; 4) Kongo (Belgiya Kongosi); 5) Senegal; 6) Gana; 7) Mali.", options: ["A) 1, 3, 5, 7", "B) 1, 4, 5, 7", "C) 1, 2, 4, 7", "D) 3, 4, 5, 7"] },
+  { id: 29, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "2024-2026-yillarga Orolni qutqarish xalqaro jamg‘armasi Prezidenti etib kim saylangan?", options: ["A) Emomali Rahmon", "B) Shavkat Mirziyoyev", "C) Qosim-Jomart To‘qayev", "D) Sadir Japarov"] },
+  { id: 30, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Quyida berilgan tarixiy voqealar to‘g‘ri xronologik ketma-ketlikda joylashtirilgan javobni aniqlang.<br>1) O‘zbekiston BMTga a’zo bo‘ldi.<br>2) O‘zbekiston Respublikasi Konstitutsiyasi qabul qilindi.<br>3) Milliy valyuta so‘m muomalaga kiritildi.<br>4) O‘zbekistonda birinchi Prezident saylovi o‘tkazildi.<br>5) O‘zbekistonning davlat mustaqilligi e’lon qilindi.", options: ["A) 5, 1, 4, 2, 3", "B) 5, 4, 1, 2, 3", "C) 5, 4, 2, 1, 3", "D) 4, 5, 1, 2, 3"] },
+  {
+    id: 31,
+    section: "closed",
+    topic: "Attestatsiya 1-variant",
+    type: "single",
+    text: `Barcha ma’lumotlarni tahlil qilib, to‘g‘ri va noto‘g‘ri hukmlar uyg‘unligi berilgan javobni aniqlang:
+    <table class="match-table">
+      <tr><th>t/r</th><th>Ma’lumot</th></tr>
+      <tr><td>1</td><td>Rossiya-Yaponiya urushi Portsmut shartnomasi bilan yakunlandi.</td></tr>
+      <tr><td>2</td><td>Ikkinchi Bolqon urushi London shartnomasi bilan yakunlandi.</td></tr>
+      <tr><td>3</td><td>Antikomintern pakti tuzilgach, Yaponiya 1937-yilda Xitoyga hujum boshladi.</td></tr>
+      <tr><td>4</td><td>Birinchi Bolqon urushi Buxarest shartnomasi bilan yakunlandi.</td></tr>
+      <tr><td>5</td><td>Fransiya-Xitoy urushi Tyanszin shartnomasi bilan yakunlandi.</td></tr>
+      <tr><td>6</td><td>Rossiya-Eron urushi Turkmanchoy shartnomasi bilan yakunlandi.</td></tr>
+    </table>`,
+    options: ["A) 1-to‘g‘ri, 2-noto‘g‘ri; 3-to‘g‘ri, 4-noto‘g‘ri; 5-to‘g‘ri, 6-to‘g‘ri", "B) 1-to‘g‘ri, 2-to‘g‘ri; 3-to‘g‘ri, 4-noto‘g‘ri; 5-noto‘g‘ri, 6-to‘g‘ri", "C) 1-to‘g‘ri, 2-noto‘g‘ri; 3-noto‘g‘ri, 4-noto‘g‘ri; 5-to‘g‘ri, 6-noto‘g‘ri", "D) 1-noto‘g‘ri, 2-noto‘g‘ri; 3-to‘g‘ri, 4-to‘g‘ri; 5-to‘g‘ri, 6-noto‘g‘ri"]
+  },
+  { id: 32, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Mamlakatlar va ularga oid ma’lumotlarni o‘zaro moslashtiring.<br>1. Marokash | 2. Tunis | 3. Sudan | 4. Litva<br><br>a) Ikki jahon urushi oralig‘ida milliy ozodlik qahramoni Abdul Karim bo‘lgan.<br>b) Ikki jahon urushi oralig‘ida milliy ozodlik qahramoni Xabib Burg‘iba bo‘lgan.<br>c) 1969-yilda hokimiyat tepasiga Jafar Nimeyri kelgan, poytaxti Xartum.<br>d) Mustaqillikni tiklash uchun «Sayudis» harakati kurash olib borgan.<br>e) Samore Ture asir olinib, Gabonga surgun qilingan.<br>f) Xristo Botev halok bo‘lgan kun mamlakatda xotira kuni sifatida nishonlanadi.", options: ["A) 1-a, 2-b, 3-c, 4-d", "B) 1-a, 2-c, 3-b, 4-d", "C) 1-a, 2-d, 3-c, 4-b", "D) 1-b, 2-a, 3-c, 4-d"] },
+  { id: 33, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Suv inshootlari va ularga oid ma’lumotlarni o‘zaro moslashtiring.<br>1) Tuyatortar kanali | 2) Xoja Ka’ab kanali | 3) Qozonariq | 4) Ulug‘nahr arig‘i<br><br>a) Amir Shohmurod davrida Urgut tumanini sug‘organ.<br>b) Abdullaxon II davrida Sangzor daryosidan Jizzax vohasiga suv chiqargan.<br>c) Abdullaxon II davrida Somonjuq dashtini obodonlashtirish uchun qazilgan.<br>d) 1868-1871-yillarda qazilgan, Farg‘ona vodiysidagi eng katta sug‘orish arig‘i.", options: ["A) 1-d, 2-c, 3-a, 4-b", "B) 1-c, 2-b, 3-a, 4-d", "C) 1-b, 2-d, 3-a, 4-c", "D) 1-b, 2-c, 3-a, 4-d"] },
+  { id: 34, section: "closed", topic: "Attestatsiya 1-variant", type: "single", image: "images/att_v1_q34.png", text: "Xaritada raqamlar bilan ko‘rsatilgan davlatlarni ular haqidagi ma’lumotlar bilan to‘g‘ri moslashtiring.<br>a) 1982-yilda ingliz qo‘shinlari Folklend orollariga hujum qilishni boshlagan;<br>b) 1933-yil yanvarda natsional-sotsialistik ishchi partiyasi hokimiyatga kelgan;<br>c) 1939-yil 17-sentyabrda hududiga sovet qo‘shinlari kiritilgan;<br>d) 1958-yilda De Goll prezident etib saylangan;", options: ["A) 1-a, 2-c, 3-b, 4-d", "B) 1-a, 2-b, 3-d, 4-c", "C) 1-c, 2-d, 3-b, 4-a", "D) 1-a, 2-d, 3-b, 4-c"] },
+  { id: 35, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Turkiston (Qo‘qon) muxtoriyatining 1918-yil fevralda tugatilishi natijasida o‘lkada nima yuz berdi?", options: ["A) Sovet hokimiyatiga qarshi qurolli kurash boshlandi", "B) Madaminbek boshchiligida Farg‘ona muvaqqat hukumati tuzildi", "C) Turkiston ASSR tashkil topib, o‘lka yagona respublikaga aylandi", "D) Buxoro amiri taxtdan voz kechdi"] },
 ];
 
 const TERMS_QUESTION_IDS = [5, 6, 14, 19, 27];
@@ -428,7 +492,7 @@ const GUIDES_DATA = [
 const MODE_CONFIG = {
   cert: { label: "Milliy sertifikat test", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch: { label: "Rasch mock test", durationSec: 60 * 60, hasTimer: true, rawScale: true },
-  attestation: { label: "Attestatsiya test", durationSec: 45 * 60, hasTimer: true, rawScale: false },
+  attestation: { label: "Attestatsiya test (1-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: false },
   topic: { label: "Mavzulashtirilgan test", durationSec: 60 * 60, hasTimer: false, rawScale: false },
   terms: { label: "Asarlar va atamalar test", durationSec: 30 * 60, hasTimer: false, rawScale: false },
   guides: { label: "Qo‘llanmalar", durationSec: 0, hasTimer: false, rawScale: false },
@@ -793,7 +857,14 @@ function evaluateTest() {
   const binaryVector = [];
 
   const isRasch = currentMode === "rasch";
-  const closedKeyMap = isRasch ? RASCH_CLOSED_KEYS : CLOSED_KEYS;
+  const isAttestation = currentMode === "attestation";
+
+  const closedKeyMap = isRasch
+    ? RASCH_CLOSED_KEYS
+    : isAttestation
+    ? ATTESTATION_KEYS
+    : CLOSED_KEYS;
+
   const matchingKeyMap = isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
   const openKeyMap = isRasch ? RASCH_OPEN_KEYS : OPEN_KEYS;
 
