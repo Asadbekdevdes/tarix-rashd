@@ -115,6 +115,14 @@ const ATTESTATION_KEYS = {
   31: "A", 32: "A", 33: "D", 34: "D", 35: "A"
 };
 
+// ATTESTATSIYA 2-VARIANT KALITLARI (1–35)
+const ATTESTATION_V2_KEYS = {
+  1: "D", 2: "B", 3: "C", 4: "C", 5: "A", 6: "C", 7: "A", 8: "B", 9: "D", 10: "A",
+  11: "A", 12: "D", 13: "B", 14: "D", 15: "A", 16: "B", 17: "C", 18: "A", 19: "B", 20: "C",
+  21: "A", 22: "B", 23: "D", 24: "B", 25: "C", 26: "D", 27: "D", 28: "C", 29: "B", 30: "D",
+  31: "B", 32: "A", 33: "C", 34: "C", 35: "A"
+};
+
 const questions = [
   { id: 1, section: "closed", topic: "Qadimgi dunyo", type: "single", text: "Makedoniyalik Aleksandr ahamoniylar shohi Doro III ustidan mil. avv. 331-yilda hal qiluvchi g'alaba qozongan jangni aniqlang.", options: ["A) Gavgamela jangi", "B) Granik jangi", "C) Iss jangi", "D) Marafon jangi"] },
   { id: 2, section: "closed", topic: "Qadimgi Rim", type: "single", text: "Qadimgi Rimga oid to‘g‘ri ma'lumotlarni aniqlang:<br>1) 12 ta mis lavhaga o‘yib yozilgan qonunlar forumga joylashtirilgan;<br>2) plebeylardan iborat qo‘shinlar Muqaddas tog‘ga ketib qolish bilan ogohlantirgan;<br>3) gladiatorlar janglari amfiteatrlarda bo'lib o'tgan;<br>4) patritsiylar 12 jadval qonunlarini qabul qilishga majbur bo‘lgan;<br>5) Rimning markaziy maydoni agora deb atalgan;<br>6) Odeon Rimning eng katta amfiteatri bo‘lgan.", options: ["A) 1, 2, 5, 6", "B) 1, 2, 3, 4", "C) 2, 3, 4, 6", "D) 1, 3, 4, 5"] },
@@ -469,6 +477,157 @@ const ATTESTATION_QUESTIONS = [
   { id: 35, section: "closed", topic: "Attestatsiya 1-variant", type: "single", text: "Turkiston (Qo‘qon) muxtoriyatining 1918-yil fevralda tugatilishi natijasida o‘lkada nima yuz berdi?", options: ["A) Sovet hokimiyatiga qarshi qurolli kurash boshlandi", "B) Madaminbek boshchiligida Farg‘ona muvaqqat hukumati tuzildi", "C) Turkiston ASSR tashkil topib, o‘lka yagona respublikaga aylandi", "D) Buxoro amiri taxtdan voz kechdi"] },
 ];
 
+// ATTESTATSIYA 2-VARIANT (35 ta to'liq savol, rasmli savollar va jadvallar bilan)
+const ATTESTATION_V2_QUESTIONS = [
+  {
+    id: 1,
+    section: "closed",
+    topic: "Attestatsiya 2-variant",
+    type: "single",
+    image: "images/att_v2_q1.png",
+    text: "Quyidagi ma’lumotlarni tahlil qilib, Eyler–Venn diagrammasiga mos keladigan javoblarni aniqlang.<br>a) Hukmdorlari Hindiston boburiylari bilan elchi almashgan;<br>b) Hukmdori Imomqulixon 1619-yilda Rossiyaga elchi Odambiyni yuborgan;<br>c) Hukmdori Muhammad Shayboniyxon Xo‘ja Ahmad Yassaviy maqbarasini ta’mirlatgan;<br>d) Hasanxo‘ja Nisoniyning «Muzakkiri ahbob» asari shu sulola hukmdoriga atab yozilgan;<br>e) Hukmdori Subxonqulixon 1688-yilda Xivani Buxoro tasarrufiga olgan;<br>f) Hukmdorlari Usmoniy sultonlari bilan elchilik aloqalari o‘rnatgan.",
+    options: ["A) I – b, d; II – c, e; III – a, f", "B) I – a, c; II – b, e; III – d, f", "C) I – c, d; II – a, e; III – b, f", "D) I – c, d; II – b, e; III – a, f"]
+  },
+  { id: 2, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "2025-yil mart oyida chegara masalasi bo‘yicha kelishuvga erishgan davlatlarni aniqlang.", options: ["A) O‘zbekiston va Afg‘oniston", "B) Qirg‘iziston va Tojikiston", "C) Tojikiston va Turkmaniston", "D) Qozog‘iston va Turkmaniston"] },
+  {
+    id: 3,
+    section: "closed",
+    topic: "Attestatsiya 2-variant",
+    type: "single",
+    image: "images/att_v2_q3.png",
+    text: "Xaritada raqamlar bilan ko‘rsatilgan davlatlarni ular haqidagi ma’lumotlar bilan to‘g‘ri moslashtiring.<br>a) 1960-yil oktyabrda mustaqillikka erishgan;<br>b) 1962-yil 18-martdagi Evian bitimiga ko‘ra mustaqilligi tan olingan;<br>c) 1922-yil fevralda Buyuk Britaniya protektoratni bekor qilib, to‘liq mustaqillikni tan olgan;<br>d) 1994-yilda birinchi qora tanli prezident Nelson Mandela saylangan;",
+    options: ["A) 1-c, 2-b, 3-d, 4-a", "B) 1-a, 2-b, 3-c, 4-d", "C) 1-c, 2-b, 3-a, 4-d", "D) 1-c, 2-d, 3-a, 4-b"]
+  },
+  { id: 4, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Quyidagi asarlardan Ahmad Farg‘oniyga tegishlilarini aniqlang.<br>1) «Samoviy harakatlar va umumiy ilmi nujum»;<br>2) «Fozil odamlar shahri»;<br>3) «Yetti iqlimni hisoblash haqida»;<br>4) «Al-qonun fit-tib»;<br>5) «Zij»;<br>6) «Al-Farg‘oniy jadvallari».", options: ["A) 1, 2, 6", "B) 3, 5, 6", "C) 1, 3, 6", "D) 1, 3, 5"] },
+  { id: 5, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Qaysi ashtarxoniy hukmdor davrida Qashqadaryodan Qarshi cho‘liga va Qoshqo‘rg‘onda kanal qazilgan?", options: ["A) Imomqulixon", "B) Abdulazizxon", "C) Subxonqulixon", "D) Nodir Muhammad"] },
+  { id: 6, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Fors podshosi Doro I faoliyatiga oid to‘g‘ri ma’lumotni aniqlang.", options: ["A) Misrni bosib olib, o‘z davlati tarkibiga qo‘shgan va XXVII sulolaga asos solgan", "B) Yangi Bobil davlatiga barham berib, Opis jangida Nabonidni mag‘lub etgan", "C) Mamlakatni satrapliklarga bo‘lgan, «darik» tangasini zarb ettirgan va «Shoh yo‘li»ga asos solgan", "D) Qonunlarni mamlakatning barcha shaharlaridagi tosh ustunlarga yozdirgan"] },
+  { id: 7, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Shayboniylar davrida quyidagi soliqlardan qaysi biri qo‘shin ta’minoti bilan bog‘liq EMAS?", options: ["A) Alaf puli – bedazorlardan undirilgan soliq", "B) To‘gar – qo‘shin ta’minoti uchun undirilgan soliq", "C) Oshlig‘ – askarlar oziq-ovqati va ot-tuyalar yem-xashagi uchun undirilgan soliq", "D) Ixrojot – xon saroyi, boshqaruv tuzilmasi va harbiy kuchlarni ta’minlash uchun yig‘ilgan soliqlar to‘plami"] },
+  { id: 8, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Miloddan avvalgi VI asrda Yangi Bobilning Fors davlati tomonidan bosib olinishiga olib kelgan voqeani aniqlang.", options: ["A) Doro I ning Yunonistonga qarshi harbiy yurishlar boshlashi", "B) Kir II ning Opis jangida podsho Nabonid qo‘shinini mag‘lub etishi", "C) Kir II ning Lidiya podshosi Krezni mag‘lub etishi", "D) Nabuxodonosor II ning Quddusni bosib olishi"] },
+  { id: 9, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "2025-yil aprel oyida ilk bor Yevropa Ittifoqi va Markaziy Osiyo davlatlari sammiti qaysi shaharda bo‘lib o‘tdi?", options: ["A) Brussel", "B) Toshkent", "C) Ostona", "D) Samarqand"] },
+  { id: 10, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Quyida berilgan tarixiy voqealar to‘g‘ri xronologik ketma-ketlikda joylashtirilgan javobni aniqlang.<br>1) ShHT Xartiyasi Sankt-Peterburg sammitida imzolandi.<br>2) «Shanxay beshligi» vujudga keldi.<br>3) Toshkent sammitida savdo-iqtisodiy hamkorlikni rivojlantirishga alohida e’tibor berildi.<br>4) O‘zbekiston «Shanxay forumi»ga to‘la huquqli a’zo bo‘lib, tashkilot ShHT deb ataldi.<br>5) Moskva sammitida ShHT gerbi va bayrog‘i qabul qilindi.", options: ["A) 2, 4, 1, 5, 3", "B) 2, 4, 5, 1, 3", "C) 4, 2, 1, 5, 3", "D) 2, 4, 1, 3, 5"] },
+  { id: 11, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Qoraqalpoqlar tomonidan qurilgan shaharlarga oid to‘g‘ri ma’lumotlarni belgilang.<br>1) Qo‘ng‘irot Amudaryoning chap qirg‘og‘ida qurilgan.<br>2) Qo‘ng‘irot Amudaryoning o‘ng qirg‘og‘ida qurilgan;<br>3) Chimboy Amudaryoning o‘ng qirg‘og‘ida qurilgan;<br>4) Chimboy Amudaryoning chap qirg‘og‘ida qurilgan;", options: ["A) 2 va 4", "B) 1 va 3", "C) 1 va 4", "D) 3 va 4"] },
+  {
+    id: 12,
+    section: "closed",
+    topic: "Attestatsiya 2-variant",
+    type: "single",
+    text: `Buxoro Xalq Sovet Respublikasi birinchi hukumatidagi lavozimlar va ularni egallagan shaxslarni o‘zaro moslashtiring:
+    <table class="match-table">
+      <tr><th>Lavozim</th><th>Shaxs</th></tr>
+      <tr><td>1. Adliya noziri</td><td>a) Mukammal Burxonov</td></tr>
+      <tr><td>2. Ichki ishlar noziri</td><td>b) Muxtorjon Saidjonov</td></tr>
+      <tr><td>3. Savdo va sanoat noziri</td><td>c) Mirzo Muhiddin Mansurov</td></tr>
+      <tr><td>4. Davlat nazorati noziri</td><td>d) Najib Husainov</td></tr>
+      <tr><td></td><td>e) Qori Yo‘ldosh Po‘latov</td></tr>
+      <tr><td></td><td>f) Usmon Xo‘ja</td></tr>
+    </table>`,
+    options: ["A) 1-a, 2-d, 3-c, 4-b", "B) 1-c, 2-b, 3-a, 4-d", "C) 1-b, 2-a, 3-c, 4-d", "D) 1-a, 2-b, 3-c, 4-d"]
+  },
+  { id: 13, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Xiva xoni Anushaxon faoliyati bilan bog‘liq to‘g‘ri ma’lumotlarni belgilang.<br>1) Uning davrida Shohobod kanali qurildi;<br>2) Uning davrida Taxta va Mo‘ynoq shaharlari bunyod etildi.<br>3) Uning davrida Chimboy shahri qurildi;<br>4) Buxoro xonligiga yurish qilib, G‘ijduvon, Qarshi, Shahrisabz kabi hududlarni egalladi;", options: ["A) 1 va 3", "B) 1 va 4", "C) 3 va 4", "D) 2 va 4"] },
+  { id: 14, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Abdullaxon II o‘tkazgan pul islohoti natijasida tanga zarb etish nisbatan markazlashtirildi. Asosiy zarbxona qaysi shaharda joylashgan edi?", options: ["A) Balx", "B) Toshkent", "C) Samarqand", "D) Buxoro"] },
+  { id: 15, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Quyidagi shaharlardan qul savdosidan keladigan foyda bilan bog‘liq holda jadal rivojlangan va gullab yashnaganlarini aniqlang.<br>1) Venetsiya; 2) Nant; 3) Genuya; 4) Florensiya; 5) Amsterdam; 6) Liverpul; 7) Bristol;", options: ["A) 2, 5, 6, 7", "B) 1, 2, 5, 6", "C) 3, 5, 6, 7", "D) 1, 2, 5, 7"] },
+  { id: 16, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "1928–1933-yillarga mo‘ljallangan birinchi besh yillik davrida SSSRda nechta yirik sanoat korxonasi qurilgan?", options: ["A) 1000 ta", "B) 1500 ta", "C) 500 ta", "D) 2500 ta"] },
+  {
+    id: 17,
+    section: "closed",
+    topic: "Attestatsiya 2-variant",
+    type: "single",
+    text: `Arab xalifalari va ularning hukmronligi davriga oid ma’lumotlarni o‘zaro moslashtiring:
+    <table class="match-table">
+      <tr><th>Xalifa</th><th>Ma’lumot</th></tr>
+      <tr><td>1. Umar ibn Hattob</td><td>a) Hijriy taqvim joriy etilgan.</td></tr>
+      <tr><td>2. Usmon ibn Affon</td><td>b) Hukmronligi davrida Sosoniylar davlati to‘liq bosib olingan.</td></tr>
+      <tr><td>3. Abdulmalik ibn Marvon</td><td>c) Umaviylar orasida eng uzoq hukmronlik qilgan.</td></tr>
+      <tr><td>4. Hishom</td><td>d) Qutayba ibn Muslimni Xuroson noibi etib tayinlagan.</td></tr>
+      <tr><td>5. Al-Mansur</td><td>e) Nasr ibn Sayyorni Xuroson noibi etib tayinlagan.</td></tr>
+      <tr><td></td><td>f) Abu Muslim o‘ldirilib, «Oq kiyimlilar» qo‘zg‘oloni boshlangan.</td></tr>
+      <tr><td></td><td>g) Ispaniyada xalifalikdan birinchi mustaqil amirlik ajralib chiqqan.</td></tr>
+      <tr><td></td><td>h) Talas jangi bo‘lib o‘tgan paytda xalifalikni boshqargan.</td></tr>
+      <tr><td></td><td>i) Muqanna boshchiligidagi qo‘zg‘olon bostirilgan davrda xalifalikni boshqargan.</td></tr>
+    </table>`,
+    options: ["A) 1-a; 2-b; 3-c,d; 4-e,h; 5-f,g", "B) 1-a; 2-b,d; 3-c; 4-e; 5-f,g", "C) 1-a; 2-b; 3-c,d; 4-e; 5-f,g", "D) 1-a; 2-b; 3-c,d; 4-e,f; 5-g,i"]
+  },
+  { id: 18, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Germaniyaning taslim bo‘lishi to‘g‘risidagi hujjatni SSSR nomidan imzolagan sarkardani aniqlang.", options: ["A) Jukov", "B) Konev", "C) Vasilevskiy", "D) Rokossovskiy"] },
+  { id: 19, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "1944-yil mart oyida Bekobodda O‘rta Osiyodagi dastlabki zamonaviy metallurgiya kombinatining birinchi navbati sifatida qaysi korxona ishga tushirildi?", options: ["A) Navoiy kon-metallurgiya kombinati", "B) O‘zbekiston metallurgiya zavodi", "C) Farg‘ona neftni qayta ishlash zavodi", "D) Chirchiq elektrokimyo kombinati"] },
+  {
+    id: 20,
+    section: "closed",
+    topic: "Attestatsiya 2-variant",
+    type: "single",
+    text: `Qo‘qon va Buxoro savdosiga oid mahsulot nomlarini ularga oid ma’lumotlar bilan moslashtiring:
+    <table class="match-table">
+      <tr><th>Mahsulot</th><th>Ma’lumot</th></tr>
+      <tr><td>1) «Ishtarxoniy»</td><td>a) Buxoro bozorlariga Qo‘qon savdogarlari tomonidan keltirilgan Qo‘qon qog‘ozi.</td></tr>
+      <tr><td>2) «Abrisham»</td><td>b) Buxoro bozorlariga Qo‘qon orqali olib kelingan Xitoy qog‘ozi.</td></tr>
+      <tr><td>3) «Chilla»</td><td>c) Qo‘qon xonligida tayyorlangan, Hindistonda juda mashhur bo‘lgan ipak navi.</td></tr>
+      <tr><td>4) «Mardona»</td><td>d) Buxoro amirligida yetishtirilgan, bo‘yoq olinadigan o‘simlik.</td></tr>
+      <tr><td></td><td>e) Qo‘qonda to‘qilgan, Xitoyga eksport qilingan ipak mato.</td></tr>
+    </table>`,
+    options: ["A) 1–d, 2–b, 3–c, 4–a", "B) 1–a, 2–d, 3–c, 4–b", "C) 1–a, 2–b, 3–c, 4–d", "D) 1–b, 2–a, 3–c, 4–d"]
+  },
+  { id: 21, section: "closed", topic: "Attestatsiya 2-variant", type: "single", image: "images/att_v2_q21.png", text: "Quyidagi voqealarni xronologik ketma-ketlikda belgilang.", options: ["A) 1, 2, 3, 4", "B) 1, 3, 2, 4", "C) 2, 1, 3, 4", "D) 1, 2, 4, 3"] },
+  { id: 22, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Shayboniy Abdulmo‘min Eronga qarshi kurashishni taklif qilib xat yuborgan Usmoniy hukmdorni aniqlang.", options: ["A) Boyazid II", "B) Murod III", "C) Sulton Salim", "D) Mahmud II"] },
+  { id: 23, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "1918-yilda imzolangan Brest shartnomasi oqibatida qaysi davlatlarning mustaqilligi tan olindi?", options: ["A) Ruminiya va Bolgariya", "B) Polsha va Litva", "C) Latviya va Estoniya", "D) Ukraina va Finlyandiya"] },
+  {
+    id: 24,
+    section: "closed",
+    topic: "Attestatsiya 2-variant",
+    type: "single",
+    text: `Quyidagi jadvaldan shaxs va uning faoliyati to‘g‘ri berilgan qatorlarni toping:
+    <table class="match-table">
+      <tr><th>№</th><th>Shaxs</th><th>Turkiston muxtoriyatidagi faoliyati</th></tr>
+      <tr><td>1</td><td>Hidoyatbek Yurg‘ali Agayev</td><td>Yer va suv boyliklari vaziri bo‘lgan</td></tr>
+      <tr><td>2</td><td>Mustafo Cho‘qay</td><td>Moliya vaziri bo‘lgan</td></tr>
+      <tr><td>3</td><td>Islom Sulton Shoahmedov</td><td>Tashqi ishlar vaziri bo‘lgan</td></tr>
+      <tr><td>4</td><td>Obidjon Mahmudov</td><td>Yer va suv boyliklari vaziri bo‘lgan</td></tr>
+      <tr><td>5</td><td>Solomon Gersfeld</td><td>Moliya vaziri bo‘lgan</td></tr>
+      <tr><td>6</td><td>Muhammadjon Tinishboyev</td><td>Bosh vazir va ichki ishlar vaziri bo‘lgan</td></tr>
+    </table>`,
+    options: ["A) 1, 3, 5", "B) 1, 5, 6", "C) 1, 3, 6", "D) 3, 5, 6"]
+  },
+  { id: 25, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Buxoro amirligi davrida Samarqandda faoliyat yuritgan madrasalarni aniqlang.<br>1) Sherdor; 2) Mir Arab; 3) Shayboniyxon; 4) Xoja Abdulg‘afur; 5) Nodir Devonbegi; 6) Tillakori; 7) Ko‘kaldosh;", options: ["A) 1, 2, 4, 6", "B) 1, 2, 3, 6", "C) 1, 3, 4, 6", "D) 1, 3, 6, 7"] },
+  { id: 26, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Nuqtalar o‘rnida tushirib qoldirilgan shahar nomlarini aniqlang.<br>1509-yilda Muhammad Shayboniyxon qozoq sultonlari Jonish sulton, Burunduqxon va Qosim sultonlarga qattiq zarba berib, 1. _________, 2. _________ va 3. _________ shaharlarini qo‘lga kiritdi.", options: ["A) 1 — Sayram, 2 — Yassi, 3 — Savron", "B) 1 — Sig‘noq, 2 — O‘tror, 3 — Savron", "C) 1 — Sig‘noq, 2 — Yassi, 3 — Sayram", "D) 1 — Sig‘noq, 2 — Yassi, 3 — Savron"] },
+  { id: 27, section: "closed", topic: "Attestatsiya 2-variant", type: "single", image: "images/att_v2_q27.png", text: "Quyidagi tarixiy voqealar to‘g‘ri xronologik ketma-ketlikda joylashtirilgan javobni aniqlang.", options: ["A) 2, 4, 5, 3, 1", "B) 2, 5, 4, 1, 3", "C) 2, 5, 3, 4, 1", "D) 2, 5, 4, 3, 1"] },
+  {
+    id: 28,
+    section: "closed",
+    topic: "Attestatsiya 2-variant",
+    type: "single",
+    text: `Quyidagi atamalarni izohi bilan to‘g‘ri moslashtiring:
+    <table class="match-table">
+      <tr><th>Atama</th><th>Izoh</th></tr>
+      <tr><td>1. Feodal</td><td>a) xizmat evaziga yer-mulk olgan va o‘z xo‘jayiniga harbiy xizmat ko‘rsatishga majbur bo‘lgan shaxs;</td></tr>
+      <tr><td>2. Vassal</td><td>b) vassalga xizmati evaziga berilgan, keyinchalik merosiy mulkka aylangan yer-mulk;</td></tr>
+      <tr><td>3. Senyor</td><td>c) yer-mulk va unda yashovchi qaram dehqonlar ustidan hukmronlik qilgan yirik yer egasi;</td></tr>
+      <tr><td></td><td>d) shahar hunarmandlarining kasbiy uyushmasi.</td></tr>
+    </table>`,
+    options: ["A) 1-a, 2-b, 3-c", "B) 1-c, 2-a, 3-b", "C) 1-b, 2-a, 3-c", "D) 1-b, 2-c, 3-a"]
+  },
+  { id: 29, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Barcha ma’lumotlarni tahlil qilib, to‘g‘ri va noto‘g‘ri hukmlar uyg‘unligi berilgan javobni aniqlang.<br>1. 1224-yilda mo‘g‘ullar Kalka daryosi bo‘yida qipchoqlar va ularga yordamga kelgan ruslarni mag‘lub etdi.<br>2. Jakeriya qo‘zg‘oloni 1381-yilda Fransiyada ko‘tarildi.<br>3. 1455–1485-yillarda Angliyada Qizil va Oq gullar urushi bo‘lib o‘tdi.<br>4. 1260-yilda Ayn Jolut jangida mo‘g‘ullar g‘alaba qozondi.<br>5. 987-yilda Fransiyada Kapetinglar sulolasi taxtga keldi.<br>6. Uott Tayler qo‘zg‘oloni 1358-yilda Angliyada ko‘tarildi.", options: ["A) 1-to‘g‘ri, 2-to‘g‘ri; 3-to‘g‘ri, 4-noto‘g‘ri; 5-noto‘g‘ri, 6-noto‘g‘ri", "B) 1-to‘g‘ri, 2-noto‘g‘ri; 3-to‘g‘ri, 4-noto‘g‘ri; 5-to‘g‘ri, 6-noto‘g‘ri", "C) 1-noto‘g‘ri, 2-noto‘g‘ri; 3-to‘g‘ri, 4-to‘g‘ri; 5-to‘g‘ri, 6-noto‘g‘ri", "D) 1-to‘g‘ri, 2-noto‘g‘ri; 3-noto‘g‘ri, 4-noto‘g‘ri; 5-to‘g‘ri, 6-to‘g‘ri"] },
+  { id: 30, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Qo‘qon xoni Muhammad Alixon davrida xonlikka qo‘shib olingan hududlarni aniqlang.<br>1) O‘ratepa; 2) Buxoro; 3) Qorategin; 4) Darvoz; 5) Samarqand; 6) Ko‘lob;", options: ["A) 1, 3, 4, 5", "B) 1, 4, 5, 6", "C) 1, 2, 3, 6", "D) 1, 3, 4, 6"] },
+  { id: 31, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Abdullaxon II davrida (1556–1585) Zarafshon daryosida qurilgan suv ayirg‘ichlar qaysi javobda to‘g‘ri ko‘rsatilgan?", options: ["A) Karmana, Mehtar Qosim, Afshona, Jondor", "B) Karmana, Mehtar Qosim, Chahorminor, Jondor", "C) Hovuzixon, Mehtar Qosim, Chahorminor, Jondor", "D) Karmana, Oqchob, Chahorminor, Jondor"] },
+  { id: 32, section: "closed", topic: "Attestatsiya 2-variant", type: "single", image: "images/att_v2_q32.png", text: "Temur va temuriylar davriga oid asarlar va ularning mualliflarini o‘zaro moslashtiring.", options: ["A) 1-a, 2-b, 3-c, 4-d", "B) 1-b, 2-a, 3-c, 4-d", "C) 1-a, 2-c, 3-b, 4-d", "D) 1-a, 2-b, 3-d, 4-c"] },
+  {
+    id: 33,
+    section: "closed",
+    topic: "Attestatsiya 2-variant",
+    type: "single",
+    text: `Quyidagi jadvaldan sabab va natija to‘g‘ri berilgan qatorlarni aniqlang:
+    <table class="match-table">
+      <tr><th>№</th><th>SABAB</th><th>NATIJA</th></tr>
+      <tr><td>1</td><td>Ko‘chkunchixon vafot etdi</td><td>Xonlikni qisqa muddat Abdullaxon I boshqardi</td></tr>
+      <tr><td>2</td><td>Qozoq xoni Tavakkal Movarounnahrga qo‘shin tortdi</td><td>1599-yilda Pirmuhammad II uni mag‘lub etdi, qozoqlar Dashti Qipchoqqa chekindi</td></tr>
+      <tr><td>3</td><td>Muhammad Shayboniyxon Boyazid II bilan shartnoma imzoladi</td><td>Eron safaviylar davlatiga barham berildi</td></tr>
+      <tr><td>4</td><td>Abdullaxon I ning qisqa hukmronligi tugadi</td><td>Buxoroda Abdulatifxon, Samarqandda Abdulazizxon qo‘shhokimiyatchilik qila boshladi</td></tr>
+      <tr><td>5</td><td>1537–1538-yillarda Ubaydullaxon Xorazmga hujum qildi</td><td>Xiva xonligi Buxoro xonligiga bo‘ysundirilib, Abdulazizxon noib etib tayinlandi</td></tr>
+      <tr><td>6</td><td>XVI asr oxirida Buxoro xonligida ichki nizolar kuchaydi</td><td>Eron hukmdori Shoh Abbos Nishopur, Sabzavor va Hirotni egalladi</td></tr>
+    </table>`,
+    options: ["A) 2, 4, 5, 6", "B) 1, 2, 4, 5", "C) 1, 2, 5, 6", "D) 1, 3, 5, 6"]
+  },
+  { id: 34, section: "closed", topic: "Attestatsiya 2-variant", type: "single", image: "images/att_v2_q34.png", text: "O‘zaro moslikni aniqlang.", options: ["A) 1-a, 2-c, 3-b", "B) 1-c, 2-b, 3-a", "C) 1-a, 2-b, 3-c", "D) 1-b, 2-a, 3-c"] },
+  { id: 35, section: "closed", topic: "Attestatsiya 2-variant", type: "single", text: "Quyidagilar orasidan nomuvofiqlikka yo‘l qo‘yilgan javobni aniqlang.", options: ["A) Alouddin Juvayniy – «Siyrat as-sulton Jaloliddin Manguburni»", "B) Muiniddin Natanziy – «Muntaxab ut-tavorixi Muiniy»", "C) Ibn Battuta – «Sayohatnoma»", "D) Rashiduddin Fazlulloh – «Jome at-tavorix»"] }
+];
+
 const TERMS_QUESTION_IDS = [5, 6, 14, 19, 27];
 
 const GUIDES_DATA = [
@@ -493,6 +652,7 @@ const MODE_CONFIG = {
   cert: { label: "Milliy sertifikat test", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch: { label: "Rasch mock test", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   attestation: { label: "Attestatsiya test (1-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: false },
+  attestation2: { label: "Attestatsiya test (2-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: false },
   topic: { label: "Mavzulashtirilgan test", durationSec: 60 * 60, hasTimer: false, rawScale: false },
   terms: { label: "Asarlar va atamalar test", durationSec: 30 * 60, hasTimer: false, rawScale: false },
   guides: { label: "Qo‘llanmalar", durationSec: 0, hasTimer: false, rawScale: false },
@@ -716,6 +876,8 @@ function openSection(mode) {
 
   if (mode === "attestation") {
     activeQuestions = ATTESTATION_QUESTIONS;
+  } else if (mode === "attestation2") {
+    activeQuestions = ATTESTATION_V2_QUESTIONS;
   } else if (mode === "topic") {
     topicToolbar?.classList.remove("hidden");
     populateTopics();
@@ -857,12 +1019,15 @@ function evaluateTest() {
   const binaryVector = [];
 
   const isRasch = currentMode === "rasch";
-  const isAttestation = currentMode === "attestation";
+  const isAttestation1 = currentMode === "attestation";
+  const isAttestation2 = currentMode === "attestation2";
 
   const closedKeyMap = isRasch
     ? RASCH_CLOSED_KEYS
-    : isAttestation
+    : isAttestation1
     ? ATTESTATION_KEYS
+    : isAttestation2
+    ? ATTESTATION_V2_KEYS
     : CLOSED_KEYS;
 
   const matchingKeyMap = isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
