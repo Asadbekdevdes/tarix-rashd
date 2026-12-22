@@ -22,7 +22,7 @@ const RASCH_SHARED_33_35_OPTIONS = [
   "F) Potsdam konferensiyasi",
 ];
 
-// 15 ta o'quvchi uchun individual login va parollar (parol: leo123)
+// 15 ta o'quvchi + admin uchun individual login va parollar (parol: leo123)
 const ALLOWED_USERS = [
   { login: "islomjon", password: "leo123", name: "Muhammadjonov Islomjon" },
   { login: "temurmalik", password: "leo123", name: "Sharifjonov Temurmalik" },
@@ -46,9 +46,9 @@ let currentUser = null;
 
 // Test yo'riqnomasiga mos baholash qoidalari (jami 55 xom ball)
 const SCORING_RULES = {
-  closedMax: 32,     // 1-32: 1 ball/savol
-  matchingMax: 3,    // 33-35: 1 ball/savol
-  openMax: 20,       // 36-45: a va b alohida (1 + 1 = 2 ball/savol)
+  closedMax: 32,
+  matchingMax: 3,
+  openMax: 20,
   get totalMax() {
     return this.closedMax + this.matchingMax + this.openMax;
   },
@@ -59,7 +59,6 @@ const CLOSED_KEYS = {
   9: "A", 10: "D", 11: "D", 12: "B", 13: "D", 14: "A", 15: "B", 16: "A",
   17: "A", 18: "D", 19: "C", 20: "C", 21: "B", 22: "D", 23: "A", 24: "C",
   25: "C", 26: "B", 27: "D", 28: "B", 29: "D", 30: "C", 31: "B", 32: "B",
-  // Attestatsiya namuna kalitlari
   101: "A",
   102: "A",
 };
@@ -483,6 +482,14 @@ const topicToolbar = document.getElementById("topic-toolbar");
 const topicSelect = document.getElementById("topic-select");
 const exportJsonBtn = document.getElementById("export-json-btn");
 
+function escapeAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 function normalizeText(value) {
   return String(value || "")
     .toLowerCase()
@@ -559,7 +566,7 @@ function populateTopics() {
   const topics = [...new Set(questions.map((q) => q.topic))];
   topicSelect.innerHTML =
     `<option value="ALL">Barcha mavzular</option>` +
-    topics.map((t) => `<option value="${t}">${t}</option>`).join("");
+    topics.map((t) => `<option value="${escapeAttr(t)}">${t}</option>`).join("");
   topicSelect.value = selectedTopic;
 }
 
@@ -712,7 +719,6 @@ function render() {
   counterEl.textContent = `${currentIndex + 1} / ${activeQuestions.length}-savol`;
   topicEl.textContent = q.topic;
   progressFill.style.width = `${((currentIndex + 1) / activeQuestions.length) * 100}%`;
-  // Jadvallar chiroyli chiqishi uchun innerHTML ishlatildi
   qText.innerHTML = `${q.id}. ${q.text}`;
 
   optContainer.innerHTML = "";
@@ -729,7 +735,7 @@ function render() {
     q.options.forEach((opt) => {
       const label = document.createElement("label");
       label.className = "option-item" + (answers[q.id] === opt ? " selected" : "");
-      label.innerHTML = `<input type="radio" name="q_${q.id}" value="${opt}" ${answers[q.id] === opt ? "checked" : ""} /> <span>${opt}</span>`;
+      label.innerHTML = `<input type="radio" name="q_${q.id}" value="${escapeAttr(opt)}" ${answers[q.id] === opt ? "checked" : ""} /> <span>${opt}</span>`;
       label.addEventListener("click", () => {
         answers[q.id] = opt;
         render();
@@ -849,16 +855,6 @@ function finishTest() {
 
   saveMyResult(resultRecord);
 
-  // Telegram Web App orqali botga (@leo_msa_bot) natijani yuborish
-  if (window.Telegram && window.Telegram.WebApp) {
-    try {
-      window.Telegram.WebApp.sendData(JSON.stringify(resultRecord));
-      window.Telegram.WebApp.close();
-    } catch (err) {
-      console.error("Telegram sendData xatoligi:", err);
-    }
-  }
-
   if (config.rawScale) {
     resultSummary.innerHTML =
       `<strong>${config.label}</strong><br>` +
@@ -875,6 +871,18 @@ function finishTest() {
   }
 
   resultModal?.classList.remove("hidden");
+
+  // Telegram Web App orqali botga (@leo_msa_bot) natijani yuborish
+  if (window.Telegram && window.Telegram.WebApp) {
+    try {
+      window.Telegram.WebApp.sendData(JSON.stringify(resultRecord));
+      setTimeout(() => {
+        window.Telegram.WebApp.close();
+      }, 1200);
+    } catch (err) {
+      console.error("Telegram sendData xatoligi:", err);
+    }
+  }
 }
 
 // Dashboard tugmalari
