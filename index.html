@@ -73,16 +73,33 @@
     </div>
   </header>
 
-  <!-- Login'dan keyingi bosh menyu (Dashboard) -->
+ <!-- Login'dan keyingi bosh menyu (01 · Leo Study) -->
   <section id="dashboard-view" class="dashboard-view hidden">
+    <h2 class="dashboard-welcome">Xush kelibsiz! <strong>Leo Study</strong>ga</h2>
     <div class="dashboard-grid">
       <button type="button" class="menu-card" data-mode="cert">Milliy sertifikat test</button>
-      <button type="button" class="menu-card" data-mode="rasch">Rasch mock test</button>
-      <button type="button" class="menu-card" data-mode="attestation">Attestatsiya test</button>
       <button type="button" class="menu-card" data-mode="topic">Mavzulashtirilgan test</button>
+      <button type="button" class="menu-card" data-mode="attestation">Attestatsiya test</button>
       <button type="button" class="menu-card" data-mode="terms">Asarlar va atamalar test</button>
       <button type="button" class="menu-card" data-mode="guides">Qo‘llanmalar</button>
-      <button type="button" class="menu-card menu-card-wide" data-mode="results">Natijalarim</button>
+      <button type="button" class="menu-card" data-mode="results">Natijalarim</button>
+      <button type="button" class="menu-card menu-card-wide" data-mode="rasch-menu">Rashd mock test</button>
+    </div>
+  </section>
+
+  <!-- 02 · Rashd mock test (variantlar oynasi) -->
+  <section id="rasch-variants-view" class="section-view hidden">
+    <div class="variants-header">
+      <button type="button" class="btn btn-secondary back-home-btn">Orqaga</button>
+      <div class="variants-title-box">Rashd mock test</div>
+    </div>
+    <div class="dashboard-grid variants-grid">
+      <button type="button" class="menu-card variant-btn" data-variant="1">1-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="4">4-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="2">2-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="5">5-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="3">3-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="6">6-variant</button>
     </div>
   </section>
 
@@ -177,6 +194,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

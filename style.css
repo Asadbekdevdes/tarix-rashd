@@ -676,3 +676,33 @@ body {
     padding: 6px 8px;
   }
 }
+/* Leo Study salomlashuvi va Rashd variantlar oynasi */
+.dashboard-welcome {
+  text-align: center;
+  margin: 0 0 28px;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.variants-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.variants-title-box {
+  flex: 1;
+  max-width: 340px;
+  margin: 0 auto;
+  text-align: center;
+  background: var(--surface);
+  border: 1.8px solid var(--text);
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-size: 18px;
+  font-weight: 600;
+  box-shadow: var(--card-shadow);
+}
