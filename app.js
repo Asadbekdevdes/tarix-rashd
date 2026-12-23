@@ -938,15 +938,15 @@ function openSection(mode) {
     activeQuestions = BASE_QUESTIONS.filter((q) => TERMS_QUESTION_IDS.includes(q.id));
   } else if (mode === "rasch") {
     activeQuestions = RASCH_QUESTIONS;
-  } else if (mode === "rasch2") {
+} else if (mode === "rasch2") {
     activeQuestions = RASCH_V2_QUESTIONS;
-  } else {
-    activeQuestions = BASE_QUESTIONS;
   } else if (mode === "rasch3") {
     activeQuestions = RASCH_V3_QUESTIONS;
   } else if (mode === "rasch4") {
     activeQuestions = RASCH_V4_QUESTIONS;
-
+  } else {
+    activeQuestions = BASE_QUESTIONS;
+  }
   currentIndex = 0;
   answers = {};
   flagged = {};
@@ -1193,13 +1193,13 @@ raschVariantsView?.addEventListener("click", (e) => {
     openSection("rasch");
   } else if (variant === "2") {
     openSection("rasch2");
-  } else {
-    alert(`${variant}-variant savollari tez kunda qo‘shiladi.`);
-  }
   } else if (variant === "3") {
     openSection("rasch3");
   } else if (variant === "4") {
     openSection("rasch4");
+  } else {
+    alert(`${variant}-variant savollari tez kunda qo‘shiladi.`);
+  }
 });
 
 // Bosh menyuga qaytish tugmalari
