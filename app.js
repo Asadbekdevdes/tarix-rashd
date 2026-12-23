@@ -218,16 +218,16 @@ const RASCH_V3_MATCHING_KEYS = {
 };
 
 const RASCH_V3_OPEN_KEYS = {
-  36: { a: ["genrix i", "genrix 1"], b: ["gabsburglar"] },
-  37: { a: ["mirzo ulugbek", "ulugbek"], b: ["tort ulus tarixi"] },
-  38: { a: ["gretsiya"], b: ["italiya"] },
-  39: { a: ["toqsobo"], b: ["jul"] },
-  40: { a: ["shunchji"], b: ["romanovlar"] },
-  41: { a: ["muravyov"], b: ["muhammad rahimxon i", "muhammad rahimxon 1"] },
-  42: { a: ["shuhrat"], b: ["turon"] },
-  43: { a: ["kennedi", "jon kennedi", "j kennedi"], b: ["eyzenxauer", "duayt eyzenxauer"] },
-  44: { a: ["buganda"], b: ["ketchvayo"] },
-  45: { a: ["yaponiya"], b: ["rizoxon"] },
+  36: { a: ["genrix I", "Genrix 1"], b: ["Gabsburglar"] },
+  37: { a: ["Mirzo Ulugbek", "Ulugbek"], b: ["Tort ulus tarixi"] },
+  38: { a: ["Gretsiya"], b: ["Italiya"] },
+  39: { a: ["Toqsobo"], b: ["Jul"] },
+  40: { a: ["Shunchji"], b: ["Romanovlar"] },
+  41: { a: ["Muravyov"], b: ["Muhammad Rahimxon i", "Muhammad Rahimxon I"] },
+  42: { a: ["Shuhrat"], b: ["Turon"] },
+  43: { a: ["Kennedi", "Jon Kennedi", "J Kennedi"], b: ["Eyzenxauer", "Duayt Eyzenxauer"] },
+  44: { a: ["Buganda"], b: ["Ketchvayo"] },
+  45: { a: ["Yaponiya"], b: ["Rizoxon"] },
 };
 
 const RASCH_V3_QUESTIONS = [
