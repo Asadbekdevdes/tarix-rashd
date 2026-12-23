@@ -818,6 +818,106 @@ function renderTeacherPanel() {
   });
 }
 
+function buildResultsInfographic(list) {
+  const totalTests = list.length;
+  const sumRaw = list.reduce((s, r) => s + (r.rawTotal || 0), 0);
+  const sumMax = list.reduce((s, r) => s + (r.maxTotal || 0), 0);
+  const avgPercent = sumMax > 0 ? Math.round((sumRaw / sumMax) * 100) : 0;
+
+  const bestTest = list.reduce((best, r) => {
+    const pct = r.maxTotal > 0 ? (r.rawTotal / r.maxTotal) * 100 : 0;
+    return pct > best ? pct : best;
+  }, 0);
+
+  const closedSum = list.reduce((s, r) => s + (r.closedScore || 0), 0);
+  const closedMaxSum = list.length * SCORING_RULES.closedMax;
+  const closedPct = closedMaxSum > 0 ? Math.round((closedSum / closedMaxSum) * 100) : 0;
+
+  const matchSum = list.reduce((s, r) => s + (r.matchingScore || 0), 0);
+  const matchMaxSum = list.length * SCORING_RULES.matchingMax;
+  const matchPct = matchMaxSum > 0 ? Math.round((matchSum / matchMaxSum) * 100) : 0;
+
+  const openSum = list.reduce((s, r) => s + (r.openScore || 0), 0);
+  const openMaxSum = list.length * SCORING_RULES.openMax;
+  const openPct = openMaxSum > 0 ? Math.round((openSum / openMaxSum) * 100) : 0;
+
+  const bar = (label, pct, color) => `
+    <div style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px;">
+        <span>${label}</span>
+        <strong>${pct}%</strong>
+      </div>
+      <div style="width:100%;height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden;">
+        <div style="width:${Math.min(100, Math.max(0, pct))}%;height:100%;background:${color};border-radius:6px;"></div>
+      </div>
+    </div>
+  `;
+
+  return `
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:14px;margin-bottom:16px;">
+      <h3 style="margin:0 0 12px 0;font-size:16px;">Umumiy natijalar infografikasi</h3>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;text-align:center;">
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;">
+          <div style="font-size:20px;font-weight:700;color:#2563eb;">${totalTests}</div>
+          <div style="font-size:12px;color:#475569;">Ishlangan test</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;">
+          <div style="font-size:20px;font-weight:700;color:#16a34a;">${avgPercent}%</div>
+          <div style="font-size:12px;color:#475569;">O‘rtacha natija</div>
+        </div>
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;">
+          <div style="font-size:20px;font-weight:700;color:#9333ea;">${Math.round(bestTest)}%</div>
+          <div style="font-size:12px;color:#475569;">Eng yuqori</div>
+        </div>
+      </div>
+      ${bar("Yopiq testlar (1–32)", closedPct, "#2563eb")}
+      ${bar("Moslashtirish (33–35)", matchPct, "#f59e0b")}
+      ${bar("Yozma topshiriq (36–45)", openPct, "#16a34a")}
+    </div>
+  `;
+}
+
+function renderMistakesBlock(mistakes) {
+  if (!Array.isArray(mistakes)) {
+    return `<div style="margin-top:8px;font-size:12px;color:#64748b;">Ushbu eski urinishda xatolar tafsiloti saqlanmagan.</div>`;
+  }
+  if (!mistakes.length) {
+    return `<div style="margin-top:8px;font-size:13px;color:#16a34a;font-weight:600;">Xato yo‘q — barcha savollarga to‘g‘ri javob berilgan!</div>`;
+  }
+  const rows = mistakes
+    .map(
+      (m) => `
+      <tr>
+        <td style="padding:4px 6px;border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(m.id)}</strong></td>
+        <td style="padding:4px 6px;border-bottom:1px solid #e2e8f0;">${escapeHtml(m.section)}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid #e2e8f0;color:#dc2626;">${escapeHtml(m.userAnswer)}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid #e2e8f0;color:#16a34a;"><strong>${escapeHtml(m.correctAnswer)}</strong></td>
+      </tr>`
+    )
+    .join("");
+
+  return `
+    <details style="margin-top:10px;">
+      <summary style="cursor:pointer;color:#dc2626;font-weight:600;font-size:13px;">
+        Xato qilingan savollar (${mistakes.length} ta) — ochish
+      </summary>
+      <div style="overflow-x:auto;margin-top:6px;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left;background:#fff;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="padding:4px 6px;">Savol</th>
+              <th style="padding:4px 6px;">Bo‘lim</th>
+              <th style="padding:4px 6px;">Sizning javob</th>
+              <th style="padding:4px 6px;">To‘g‘ri javob</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </details>
+  `;
+}
+
 function renderResults() {
   if (!resultsList) return;
   if (currentUser?.admin) {
@@ -830,19 +930,31 @@ function renderResults() {
     return;
   }
 
-  resultsList.innerHTML = list
-    .map(
-      (r) => `
-      <div class="result-item">
-        <div>
-          <strong>${r.modeLabel}</strong> — ${new Date(r.submittedAt).toLocaleString("uz-UZ")}
-          <div class="subtitle">Xom ball: ${r.rawTotal}/${r.maxTotal} (Yopiq: ${r.closedScore}, Mos: ${r.matchingScore}, Yozma: ${r.openScore})</div>
+  const infographicHtml = buildResultsInfographic(list);
+  const itemsHtml = list
+    .map((r) => {
+      const pct = r.maxTotal > 0 ? Math.round((r.rawTotal / r.maxTotal) * 100) : 0;
+      const barColor = pct >= 70 ? "#16a34a" : pct >= 50 ? "#f59e0b" : "#dc2626";
+      return `
+        <div class="result-item" style="display:block;margin-bottom:12px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>${escapeHtml(r.modeLabel)}</strong>
+            <span class="tag">${pct}%</span>
+          </div>
+          <div class="subtitle" style="margin:4px 0;">
+            ${new Date(r.submittedAt).toLocaleString("uz-UZ")} — Xom ball: <strong>${r.rawTotal}/${r.maxTotal}</strong>
+            (Yopiq: ${r.closedScore}, Mos: ${r.matchingScore}, Yozma: ${r.openScore})
+          </div>
+          <div style="width:100%;height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:6px;">
+            <div style="width:${pct}%;height:100%;background:${barColor};"></div>
+          </div>
+          ${renderMistakesBlock(r.mistakes)}
         </div>
-        <span class="tag">0/1 vektor: ${r.binaryVector?.length ?? 0} ta</span>
-      </div>
-    `
-    )
+      `;
+    })
     .join("");
+
+  resultsList.innerHTML = infographicHtml + itemsHtml;
   addCopyButton(list);
 }
 
@@ -1074,6 +1186,7 @@ function evaluateTest() {
   let openScore = 0;
   let maxScore = 0;
   const binaryVector = [];
+  const mistakes = [];
 
   const isRasch = currentMode === "rasch";
   const isRasch2 = currentMode === "rasch2";
@@ -1082,19 +1195,44 @@ function evaluateTest() {
   const closedKeyMap = isRasch4 ? RASCH_V4_CLOSED_KEYS : isRasch3 ? RASCH_V3_CLOSED_KEYS : isRasch2 ? RASCH_V2_CLOSED_KEYS : isRasch ? RASCH_CLOSED_KEYS : CLOSED_KEYS;
   const matchingKeyMap = isRasch4 ? RASCH_V4_MATCHING_KEYS : isRasch3 ? RASCH_V3_MATCHING_KEYS : isRasch2 ? RASCH_V2_MATCHING_KEYS : isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
   const openKeyMap = isRasch4 ? RASCH_V4_OPEN_KEYS : isRasch3 ? RASCH_V3_OPEN_KEYS : isRasch2 ? RASCH_V2_OPEN_KEYS : isRasch ? RASCH_OPEN_KEYS : OPEN_KEYS;
+
   activeQuestions.forEach((q) => {
     if (q.section === "closed") {
       maxScore += 1;
-      const isRight = extractOptionLetter(answers[q.id]) === closedKeyMap[q.id];
-      if (isRight) closedScore += 1;
+      const userLetter = extractOptionLetter(answers[q.id]);
+      const rightLetter = closedKeyMap[q.id];
+      const isRight = userLetter === rightLetter;
+      if (isRight) {
+        closedScore += 1;
+      } else {
+        mistakes.push({
+          id: q.id,
+          topic: q.topic,
+          section: "Yopiq",
+          userAnswer: userLetter || "Javobsiz",
+          correctAnswer: rightLetter || "-",
+        });
+      }
       binaryVector.push(isRight ? 1 : 0);
       return;
     }
 
     if (q.section === "matching") {
       maxScore += 1;
-      const isRight = extractOptionLetter(answers[q.id]) === matchingKeyMap[q.id];
-      if (isRight) matchingScore += 1;
+      const userLetter = extractOptionLetter(answers[q.id]);
+      const rightLetter = matchingKeyMap[q.id];
+      const isRight = userLetter === rightLetter;
+      if (isRight) {
+        matchingScore += 1;
+      } else {
+        mistakes.push({
+          id: q.id,
+          topic: q.topic,
+          section: "Moslashtirish",
+          userAnswer: userLetter || "Javobsiz",
+          correctAnswer: rightLetter || "-",
+        });
+      }
       binaryVector.push(isRight ? 1 : 0);
       return;
     }
@@ -1108,14 +1246,36 @@ function evaluateTest() {
     const aRight = Boolean(keyPair && aNorm && keyPair.a.some((k) => normalizeText(k) === aNorm));
     const bRight = Boolean(keyPair && bNorm && keyPair.b.some((k) => normalizeText(k) === bNorm));
 
-    if (aRight) openScore += 1;
-    if (bRight) openScore += 1;
+    if (aRight) {
+      openScore += 1;
+    } else {
+      mistakes.push({
+        id: `${q.id}-a`,
+        topic: q.topic,
+        section: "Yozma (a)",
+        userAnswer: userPair.a || "Javobsiz",
+        correctAnswer: keyPair?.a?.[0] || "-",
+      });
+    }
+
+    if (bRight) {
+      openScore += 1;
+    } else {
+      mistakes.push({
+        id: `${q.id}-b`,
+        topic: q.topic,
+        section: "Yozma (b)",
+        userAnswer: userPair.b || "Javobsiz",
+        correctAnswer: keyPair?.b?.[0] || "-",
+      });
+    }
+
     binaryVector.push(aRight ? 1 : 0, bRight ? 1 : 0);
   });
 
   const rawTotal = closedScore + matchingScore + openScore;
   const percent = maxScore > 0 ? ((rawTotal / maxScore) * 100).toFixed(1) : "0.0";
-  return { closedScore, matchingScore, openScore, rawTotal, maxScore, percent, binaryVector };
+  return { closedScore, matchingScore, openScore, rawTotal, maxScore, percent, binaryVector, mistakes };
 }
 
 function finishTest(reason = "manual") {
@@ -1141,6 +1301,7 @@ function finishTest(reason = "manual") {
     rawTotal: res.rawTotal,
     maxTotal,
     binaryVector: res.binaryVector,
+    mistakes: res.mistakes,
   };
 
   saveMyResult(resultRecord);
