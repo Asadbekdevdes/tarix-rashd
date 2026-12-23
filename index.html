@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tarix Rasch Testi</title>
-  <script src="[https://telegram.org/js/telegram-web-app.js](https://telegram.org/js/telegram-web-app.js)"></script>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
   <!-- Kirish (Login) oynasi -->
@@ -73,28 +73,17 @@
     </div>
   </header>
 
- <!-- Login'dan keyingi bosh menyu (Dashboard) -->
+  <!-- Login'dan keyingi bosh menyu (Dashboard) -->
   <section id="dashboard-view" class="dashboard-view hidden">
     <div class="dashboard-grid">
-      <button type="button" class="menu-card" data-folder="cert">Milliy sertifikat test</button>
-      <button type="button" class="menu-card" data-folder="attestation">Attestatsiya test</button>
-      <button type="button" class="menu-card" data-folder="topic">Mavzulashtirilgan test</button>
+      <button type="button" class="menu-card" data-mode="cert">Milliy sertifikat test</button>
+      <button type="button" class="menu-card" data-mode="topic">Mavzulashtirilgan test</button>
+      <button type="button" class="menu-card" data-mode="attestation">Attestatsiya test</button>
       <button type="button" class="menu-card" data-mode="terms">Asarlar va atamalar test</button>
       <button type="button" class="menu-card" data-mode="guides">Qo‘llanmalar</button>
       <button type="button" class="menu-card" data-mode="results">Natijalarim</button>
+      <button type="button" class="menu-card menu-card-wide" data-mode="rasch">Rasch mock test</button>
     </div>
-  </section>
-
-  <!-- Katalog (ichki papkalar / variantlar) bo'limi -->
-  <section id="folder-view" class="section-view hidden">
-    <div class="section-header">
-      <div>
-        <h2 id="folder-title">Katalog</h2>
-        <p id="folder-subtitle" class="subtitle">Kerakli variant yoki bo‘limni tanlang</p>
-      </div>
-      <button type="button" class="btn btn-secondary back-home-btn">← Bosh menyu</button>
-    </div>
-    <div id="folder-grid" class="dashboard-grid"></div>
   </section>
 
   <!-- Qo'llanmalar bo'limi -->
@@ -153,7 +142,7 @@
       </div>
 
       <article class="card">
-        <div id="question-text" class="question-text"></div>
+        <p id="question-text" class="question-text"></p>
         <div id="options-container" class="options"></div>
       </article>
 
@@ -188,6 +177,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

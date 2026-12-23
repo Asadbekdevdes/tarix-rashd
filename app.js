@@ -399,8 +399,7 @@ window.addEventListener("popstate", () => {
 });
 
 
-
-functfunction stopTimer() {
+function stopTimer() {
   clearInterval(timerInterval);
   timerInterval = null;
 }
