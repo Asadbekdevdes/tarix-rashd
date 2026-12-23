@@ -362,6 +362,90 @@ const RASCH_V4_QUESTIONS = [
   { id: 45, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "Buxoro xonligida asosiy soliq xiroj bo‘lgan.", labelA: "a) Hukmdor uchun yig‘iladigan maxsus soliq qanday nomlangan?", labelB: "b) Harbiy soliq qanday nomlangan?" },
 ];
 
+// === 5-VARIANT (RASCH MOCK TEST) ===
+const RASCH_V5_SHARED_33_35_OPTIONS = [
+  'A) 1989-yili o\'tkazilgan prezidentlik saylovlarida Xristian-demokratik partiyasi (XDP) yetakchisi Patrisio Eyvin g\'olib chiqdi.',
+  'B) 1989-yili "Birdamlik" harakati vakillari hokimiyatga keldi.',
+  'C) 1992-yilgi saylovlarda demokratik lider – Sali Berisha prezident etib saylandi.',
+  'D) 1990-yildan bosh vazir lavozimini boshqa bir tajribali siyosatchi – Sulaymon Demirel egalladi.',
+  'E) 1975-yili qirol Xuan Karlos I taxtga o\'tirdi va davlat boshlig\'i lavozimini egalladi.',
+  'F) 1946-yili Amir Abdulloh I ibn Husayn mamlakat podshohi (maliki) bo\'ldi.',
+];
+
+const RASCH_V5_CLOSED_KEYS = {
+  1: "B", 2: "A", 3: "B", 4: "C", 5: "B", 6: "A", 7: "D", 8: "D",
+  9: "D", 10: "B", 11: "C", 12: "C", 13: "A", 14: "B", 15: "A", 16: "B",
+  17: "A", 18: "A", 19: "C", 20: "C", 21: "D", 22: "B", 23: "C", 24: "B",
+  25: "B", 26: "D", 27: "D", 28: "B", 29: "C", 30: "A", 31: "A", 32: "A",
+};
+
+const RASCH_V5_MATCHING_KEYS = {
+  33: "A",
+  34: "D",
+  35: "F",
+};
+
+const RASCH_V5_OPEN_KEYS = {
+  36: { a: ["xuloku", "huloku"], b: ["yuan"] },
+  37: { a: ["yangi granada", "yangi grenada"], b: ["xose san martin", "san martin"] },
+  38: { a: ["xorazm"], b: ["choch", "shosh"] },
+  39: { a: ["anzyus", "anzus"], b: ["sento", "cento"] },
+  40: { a: ["qurama"], b: ["mixail pyodorovich romanov", "mixail fyodorovich romanov", "mixail pyodovich romanov", "mixail romanov"] },
+  41: { a: ["sharl de gol", "de gol"], b: ["tito", "iosip broz tito", "b. tito", "bitito"] },
+  42: { a: ["imomqulixon"], b: ["abulfayzxon"] },
+  43: { a: ["misr"], b: ["anvar sadat"] },
+  44: { a: ["belarussiya", "belorussiya", "belarus"], b: ["florens naytingel", "florens naytingeyl"] },
+  45: { a: ["spinola", "antonio de spinola"], b: ["mariu suaresh", "suaresh"] },
+};
+
+const RASCH_V5_QUESTIONS = [
+  { id: 1, section: "closed", topic: "Qadimgi dunyo", type: "single", text: "Quyidagilar orasidan nomuvofiqlikka yo'l qo'yilgan javobni aniqlang.", options: ["A) Leonid – Sparta davlati podshosi", "B) Demetriy – Afina davlati podshosi", "C) Doro III – Ahamoniylar davlati podshosi", "D) Mitridat I – Parfiya davlati hukmdori"] },
+  { id: 2, section: "closed", topic: "Qadimgi Sharq hukmdorlari", type: "single", text: "Quyidagi hukmdorlar va ularga tegishli ma'lumotlar to'g'ri ko'rsatilgan javoblarni aniqlang. 1) Chandragupta; 2) Antiox; 3) Demetriy. a) Mauriya davlatiga asos soldi; b) Mauriya davlati rivojlanishda yuksak taraqqiyotga erishdi; c) Salavkiylar davlatini 20 yildan ortiq boshqardi; d) Kushon davlatini 20 yildan ortiq boshqardi; e) Yunon-Baqtriya davlati eng katta sarhadlarga ega bo'ldi; f) Yunon-Baqtriya davlatiga asos soldi.", options: ["A) 1-a, 2-c, 3-e", "B) 1-a, 2-d, 3-f", "C) 1-a, 2-c, 3-f", "D) 1-b, 2-c, 3-e"] },
+  { id: 3, section: "closed", topic: "O'rta asrlar", type: "single", text: "O'rta asrlarda... 1) Sharqiy slavyan xalqlari – beloruslar; 2) Janubiy slavyan xalqlari – bolgarlar; 3) G'arbiy slavyan xalqlari – ? 4) Sharqiy Afrika xalqlari – ? a) polyaklar; b) serblar; c) tigre; d) tuareg; e) barbarlar.", options: ["A) 3 – b, 4 – e", "B) 3 – a, 4 – c", "C) 3 – a, 4 – d", "D) 3 – b, 4 – c"] },
+  { id: 4, section: "closed", topic: "Xronologiya", type: "single", text: "Quyida berilgan ma'lumotlar to'g'ri xronologik ketma-ketlikda berilgan javobni aniqlang. 1) Buyuk Britaniya Misr hukumatidan O'rtayer dengizidan Hind okeaniga chiqishga imkon beruvchi Suvaysh kanalining 45% aksiyasini sotib oldi; 2) Rossiya Xiva xonligini vassal davlatga aylantirdi; 3) Efiopiya – Sudan urush harakatlari boshlandi; 4) F. Lyofler bo'g'ma tug'diruvchi mikrobni topdi; 5) Fransiyada Pensiya to'g'risida qonun qabul qilindi; 6) Xitoyning janubida \"Ikkinchi inqilob\" deb nomlangan isyon boshlandi.", options: ["A) 2, 1, 4, 3, 6, 5", "B) 2, 1, 3, 4, 5, 6", "C) 2, 1, 4, 3, 5, 6", "D) 2, 1, 4, 6, 3, 5"] },
+  { id: 5, section: "closed", topic: "Atamalar", type: "single", text: "Quyida berilgan atamalar va ularning izohi to'g'ri moslashtirilgan javobni toping. I. Duma; II. Eserlar; III. Kadetlar; IV. Delegat. a) Rossiya imperiyasining qonun chiqaruvchi hokimiyati, shahar dumasi – shaharning o'zini o'zi boshqarish organi; b) Sotsial revolyutsionerlar nomidan olingan bo'lib, ular sovetlar ichida dehqonlar manfaatini himoya qiluvchi guruh bo'lgan; c) Rossiyada 1905-yilda tashkil topgan, konstitutsion-demokratik partiya deb ataluvchi partiyaning a'zolari; d) Biror tashkilot, jamoa tomonidan vakolatli qilib saylab yoki tayinlab yuborilgan vakil; e) Hukumatning, biror tashkilotning muhim bir hujjatni, qonunni, voqeani ko'pchilik e'tiboriga yetkazuvchi bayonoti.", options: ["A) I – a; II – c; III – b; IV – d", "B) I – a; II – b; III – c; IV – d", "C) I – e; II – c; III – b; IV – d", "D) I – e; II – b; III – c; IV – d"] },
+  { id: 6, section: "closed", topic: "Atamalar", type: "single", text: "Quyida berilgan atamalar va ularning izohi to'g'ri moslashtirilgan javobni toping. I. Konservativ; II. Manifest; III. Muxolifat; IV. Monokultura. a) Qarama-qarshi fikrda bo'lgan, qarshi chiquvchi, qarshi; b) Hukumatning muhim voqea munosabati bilan xalqqa qilgan yozma murojaati, qonun kuchiga teng hujjat; c) Vaqtincha, muayyan muddatga tuzilgan hukumat; d) Eski tuzum tarafdorlari, islohotlar va o'zgarishlarga qarshi turuvchilar; e) Almashlab ekishga amal qilmagan holda dalada faqat bir xil ekinni muttasil yetishtirish.", options: ["A) I-d, II-b, III-a, IV-e", "B) I-d, II-c, III-b, IV-e", "C) I-d, II-e, III-c, IV-b", "D) I-d, II-c, III-b, IV-a"] },
+  { id: 7, section: "closed", topic: "Tarixiy shaxs", type: "single", text: "Tarixiy shaxsni aniqlang. Ushbu shaxs AQShning 39-prezidenti. 1976-yili bo'lib o'tgan prezidentlik saylovlarida g'alaba qozonadi. Bundan avval 1963-yildan 1967-yilgacha Jorjiya shtati senatori bo'lib faoliyat yuritgan va 1971-yildan 1975-yilgacha Jorjiyaning 76-gubernatori lavozimida ishlagan. U 2002-yili Nobel Tinchlik mukofoti bilan taqdirlanadi.", options: ["A) R. Nikson", "B) R. Reygen", "C) L. Jonson", "D) J. Karter"] },
+  { id: 8, section: "closed", topic: "Tarixiy shaxs", type: "single", text: "Tarixiy shaxsni aniqlang. Ushbu shaxs 1897-yili tug'ilgan. U o'zbeklar orasida O'rta Osiyo Davlat Universitetidagi fizika-matematika fakultetiga birinchilardan bo'lib o'qishga kirdi va 1930-yili o'qishni muvaffaqiyatli tugatdi. 1931-yili professor unvoni, 1939-yilda fizika-matematika fanlari doktori ilmiy darajasi berilgan. 1943-yil 4-noyabrda tashkil etilgan O'zbekiston SSR Fanlar akademiyasining ilk prezidenti etib saylangan.", options: ["A) Muxtor Ashrafiy", "B) Jalolxon Azizxonov", "C) O'rol Tansiqboev", "D) T. Qori-Niyoziy"] },
+  { id: 9, section: "closed", topic: "Afrika tarixi", type: "single", text: "Quyidagi ma'lumotlar qaysi tarixiy davlat haqida ekanligini aniqlang. Ushbu davlat G'arbiy Sudanda VIII asrda vujudga kelib, X asrda o'z taraqqiyotining cho'qqisiga erishadi. Davlatning daromad manbalaridan biri savdodan keladigan boj to'lovlari edi. Lekin mamlakatning katta boyligi oltin bo'lgan. Davlat podshosi va zodagonlari oltin va tuz savdosidan katta foyda olgan. Marokash sultoni XI asrning ikkinchi yarmida bosib oladi.", options: ["A) Songai davlati", "B) Mali davlati", "C) Aksum davlati", "D) Gana davlati"] },
+  { id: 10, section: "closed", topic: "O'rta asrlar", type: "single", text: "Tarixiy davlatni aniqlang. Ushbu davlat hukmdorlari davrida mamlakatni boshqarishda dastavval ixcham boshqaruv ma'muriyatini tashkil etdilar. U amir dargohi va devonlar (vazirliklar)dan iborat edi. Narshaxiyning yozishicha, davlat boshqaruvi asosan o'nta devon orqali idora etilib, ular orasida vazir devoni bosh boshqaruv mahkamasi hisoblanardi.", options: ["A) Safforiylar davlati", "B) Somoniylar davlati", "C) Tohiriylar davlati", "D) Saljuqiylar davlati"] },
+  { id: 11, section: "closed", topic: "Yangi tarix", type: "single", text: "Quyidagilardan XIX asrning so'nggi choragida \"Jahon ustaxonasi\" nomini olgan Buyuk Britaniya iqtisodiy jihatdan orqada qolishiga sabab bo'lgan omillar to'g'ri keltirilgan javobni aniqlang. 1) Kapitalning asosan chetga chiqarilishi; 2) Mayda tovarlar ishlab chiqarishning ko'pligi; 3) Harbiy xarajatlarni ko'paytirilganligi; 4) Yosh rivojlanayotgan davlatlar ingliz tovarlariga katta boj to'lovlari joriy etganligi; 5) Mamlakatda anarxistik, shovinistik kuchlarning keskin faollashuvi; 6) Tashqi iqtisodiyotda Germaniyaga juda ko'plab yon berishlar.", options: ["A) 1, 4, 6", "B) 2, 3, 5", "C) 1, 3, 4", "D) 2, 4, 6"] },
+  { id: 12, section: "closed", topic: "O'rta Osiyo tarixi", type: "single", text: "Quyida berilgan ma'lumotlardan qaysi biri XX asrning birinchi yarmi O'rta Osiyo davlatlari tarixi uchun xos?", options: ["A) Vose boshchiligidagi qo'zg'olonning boshlanishi", "B) Buxoro amirligi hududida dastlabki rus qishloqlarining vujudga kelishi", "C) Fayzulla Xo'jayev rahbarligida «Inqilobchi yosh buxoroliklarning Turkistondagi markaziy byurosi»ning tuzilishi", "D) Kaspiyorti temiryo'lining qurilishi"] },
+  { id: 13, section: "closed", topic: "Xiva xonligi", type: "single", text: "Xiva xoni Abulg'oziy Bahodirxonning davlatchilikni mustahkamlashga qaratilgan islohotlari to'g'ri ko'rsatilgan javob variantini aniqlang. 1) Ayrim viloyatlarning hokimligiga urug' boshliqlari tayinlash joriy qilindi; 2) bekor qilindi; 3) Amudaryoning quyi oqimida yashovchi aholini to'rtta birlashmaga bo'ldi; 4) yuqori oqimida yashovchi aholini to'rtta birlashmaga bo'ldi; 5) Har bir qabilaviy guruhga inoq tayinlanishi joriy qilindi; 6) bekor qilindi; 7) Urug'larning yuqori tabaqasidan xonga maslahatchilik qiladigan kishilar guruhi ajratib olishi belgilandi; 8) bekor qilindi.", options: ["A) 1, 3, 5, 7", "B) 2, 4, 6, 8", "C) 1, 4, 5, 7", "D) 2, 3, 5, 8"] },
+  { id: 14, section: "closed", topic: "Mustaqil O'zbekiston", type: "single", text: "Quyidagilardan Mustaqil O'zbekiston Respublikasi tarixida 1991-yil 18-noyabr kuni bo'lib o'tgan voqea to'g'ri ko'rsatilgan javobni aniqlang.", options: ["A) \"O'zbekiston Respublikasining Konstitutsiyasini qabul qilish to'g'risida\"gi qonun qabul qilindi", "B) \"O'zbekiston Respublikasining davlat bayrog'i to'g'risida\"gi qonunni qabul qildi", "C) \"O'zbekistonning davlat ramzlari to'g'risida\" maxsus qaror qabul qildi", "D) Ilk bor O'zbekiston Respublikasi Prezidentligiga muqobillik asosida saylov bo'lib o'tdi"] },
+  { id: 15, section: "closed", topic: "Mustaqil O'zbekiston", type: "single", text: "Mustaqil O'zbekiston tarixiga oid ma'lumotlar to'g'ri muvofiqlashtirilgan javobni aniqlang. 1) 1995-yil; 2) 1996-yil; 3) 2016-yil; 4) 2017-yil. a) Alisher Navoiy yili; b) Ahmad Yassaviy yili; c) Abu Ali Ibn Sino yili; d) Amir Temur yili; e) Keksalarni e'zozlash yili; f) Sog'lom ona va bola yili; g) Xalq bilan muloqot va inson manfaatlari yili; h) Faol tadbirkorlik, innovatsion g'oyalar va texnologiyalarni qo'llab-quvvatlash yili.", options: ["A) 1-a; 2-b; 3-g; 4-h", "B) 1-c; 2-d; 3-e; 4-h", "C) 1-b; 2-d; 3-f; 4-g", "D) 1-c; 2-d; 3-g; 4-h"] },
+  { id: 16, section: "closed", topic: "Mustaqil O'zbekiston", type: "single", text: "O'zbekiston Respublikasi Prezidentining 2016-yil oktabrdagi farmoyishiga muvofiq qaysi hududlarda erkin iqtisodiy zonalar tashkil etiladi? 1) \"Urgut\"; 2) \"Angren\"; 3) \"G'ijduvon\"; 4) \"Chortoq\"; 5) \"Qo'qon\"; 6) \"Hazorasp\".", options: ["A) 1, 2, 3, 4", "B) 1, 3, 5, 6", "C) 1, 2, 4, 5", "D) 1, 3, 4, 6"] },
+  { id: 17, section: "closed", topic: "Xarita tahlili", type: "single", image: "images/v5_q17.png", text: "Quyidagi xaritada yulduzcha bilan ko'rsatilgan davlat haqida to'g'ri ma'lumotlarni aniqlang. 1) XVI asr boshida ispanlar ushbu hududga bostirib kirib uning qirg'oq bo'yi hududlarini bosib oladi; 2) 1510-yilda Ispanlar tomonidan bosib olinadi; 3) XVI asrdan boshlab, ispanlar va turklar ushbu hududga qiziqish bildira boshlaydi; 4) XVI asrda yirik yanicharlar korpusi, harbiy kemalar, artilleriya va moliyaviy yordam keladi; 5) 1574-yilda Usmoniylar qo'liga o'tadi; 6) 1551-yilda Usmoniylar qo'liga o'tadi.", options: ["A) 3, 5", "B) 1, 6", "C) 3, 4", "D) 2, 4"] },
+  { id: 18, section: "closed", topic: "Voqea va natija", type: "single", text: "Tarixiy voqea va uning natijasi o'zaro mos berilgan qatorlarni aniqlang. 1) 1832-yilda Aleksandr Bryons boshchiligidagi ingliz missiyasi Buxoroga kelishi – Buyuk Britaniyaning Buxoro amirligiga ta'sirining kuchayishi; 2) 1877–1878-yillardagi Rossiya-Turkiya urushi – San-Stefano shartnomasining imzolanishi; 3) Qo'qon xonligi taxtiga Olimxon o'tirishi – \"Qipchoqlar qirg'ini\"ning uyushtirilishi; 4) 1891-yilda Braziliyada Konstitutsiyaning qabul qilinishi – Respublika tuzumining o'rnatilishi; 5) Yaponiyada Mutsixito imperatorlik tojini kiyishi – \"Meydzi islohotlari\"ning boshlanishi; 6) 1917-yil Antanta davlatlari va Ruminiya o'rtasida shartnoma imzolanishi – Ruminiyaning Ikkinchi jahon urushiga kirishi.", options: ["A) 1, 2, 4, 5", "B) 2, 3, 5, 6", "C) 1, 3, 4, 6", "D) 3, 4, 5, 6"] },
+  { id: 19, section: "closed", topic: "Qiyosiy jadval", type: "single", text: "Quyidagi jadvalda berilgan davlat, voqea va voqea sodir bo'lgan asr to'g'ri ko'rsatilgan javob variantini aniqlang. 1) Fransiya – Hududining 1/3 qismi inglizlar qo'liga o'tdi – XV; 2) Somoniylar – Harbiy askarlar g'alayoni ko'tarildi – X; 3) Angliya – \"Sharafli inqilob\" sodir bo'ldi – XVIII; 4) Eron – Shoh inglizlar va ruslar yordamida aksiinqilobiy davlat to'ntarishi o'tkazdi – XX; 5) Buxoro xonligi – Mir Arab madrasasi bunyod etildi – XVII; 6) Xiva xonligi – Xorazm maqomlari xalqning daxlsiz mulki deb e'lon qilindi – XIX.", options: ["A) 1, 3, 4", "B) 1, 3, 5", "C) 2, 4, 6", "D) 2, 4, 5"] },
+  { id: 20, section: "closed", topic: "Eyler-Venn", type: "single", image: "images/v5_q20.png", text: "Quyidagi ma'lumotlarni tahlil qilib, Eyler-Venn diagrammasiga (Muhammad Rahimxon I — I, Olloqulixon — II, Umumiy — III) mos keladigan javobni toping. a) Yirik zodagonlar va Orolbo'yi o'zbeklari qarshiligi sindiriladi; b) Arabxon va Muhammad Amin inoq madrasalari qaytadan quriladi; c) Xiva shahri atrofi mudofaa devori bilan o'raladi; d) Mamlakatda nisbiy barqarorlik ta'minlanadi; e) Oliy Kengash ta'sis etiladi; f) Turkman va qoraqalpoqlarning qo'zg'olonlari bostiriladi; g) Ichan qal'ada keng ko'lamli bunyodkorlik ishlari amalga oshiriladi; h) Davlat siyosiy jihatdan birlashtiriladi.", options: ["A) I – a, d, e; II – b, c, f; III – h", "B) I – b, d, e; II – a, f, h; III – c", "C) I – a, d, e; II – b, c, f; III – g", "D) I – a, c, e; II – b, d, f; III – h"] },
+  { id: 21, section: "closed", topic: "Arxeologiya", type: "single", text: "Quyidagilardan Bronza davriga oid to'g'ri ko'rsatilgan manzilgoh (yodgorlik) nomi berilgan javobni aniqlang.", options: ["A) Zarautsoy", "B) Qoratepa", "C) Fayoztepa", "D) Zamonbobo"] },
+  { id: 22, section: "closed", topic: "Yangi tarix", type: "single", text: "Quyidagilardan U. Gladston hukumati davrida amalga oshirilgan islohotlarni toping. 1) tred-yunionlarga o'z huquqlarini sudda himoya qilish huquqi berildi; 2) ish tashlashlar o'tkazilishiga ruxsat etildi; 3) 10 yoshdan kichik bolalarni ishga qabul qilish taqiqlandi; 4) Maktab islohoti o'tkazildi; 5) haftada 54 soatlik ish vaqti belgilandi; 6) Parlamentga saylovlarning yashirin ovoz berish yo'li bilan o'tkazilishi joriy etildi.", options: ["A) 1, 3, 4, 5", "B) 1, 2, 4, 6", "C) 1, 2, 3, 6", "D) 1, 3, 4, 6"] },
+  { id: 23, section: "closed", topic: "Jahon tarixi", type: "single", text: "XX asrning ikkinchi yarmi XXI asr boshlarida Janubi-Sharqiy Osiyo mintaqasidagi qaysi davlatlar jadal modernizatsiyalashni amalga oshiradi? 1) Janubiy Koreya; 2) Bruney; 3) Nepal; 4) Tayvan; 5) Singapur; 6) Kambodja; 7) Gonkong.", options: ["A) 2, 3, 5, 6", "B) 1, 2, 4, 7", "C) 1, 4, 5, 7", "D) 2, 3, 4, 6"] },
+  { id: 24, section: "closed", topic: "Buxoro xonligi", type: "single", text: "Quyidagilardan ma'lum davrlarda Xorazm (Xiva xonligi)ni o'ziga bo'ysundirgan shayboniy Buxoro hukmdorlarini aniqlang. a) Ubaydullaxon; b) Abdullaxon II; c) Subxonqulixon; d) Ubaydullaxon II.", options: ["A) a, b, c", "B) a, b", "C) a, b, d", "D) a, c"] },
+  { id: 25, section: "closed", topic: "Mustaqil O'zbekiston", type: "single", text: "Islom Karimovning BMT Bosh Assambleyasidagi ilk ma'ruzasi (a) va Shavkat Mirziyoyevning BMT Bosh Assambleyasidagi ilk ma'ruzasi (b) bo'lib o'tgan yillar to'g'ri ko'rsatilgan javobni aniqlang.", options: ["A) a – 1992-yil dekabr va b – 2016-yil oktyabr", "B) a – 1993-yil sentabr va b – 2017-yil sentabr", "C) a – 1993-yil noyabr va b – 2017-yil dekabr", "D) a – 1992-yil sentabr va b – 2018-yil sentabr"] },
+  { id: 26, section: "closed", topic: "Jadidchilik", type: "single", text: "O'rta Osiyoda taraqqiyparvarlar mutaassiblik, loqaydlik, qoloqlikka qarshi kurashda qaysi yo'nalishlarni USTUVOR deb hisoblaganlar? 1) o'lkada yangi usul maktablari tarmog'ini kengaytirish; 2) o'lkani boshqarish yuzasidan islohotlar o'tkazish; 3) qobiliyatli yoshlarni chet elga o'qishga yuborish; 4) mahalliy aholi huquqlarini kengaytirish; 5) turli ma'rifiy jamiyatlar va teatr truppalari tuzish, gazeta va jurnallar chop etish; 6) Davlat Dumasidan o'rin ajratish.", options: ["A) 1, 4, 6", "B) 2, 3, 5", "C) 2, 4, 6", "D) 1, 3, 5"] },
+  { id: 27, section: "closed", topic: "Qadimgi dunyo madaniyati", type: "single", text: "O'zaro MUVOFIQLIK SAQLANMAGAN javobni aniqlang. I) Qadimgi Misr; II) Qadimgi Yunoniston; III) Mesopotamiya; IV) Qadimgi Rim. a) Sina; b) Yupiter; c) Demetra; d) Anubis; e) Shamash; f) Femida; g) Fortuna; h) Tot; i) Gefest. 1) marhumlar xudosi; 2) temirchilik xudosi; 3) dengiz xudosi; 4) oy ma'budi; 5) donishmandlik ma'budi; 6) taqdir ilohasi; 7) quyosh xudosi; 8) dehqonchilik ilohasi; 9) bahor va sevgi ilohasi.", options: ["A) I – d-1; II – i-2; III – a-4; IV – h-6", "B) I – d-1; II – i-2; III – c-7; IV – h-6", "C) I – f-5; II – c-8; III – a-4; IV – h-6", "D) I – d-1; II – i-5; III – a-4; IV – b-3"] },
+  { id: 28, section: "closed", topic: "O'rta asrlar", type: "single", text: "XI asrning o'rtalarida huquqshunoslik va falsafa fakultetlaridan iborat universitet ochilgan davlat nomi berilgan javobni aniqlang.", options: ["A) Kiyev Rusi", "B) Vizantiya", "C) Fransiya", "D) Angliya"] },
+  { id: 29, section: "closed", topic: "Fan tarixi", type: "single", text: "Quyidagilardan XII asrda boshqa tillarga tarjima qilingan asarlar berilgan javobni aniqlang. 1) \"Minerologiya\"; 2) \"Geodeziya\"; 3) \"Al-jabr val-muqobala\"; 4) \"Samoviy harakatlar va umumiy ilmi nujum\"; 5) \"Al-jome as-sahih\"; 6) \"Baxt – saodatga erishuv haqida\"; 7) \"Al-qonun fit-tib\".", options: ["A) 2, 5, 7", "B) 3, 4, 5", "C) 3, 4, 7", "D) 1, 4, 5"] },
+  { id: 30, section: "closed", topic: "Allomalar", type: "single", text: "Muallif va ularning asarlari to'g'ri moslashtirilgan javobni aniqlang. 1) Muhammad Husayni Buxoriy; 2) Muhammad Hakimxon to'ra ibn Ma'sumxon to'ra; 3) Ubaydulloh Kahhol. a) \"Muntaxab ut-tavorix\"; b) \"Ko'z kasalligiga doir asosiy kitob\"; c) \"Oy fazolarining tengligi haqida risola\"; d) \"Davolash bo'yicha dastur\"; e) \"Majmuayi shoiron\"; f) \"Qibla tomonini topish ma'rifati\".", options: ["A) I – f; II – a; III – b", "B) I – d; II – f; III – a", "C) I – b; II – c; III – e", "D) I – c; II – b; III – a"] },
+  { id: 31, section: "closed", topic: "Fan tarixi", type: "single", text: "Chizmada nomi keltirilgan shaxslar va ularga tegishli ma'lumotlar to'g'ri moslashtirilgan javobni toping. 1) P. N. Yablochkov; 2) K. Eber; 3) U. Kurks. a) bo'g'ma tug'diruvchi mikrobni topdi; b) siyraklashtirilgan havodagi katod nurlarini kashf etdi; c) metall kesish jarayonini ilmiy jihatdan tekshirishga asos soldi; d) ichterlama tug'diruvchi mikrobni topdi; e) yorug'likning elektromagnit nazariyasini isbotladi; f) \"elektr shami\" deb atalgan lampani ixtiro qildi.", options: ["A) 1-f, 2-d, 3-b", "B) 1-e, 2-a, 3-c", "C) 1-b, 2-a, 3-f", "D) 1-c, 2-b, 3-e"] },
+  { id: 32, section: "closed", topic: "MDH", type: "single", text: "Quyidagi qaysi davlatlar 1991-yilda Mustaqil Davlatlar Hamdo'stligiga a'zo bo'lib KIRMAGAN? 1) Armaniston; 2) Gruziya; 3) Moldova; 4) Litva; 5) Latviya; 6) Ozarbayjon; 7) Estoniya.", options: ["A) 2, 4, 5, 7", "B) 1, 3, 6, 7", "C) 1, 4, 5, 7", "D) 2, 3, 5, 6"] },
+  { id: 33, section: "matching", topic: "Moslashtirish (33–35)", type: "matching", text: "Berilgan voqealardan qaysi biri Amerika davlatlaridan birining tarixida sodir bo'lgan?", options: RASCH_V5_SHARED_33_35_OPTIONS },
+  { id: 34, section: "matching", topic: "Moslashtirish (33–35)", type: "matching", text: "Qaysi voqea Turkiya davlati tarixiga oid?", options: RASCH_V5_SHARED_33_35_OPTIONS },
+  { id: 35, section: "matching", topic: "Moslashtirish (33–35)", type: "matching", text: "Qaysi voqea Osiyo davlatlaridan birining tarixiga oid?", options: RASCH_V5_SHARED_33_35_OPTIONS },
+  { id: 36, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "Mo'g'ullar davlati XIII asr boshlarida (1206-yili) Chingizxon tomonidan asos solinadi.", labelA: "a) Eronni bo'ysundirib, o'z hukmronligini o'rnatgan mo'g'ul hukmdorini yozing:", labelB: "b) Xitoyda mo'g'ullar tuzgan davlat qanday nomlanganini yozing:" },
+  { id: 37, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "1810-yili Lotin Amerikasidagi ispan mustamlakalarida ommaviy qo'zg'olonlar boshlandi.", labelA: "a) 1819-yili qaysi davlat Venesuela bilan birlashib, Buyuk Kolumbiya deb nomlanganini yozing:", labelB: "b) Argentinani kimning qo'mondonligidagi inqilobiy qo'shin ozod qilganini yozing:" },
+  { id: 38, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "Ilk o'rta asrlarda O'rta Osiyo shaharlarida savdo-iqtisodiy hayot rivojlangan.", labelA: "a) Maqdisiy yozishicha qaysi hudud kamonlari Buyuk ipak yo'lida eng mashhur va bebahosi bo'lgan?", labelB: "b) Maqdisiy yozishicha qaysi hudud sopol idishlari eng mashhur va bebahosi bo'lgan?" },
+  { id: 39, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "Ikkinchi jahon urushidan so'ng \"Sovuq urush\" siyosiy keskinlikni oshiradi.", labelA: "a) 1951-yilda Avstraliya, Yangi Zelandiya va AQSh ishtirokida tuzilgan harbiy-siyosiy blok nomini yozing:", labelB: "b) 1955-yilda Eron, Turkiya, Pokiston va Iroq ishtirokida tuzilgan harbiy-siyosiy blok nomini yozing:" },
+  { id: 40, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "1886-yili yangi \"Turkiston o'lkasini boshqarish haqidagi NIZOM\" qabul qilinadi.", labelA: "a) Ushbu nizomga ko'ra qaysi uyezd Toshkent uyezdi nomi bilan almashtirilganligini yozing:", labelB: "b) Ushbu \"NIZOM\"ni tasdiqlagan Rossiya imperatori sulolasining birinchi vakilini aniqlang va yozing:" },
+  { id: 41, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "Fashizmga qarshi kurashda milliy vatanparvarlik kuchlari – general (a)... boshchiligidagi \"Ozod Fransiya\" qarshilik harakati, (b)... boshchiligidagi Yugoslaviyaning ozodlik harakati katta rol o'ynadi.", labelA: "a) Nuqtalar o'rniga mos keluvchi shaxsni yozing:", labelB: "b) Nuqtalar o'rniga mos keluvchi shaxsni yozing:" },
+  { id: 42, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "1601-yilda Buxoro xonligi tarixida yangi sulola – ashtarxoniylar sulolasi hukmronligi boshlandi.", labelA: "a) Ushbu sulolaning qaysi hukmdori davrida Toshkent qozoqlardan qaytarib olingan?", labelB: "b) Shu sulolaning qaysi hukmdori davrida Eron shohi Nodirshoh Buxoroni vassal davlatga aylantirganini yozing:" },
+  { id: 43, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "XX asrda ko'plab radikal harakatlar vujudga kela boshladi.", labelA: "a) Qaysi davlatda 1954-yili \"Musulmon birodarlar\" bilan \"Ozodlik tashkiloti\" tarafdorlari o'rtasida qonli to'qnashuvlar yuz bergan?", labelB: "b) Bu davlatda 1970-yili prezidentlikka saylangan shaxs ismini yozing:" },
+  { id: 44, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "1941–1945-yillarda harbiy xizmatda bo'lgan minglab o'zbekistonliklar turli hududlar mudofaasida ishtirok etadilar.", labelA: "a) 1944-yil yozida qaysi davlatni fashistlardan ozod etilishida Shodi Shoimov, Eson Jo'raboyev jasorat ko'rsatgan?", labelB: "b) O'zbek hamshirasi Rixsixon Mo'minova sazovor bo'lgan Xalqaro Qizil Xoch medali nomini yozing:" },
+  { id: 45, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "Janubiy Yevropaning uchta mamlakati – Ispaniya, Portugaliya va Gretsiya XX asr boshida o'z qudratini yo'qotdi.", labelA: "a) 1974-yili M. Kaetanu hukumati ag'darilgach muvaqqat prezident bo'lgan shaxs ismini yozing:", labelB: "b) 1986-yili Portugaliyada prezidentlik saylovlarida hokimiyatga kelgan shaxs ismini yozing:" },
+];
+
 // 1-variant.docx asosidagi to'liq Rasch / Mock test savollari
 const RASCH_QUESTIONS = [
   { id: 1, section: "closed", topic: "Qadimgi Sharq", type: "single", text: "Hukmdor va u boshqargan davlat o‘zaro nomuvofiq berilgan javobni toping.", options: ["A) Xammurapi – Bobil podshosi", "B) Ashshurbanipal – Ossuriya podshosi", "C) Sargon I – Yangi Bobil podshosi", "D) Ramzes II – Misr fir’avni"] },
@@ -466,6 +550,7 @@ const MODE_CONFIG = {
   rasch2: { label: "Rasch mock test (2-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch3: { label: "Rasch mock test (3-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch4: { label: "Rasch mock test (4-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch5: { label: "Rasch mock test (5-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   attestation: { label: "Attestatsiya test", durationSec: 45 * 60, hasTimer: true, rawScale: false },
   topic: { label: "Mavzulashtirilgan test", durationSec: 60 * 60, hasTimer: false, rawScale: false },
   terms: { label: "Asarlar va atamalar test", durationSec: 30 * 60, hasTimer: false, rawScale: false },
@@ -716,7 +801,7 @@ function renderGuides() {
 
 // === O'QITUVCHI PANELI: RASCH HISOBLASH ===
 const RASCH_GRADES = [[70, "A+"], [65, "A"], [60, "B+"], [55, "B"], [50, "C+"], [46, "C"]];
-const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant" };
+const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant" };
 
 // Yuborilgan matn ichidan barcha JSON ro'yxat/obyektlarni ajratadi (orasida boshqa yozuv bo'lsa ham)
 function parseRecords(text) {
@@ -960,7 +1045,7 @@ function renderResults() {
 
 // O'qituvchiga yuborish uchun natijalarni nusxalash
 function addCopyButton(list) {
- const text = JSON.stringify(list.filter((r) => ["rasch", "rasch2", "rasch3", "rasch4"].includes(r.mode)));
+ const text = JSON.stringify(list.filter((r) => ["rasch", "rasch2", "rasch3", "rasch4", "rasch5"].includes(r.mode)));
   if (text === "[]") return;
   const btn = document.createElement("button");
   btn.type = "button";
@@ -1058,7 +1143,14 @@ function openSection(mode) {
     activeQuestions = RASCH_V4_QUESTIONS;
   } else {
     activeQuestions = BASE_QUESTIONS;
+    } else if (mode === "rasch4") {
+    activeQuestions = RASCH_V4_QUESTIONS;
+  } else if (mode === "rasch5") {
+    activeQuestions = RASCH_V5_QUESTIONS;
+  } else {
+    activeQuestions = BASE_QUESTIONS;
   }
+  
   currentIndex = 0;
   answers = {};
   flagged = {};
@@ -1192,9 +1284,10 @@ function evaluateTest() {
   const isRasch2 = currentMode === "rasch2";
   const isRasch3 = currentMode === "rasch3";
   const isRasch4 = currentMode === "rasch4";
-  const closedKeyMap = isRasch4 ? RASCH_V4_CLOSED_KEYS : isRasch3 ? RASCH_V3_CLOSED_KEYS : isRasch2 ? RASCH_V2_CLOSED_KEYS : isRasch ? RASCH_CLOSED_KEYS : CLOSED_KEYS;
-  const matchingKeyMap = isRasch4 ? RASCH_V4_MATCHING_KEYS : isRasch3 ? RASCH_V3_MATCHING_KEYS : isRasch2 ? RASCH_V2_MATCHING_KEYS : isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
-  const openKeyMap = isRasch4 ? RASCH_V4_OPEN_KEYS : isRasch3 ? RASCH_V3_OPEN_KEYS : isRasch2 ? RASCH_V2_OPEN_KEYS : isRasch ? RASCH_OPEN_KEYS : OPEN_KEYS;
+  const isRasch5 = currentMode === "rasch5";
+  const closedKeyMap = isRasch5 ? RASCH_V5_CLOSED_KEYS : isRasch4 ? RASCH_V4_CLOSED_KEYS : isRasch3 ? RASCH_V3_CLOSED_KEYS : isRasch2 ? RASCH_V2_CLOSED_KEYS : isRasch ? RASCH_CLOSED_KEYS : CLOSED_KEYS;
+  const matchingKeyMap = isRasch5 ? RASCH_V5_MATCHING_KEYS : isRasch4 ? RASCH_V4_MATCHING_KEYS : isRasch3 ? RASCH_V3_MATCHING_KEYS : isRasch2 ? RASCH_V2_MATCHING_KEYS : isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
+  const openKeyMap = isRasch5 ? RASCH_V5_OPEN_KEYS : isRasch4 ? RASCH_V4_OPEN_KEYS : isRasch3 ? RASCH_V3_OPEN_KEYS : isRasch2 ? RASCH_V2_OPEN_KEYS : isRasch ? RASCH_OPEN_KEYS : OPEN_KEYS;
 
   activeQuestions.forEach((q) => {
     if (q.section === "closed") {
@@ -1326,7 +1419,7 @@ function finishTest(reason = "manual") {
   // Telegram Web App orqali botga natijani yuborish.
   // sendData ilovani darhol yopadi, shuning uchun o'quvchi natijani ko'rishi uchun kutiladi.
   const tg = window.Telegram?.WebApp;
-  if (tg && tg.platform !== "unknown" && ["cert", "rasch", "rasch2", "rasch3", "rasch4"].includes(currentMode)) {
+  if (tg && tg.platform !== "unknown" && ["cert", "rasch", "rasch2", "rasch3", "rasch4", "rasch5"].includes(currentMode)) {
     const send = () => {
       try {
         tg.sendData(JSON.stringify(resultRecord));
@@ -1358,6 +1451,8 @@ raschVariantsView?.addEventListener("click", (e) => {
     openSection("rasch3");
   } else if (variant === "4") {
     openSection("rasch4");
+  } else if (variant === "5") {
+    openSection("rasch5");
   } else {
     alert(`${variant}-variant savollari tez kunda qo‘shiladi.`);
   }
