@@ -964,3 +964,22 @@ textarea {
   border: 1px solid #d5dae3;
   border-radius: 8px;
 }
+
+/* Savol ichidagi ma'lumotlar jadvali */
+.question-table {
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+
+.question-table th,
+.question-table td {
+  text-align: left;
+  vertical-align: top;
+}
+
+.question-table th:first-child,
+.question-table td:first-child {
+  width: 40px;
+  text-align: center;
+  overflow-wrap: normal;
+}

@@ -60,9 +60,6 @@ const CLOSED_KEYS = {
   9: "A", 10: "D", 11: "D", 12: "B", 13: "D", 14: "A", 15: "B", 16: "A",
   17: "C", 18: "D", 19: "A", 20: "C", 21: "B", 22: "D", 23: "A", 24: "C",
   25: "C", 26: "B", 27: "D", 28: "B", 29: "D", 30: "C", 31: "B", 32: "B",
-  // Attestatsiya namuna kalitlari
-  101: "A",
-  102: "A",
 };
 
 const MATCHING_KEYS = {
@@ -544,35 +541,6 @@ const RASCH_QUESTIONS = [
   { id: 45, section: "open", topic: "Yozma topshiriq", type: "open_pair", text: "VIII asrning ikkinchi yarmida Movarounnahrda xalifalikka qarshi katta qo‘zg‘olon ko‘tarildi.", labelA: "a) “Oq kiyimlilar” qo‘zg‘oloniga boshchilik qilgan shaxsni yozing.", labelB: "b) “Muqanna” dramasini yozgan o‘zbek shoirini yozing." },
 ];
 
-const ATTESTATION_QUESTIONS = [
-  {
-    id: 101,
-    section: "closed",
-    topic: "Pedagogika va metodika",
-    type: "single",
-    text: "Tarix darsida manba tahlili topshirig‘i o‘quvchida qaysi ko‘nikmani ustuvor rivojlantiradi?",
-    options: [
-      "A) Dalilni tanqidiy solishtirish va xulosa chiqarish",
-      "B) Faqat sanalarni mexanik yodlash",
-      "C) Xarita chizig‘ini ko‘chirish",
-      "D) Glossariy ko‘chirish",
-    ],
-  },
-  {
-    id: 102,
-    section: "closed",
-    topic: "O'zbekiston tarixi",
-    type: "single",
-    text: "Amir Temur saltanatida devonbegi lavozimi asosan qaysi sohaga mas’ul bo‘lgan?",
-    options: [
-      "A) Moliya, soliq va davlat hujjatlari",
-      "B) Faqat elchilik protokoli",
-      "C) Shaharsozlik nazorati",
-      "D) Harbiy razvedka",
-    ],
-  },
-];
-
 const TERMS_QUESTION_IDS = [5, 6, 14, 19, 27];
 
 const GUIDES_DATA = [
@@ -600,7 +568,6 @@ const MODE_CONFIG = {
   rasch3: { label: "Rasch mock test (3-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch4: { label: "Rasch mock test (4-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch5: { label: "Rasch mock test (5-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
-  attestation: { label: "Attestatsiya test", durationSec: 45 * 60, hasTimer: true, rawScale: false },
   topic: { label: "Mavzulashtirilgan test", durationSec: 60 * 60, hasTimer: false, rawScale: false },
   terms: { label: "Asarlar va atamalar test", durationSec: 30 * 60, hasTimer: false, rawScale: false },
   guides: { label: "Qo‘llanmalar", durationSec: 0, hasTimer: false, rawScale: false },
@@ -612,8 +579,15 @@ Object.keys(CERT_VARIANTS).forEach((n) => {
   MODE_CONFIG[`cert${n}`] = { label: `Milliy sertifikat test (${n}-variant)`, durationSec: 60 * 60, hasTimer: true, rawScale: true };
 });
 
-function certVariant(mode) {
-  return CERT_VARIANTS[String(mode).match(/^cert(\d+)$/)?.[1]];
+// 31 ta Attestatsiya varianti: att1 ... att30 va att13b (savollar att_variants.js faylida)
+const ATT_KEYS = Object.keys(ATT_VARIANTS).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
+ATT_KEYS.forEach((n) => {
+  MODE_CONFIG[`att${n}`] = { label: `Attestatsiya test (${ATT_VARIANTS[n].title})`, durationSec: 45 * 60, hasTimer: true, rawScale: false };
+});
+
+function variantOf(mode) {
+  const [, kind, n] = String(mode).match(/^(cert|att)(\w+)$/) || [];
+  return kind && (kind === "att" ? ATT_VARIANTS : CERT_VARIANTS)[n];
 }
 
 let currentMode = "dashboard";
@@ -665,6 +639,7 @@ const resultsView = document.getElementById("results-view");
 const resultsList = document.getElementById("results-list");
 const raschVariantsView = document.getElementById("rasch-variants-view");
 const certVariantsView = document.getElementById("cert-variants-view");
+const attVariantsView = document.getElementById("att-variants-view");
 const examLayout = document.getElementById("exam-layout");
 const topicToolbar = document.getElementById("topic-toolbar");
 const topicSelect = document.getElementById("topic-select");
@@ -1335,6 +1310,7 @@ function hideAllViews() {
   timerBox?.classList.add("hidden");
   raschVariantsView?.classList.add("hidden");
   certVariantsView?.classList.add("hidden");
+  attVariantsView?.classList.add("hidden");
 }
 
 function showDashboard() {
@@ -1394,13 +1370,19 @@ function openSection(mode) {
     return;
   }
 
+  if (mode === "att-menu") {
+    stopTimer();
+    deactivateExamLock();
+    renderVariantStatus(attVariantsView, (n) => `att${n}`);
+    attVariantsView?.classList.remove("hidden");
+    return;
+  }
+
   const config = MODE_CONFIG[mode] || MODE_CONFIG.cert;
   if (modeIndicatorEl) modeIndicatorEl.textContent = config.label;
 
-  if (certVariant(mode)) {
-    activeQuestions = certVariant(mode).questions;
-  } else if (mode === "attestation") {
-    activeQuestions = ATTESTATION_QUESTIONS;
+  if (variantOf(mode)) {
+    activeQuestions = variantOf(mode).questions;
   } else if (mode === "topic") {
     topicToolbar?.classList.remove("hidden");
     populateTopics();
@@ -1485,11 +1467,19 @@ function render() {
   const q = activeQuestions[currentIndex];
   counterEl.textContent = `${currentIndex + 1} / ${activeQuestions.length}-savol`;
   topicEl.textContent = q.topic;
-  topicEl.classList.toggle("hidden", Boolean(certVariant(currentMode))); // variant nomi tepada bor
+  topicEl.classList.toggle("hidden", Boolean(variantOf(currentMode))); // variant nomi tepada bor
   progressFill.style.width = `${((currentIndex + 1) / activeQuestions.length) * 100}%`;
   qText.textContent = `${q.id}. ${q.text}`;
 
   optContainer.innerHTML = "";
+
+  if (q.table) {
+    const row = (cells, tag) => `<tr>${cells.map((c) => `<${tag}>${escapeHtml(c)}</${tag}>`).join("")}</tr>`;
+    const table = document.createElement("table");
+    table.className = "match-table question-table";
+    table.innerHTML = `<thead>${row(q.table.head, "th")}</thead><tbody>${q.table.rows.map((r) => row(r, "td")).join("")}</tbody>`;
+    optContainer.appendChild(table);
+  }
 
   if (q.image) {
     const img = document.createElement("img");
@@ -1586,7 +1576,7 @@ function evaluateTest() {
   const isRasch3 = currentMode === "rasch3";
   const isRasch4 = currentMode === "rasch4";
   const isRasch5 = currentMode === "rasch5";
-  const cert = certVariant(currentMode);
+  const cert = variantOf(currentMode);
   const closedKeyMap = cert ? cert.closed : isRasch5 ? RASCH_V5_CLOSED_KEYS : isRasch4 ? RASCH_V4_CLOSED_KEYS : isRasch3 ? RASCH_V3_CLOSED_KEYS : isRasch2 ? RASCH_V2_CLOSED_KEYS : isRasch ? RASCH_CLOSED_KEYS : CLOSED_KEYS;
   const matchingKeyMap = cert ? cert.matching : isRasch5 ? RASCH_V5_MATCHING_KEYS : isRasch4 ? RASCH_V4_MATCHING_KEYS : isRasch3 ? RASCH_V3_MATCHING_KEYS : isRasch2 ? RASCH_V2_MATCHING_KEYS : isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
   const openKeyMap = cert ? cert.open : isRasch5 ? RASCH_V5_OPEN_KEYS : isRasch4 ? RASCH_V4_OPEN_KEYS : isRasch3 ? RASCH_V3_OPEN_KEYS : isRasch2 ? RASCH_V2_OPEN_KEYS : isRasch ? RASCH_OPEN_KEYS : OPEN_KEYS;
@@ -1823,6 +1813,17 @@ dashboardView?.addEventListener("click", (e) => {
   if (!card) return;
   openSection(card.dataset.mode);
 });
+
+// Attestatsiya variantlari tugmalari ro'yxatdan yasaladi
+if (attVariantsView) {
+  attVariantsView.querySelector(".cert-variants-grid").innerHTML = ATT_KEYS.map(
+    (n) => `<button type="button" class="menu-card variant-btn" data-variant="${n}"><span class="menu-title">${ATT_VARIANTS[n].title}</span><span class="variant-status"></span></button>`
+  ).join("");
+  attVariantsView.addEventListener("click", (e) => {
+    const btn = e.target.closest(".variant-btn");
+    if (btn) openSection(`att${btn.dataset.variant}`);
+  });
+}
 
 certVariantsView?.addEventListener("click", (e) => {
   const btn = e.target.closest(".variant-btn");
