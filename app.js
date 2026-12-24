@@ -947,8 +947,43 @@ Object.keys(CERT_VARIANTS).forEach((n) => {
   RASCH_TITLES[`cert${n}`] = `Milliy sertifikat ${n}-variant`;
 });
 
+// Savol ballari. Yopiq savollar bir xil ballda, qolganlari guruhdagi qiyinligiga qarab:
+// eng oson -> easy, o'rtacha qiyinlikdagi -> middle, eng kam topilgan -> hard, oraliqdagilari mutanosib.
+const ITEM_POINTS = { closed: 1.1, easy: 1.2, middle: 2.2, hard: 3.2 };
+const CLOSED_COUNT = 32; // 1-32 yopiq; 33-35 (moslashtirish) ham 1.1 ball bo'lsin desangiz, 35 qiling
+
+// 55 ta band nomi: 1..35, 36a, 36b ... 45a, 45b
+const ITEM_NAMES = Array.from({ length: 55 }, (_, i) =>
+  i < 35 ? String(i + 1) : `${36 + Math.floor((i - 35) / 2)}${(i - 35) % 2 ? "b" : "a"}`
+);
+
+function localDay(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// difficulty - Rasch qiyinliklari (logit), found - har bandni topganlar soni
+function itemPoints(difficulty, found) {
+  // Hech kim topmagan savol shkalani buzmasligi uchun chegaralarni belgilashda qatnashmaydi
+  const scale = difficulty.filter((_, i) => i >= CLOSED_COUNT && found[i] > 0);
+  const min = Math.min(...scale);
+  const max = Math.max(...scale);
+  const mean = scale.reduce((a, b) => a + b, 0) / scale.length;
+  const { closed, easy, middle, hard } = ITEM_POINTS;
+  return difficulty.map((b, i) => {
+    if (i < CLOSED_COUNT) return closed;
+    if (!found[i]) return hard;
+    if (max - min < 1e-6) return middle;
+    const p = b <= mean
+      ? easy + ((middle - easy) * (b - min)) / (mean - min)
+      : middle + ((hard - middle) * (b - mean)) / (max - mean);
+    return Math.round(p * 10) / 10;
+  });
+}
+
 // Yuborilgan matn ichidan barcha JSON ro'yxat/obyektlarni ajratadi (orasida boshqa yozuv bo'lsa ham)
-function parseRecords(text) {
+function parseRecords(text, day = "") {
   const found = [];
   let depth = 0, start = 0, inString = false;
   for (let i = 0; i < text.length; i++) {
@@ -970,11 +1005,14 @@ function parseRecords(text) {
       }
     }
   }
+  // sana tanlangan bo'lsa, faqat o'sha kungi natijalar;
   // har o'quvchining har variantdagi BIRINCHI urinishi olinadi
   const first = new Map();
   found
     .flatMap((r) => (Array.isArray(r?.results) ? r.results : [r])) // "JSON yuklab olish" fayli
     .filter((r) => r && RASCH_TITLES[r.mode] && r.binaryVector?.length === 55)
+    .map((r) => ({ ...r, binaryVector: [...r.binaryVector].map((v) => (Number(v) === 1 ? 1 : 0)) }))
+    .filter((r) => !day || localDay(r.submittedAt) === day)
     .sort((a, b) => String(a.submittedAt).localeCompare(String(b.submittedAt)))
     .forEach((r) => {
       const key = `${r.mode}|${r.user}`;
@@ -996,17 +1034,18 @@ function solveParam(score, others) {
   return (lo + hi) / 2;
 }
 
-function raschAbilities(matrix) {
+function raschEstimate(matrix) {
+  let items = [];
   let persons = matrix.map(() => 0);
   const totals = matrix[0].map((_, j) => matrix.reduce((sum, row) => sum + row[j], 0));
   for (let k = 0; k < 100; k++) {
     const opposite = persons.map((p) => -p);
-    let items = totals.map((t) => -solveParam(t, opposite));
+    items = totals.map((t) => -solveParam(t, opposite));
     const mean = items.reduce((a, b) => a + b, 0) / items.length;
     items = items.map((v) => v - mean);
     persons = matrix.map((row) => solveParam(row.reduce((a, b) => a + b, 0), items));
   }
-  return persons;
+  return { persons, items, totals };
 }
 
 function raschTable(records) {
@@ -1014,22 +1053,43 @@ function raschTable(records) {
     const group = records.filter((r) => r.mode === mode);
     if (!group.length) return "";
     if (group.length < 2) return `<p>${title}: hisoblash uchun kamida 2 ta natija kerak.</p>`;
-    const theta = raschAbilities(group.map((r) => r.binaryVector));
+    const { persons: theta, items, totals } = raschEstimate(group.map((r) => r.binaryVector));
+    const points = itemPoints(items, totals);
+    const maxBall = points.reduce((a, b) => a + b, 0);
     const mean = theta.reduce((a, b) => a + b, 0) / theta.length;
     const sd = Math.sqrt(theta.reduce((a, t) => a + (t - mean) ** 2, 0) / theta.length);
     const rows = group
       .map((r, i) => {
-        const ball = Math.round((50 + 10 * (sd > 1e-6 ? (theta[i] - mean) / sd : 0)) * 10) / 10;
-        const grade = RASCH_GRADES.find(([limit]) => ball >= limit)?.[1] || "-";
-        return { name: r.userName || r.user, raw: r.rawTotal, ball, grade };
+        const rasch = Math.round((50 + 10 * (sd > 1e-6 ? (theta[i] - mean) / sd : 0)) * 10) / 10;
+        return {
+          name: r.userName || r.user,
+          raw: r.binaryVector.reduce((a, b) => a + b, 0),
+          ball: r.binaryVector.reduce((sum, v, k) => sum + v * points[k], 0),
+          rasch,
+          grade: RASCH_GRADES.find(([limit]) => rasch >= limit)?.[1] || "-",
+        };
       })
       .sort((a, b) => b.ball - a.ball)
-      .map((x) => `<tr><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.raw)}</td><td>${x.ball}</td><td>${x.grade}</td></tr>`)
+      .map((x, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(x.name)}</td><td>${x.raw}</td><td><strong>${x.ball.toFixed(1)}</strong></td><td>${Math.round((x.ball / maxBall) * 100)}%</td><td>${x.rasch.toFixed(1)}</td><td>${x.grade}</td></tr>`)
       .join("");
+    const itemRows = ITEM_NAMES
+      .map((name, i) => ({ name, found: totals[i], b: items[i], point: points[i] }))
+      .sort((x, y) => y.b - x.b)
+      .map((x) => `<tr><td>${x.name}</td><td>${x.found}/${group.length}</td><td>${x.b.toFixed(2)}</td><td>${x.point.toFixed(1)}</td></tr>`)
+      .join("");
+    const nobody = ITEM_NAMES.filter((_, i) => !totals[i]);
+    const days = [...new Set(group.map((r) => localDay(r.submittedAt)))].sort();
     return `<h3>${title} (${group.length} ta o'quvchi)</h3>
-      <table style="width:100%;text-align:left">
-        <tr><th>O'quvchi</th><th>Xom ball</th><th>Rasch</th><th>Daraja</th></tr>${rows}
-      </table>`;
+      ${days.length > 1 ? `<p class="teacher-warning">Diqqat: natijalar turli kunlarda ishlangan (${days.map(escapeHtml).join(", ")}). Bitta kun kerak bo'lsa, yuqorida sanani tanlang.</p>` : ""}
+      <div class="teacher-scroll"><table class="teacher-table">
+        <tr><th>№</th><th>O'quvchi</th><th>To'g'ri (55)</th><th>Ball (${maxBall.toFixed(1)})</th><th>Foiz</th><th>Rasch</th><th>Daraja</th></tr>${rows}
+      </table></div>
+      ${nobody.length ? `<p class="teacher-warning">Hech kim topmagan savollar: ${nobody.join(", ")}. Kalitini tekshirib ko'ring.</p>` : ""}
+      <details><summary>Savollar qiyinligi va ballari (qiyinidan osoniga)</summary>
+        <div class="teacher-scroll"><table class="teacher-table">
+          <tr><th>Savol</th><th>Topganlar</th><th>Qiyinlik (logit)</th><th>Ball</th></tr>${itemRows}
+        </table></div>
+      </details>`;
   }).join("");
 }
 
@@ -1037,15 +1097,17 @@ function renderTeacherPanel() {
   resultsList.innerHTML = `
     <p>O'quvchilar yuborgan matnlarni shu yerga ketma-ket joylang:</p>
     <textarea rows="10" style="width:100%"></textarea>
+    <label>Test kuni (bo'sh bo'lsa, hammasi): <input type="date" class="teacher-date" /></label>
     <button type="button" class="btn btn-primary">📊 Rasch bo'yicha hisoblash</button>
     <div></div>`;
   const area = resultsList.querySelector("textarea");
+  const dayInput = resultsList.querySelector("input");
   const output = resultsList.querySelector("div");
   resultsList.querySelector("button").addEventListener("click", () => {
-    const records = parseRecords(area.value);
+    const records = parseRecords(area.value, dayInput.value);
     output.innerHTML = records.length
-      ? raschTable(records) + "<p><small>Ball taxminiy: o'quvchilar faqat shu guruh ichida solishtiriladi.</small></p>"
-      : "<p>Matndan Rasch natijasi topilmadi. Matn to'liq nusxalanganini tekshiring.</p>";
+      ? raschTable(records) + "<p><small>Ball – savollar ballari yig'indisi. Rasch va daraja faqat shu guruh ichida solishtirilgan, taxminiy.</small></p>"
+      : "<p>Rasch natijasi topilmadi. Matn to'liq nusxalanganini va tanlangan sanani tekshiring.</p>";
   });
 }
 
@@ -1194,8 +1256,18 @@ function renderResults() {
 
 // O'qituvchiga yuborish uchun natijalarni nusxalash
 function addCopyButton(list) {
- const text = JSON.stringify(list.filter((r) => RASCH_TITLES[r.mode]));
-  if (text === "[]") return;
+  // Telegram xabari 4096 belgidan oshmasligi uchun faqat hisobga kerakli maydonlar olinadi:
+  // har variantning har kungi birinchi urinishi, oxirgi 15 tasi
+  const first = new Map();
+  list.forEach((r) => { // ro'yxat yangidan eskiga, shuning uchun eng eskisi qoladi
+    if (RASCH_TITLES[r.mode] && Array.isArray(r.binaryVector)) first.set(`${r.mode}|${localDay(r.submittedAt)}`, r);
+  });
+  const compact = [...first.values()]
+    .sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)))
+    .slice(0, 15)
+    .map(({ user, userName, mode, submittedAt, binaryVector }) => ({ user, userName, mode, submittedAt, binaryVector: binaryVector.join("") }));
+  const text = JSON.stringify(compact);
+  if (!compact.length) return;
   const btn = document.createElement("button");
   btn.className = "btn btn-secondary";
   btn.type = "button";

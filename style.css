@@ -929,3 +929,38 @@ textarea {
   color: var(--danger);
   font-size: 14px;
 }
+
+/* O'qituvchi paneli */
+#results-list > * {
+  min-width: 0;
+}
+
+.teacher-scroll {
+  overflow-x: auto;
+}
+
+.teacher-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 14px;
+  text-align: left;
+}
+
+.teacher-table th,
+.teacher-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.teacher-warning {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.teacher-date {
+  padding: 8px 10px;
+  border: 1px solid #d5dae3;
+  border-radius: 8px;
+}
