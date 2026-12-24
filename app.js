@@ -1093,21 +1093,53 @@ function raschTable(records) {
   }).join("");
 }
 
+const TEACHER_KEY_STORAGE = "leo_teacher_key";
+
 function renderTeacherPanel() {
+  const auto = Boolean(RESULTS_URL);
   resultsList.innerHTML = `
-    <p>O'quvchilar yuborgan matnlarni shu yerga ketma-ket joylang:</p>
-    <textarea rows="10" style="width:100%"></textarea>
-    <label>Test kuni (bo'sh bo'lsa, hammasi): <input type="date" class="teacher-date" /></label>
-    <button type="button" class="btn btn-primary">📊 Rasch bo'yicha hisoblash</button>
-    <div></div>`;
-  const area = resultsList.querySelector("textarea");
-  const dayInput = resultsList.querySelector("input");
-  const output = resultsList.querySelector("div");
-  resultsList.querySelector("button").addEventListener("click", () => {
-    const records = parseRecords(area.value, dayInput.value);
+    <label>Test kuni (bo'sh bo'lsa, hammasi): <input type="date" class="teacher-date" value="${auto ? localDay(new Date().toISOString()) : ""}" /></label>
+    ${auto ? `
+      <label>O'qituvchi kaliti: <input type="password" class="teacher-date teacher-key" autocomplete="off" /></label>
+      <button type="button" class="btn btn-primary teacher-load">📥 Natijalarni yuklash va hisoblash</button>` : ""}
+    <details ${auto ? "" : "open"}>
+      <summary>Matn orqali hisoblash</summary>
+      <p>O'quvchilar yuborgan matnlarni shu yerga ketma-ket joylang:</p>
+      <textarea rows="10" style="width:100%"></textarea>
+      <button type="button" class="btn ${auto ? "btn-secondary" : "btn-primary"} teacher-calc">📊 Rasch bo'yicha hisoblash</button>
+    </details>
+    <div class="teacher-output" aria-live="polite"></div>`;
+  const find = (selector) => resultsList.querySelector(selector);
+  const output = find(".teacher-output");
+  const show = (text) => {
+    const records = parseRecords(text, find("input[type=date]").value);
     output.innerHTML = records.length
       ? raschTable(records) + "<p><small>Ball – savollar ballari yig'indisi. Rasch va daraja faqat shu guruh ichida solishtirilgan, taxminiy.</small></p>"
-      : "<p>Rasch natijasi topilmadi. Matn to'liq nusxalanganini va tanlangan sanani tekshiring.</p>";
+      : "<p>Rasch natijasi topilmadi. Tanlangan sanani tekshiring.</p>";
+  };
+  find(".teacher-calc").addEventListener("click", () => show(find("textarea").value));
+  if (!auto) return;
+
+  const keyInput = find(".teacher-key");
+  const loadBtn = find(".teacher-load");
+  keyInput.value = localStorage.getItem(TEACHER_KEY_STORAGE) || "";
+  loadBtn.addEventListener("click", async () => {
+    loadBtn.disabled = true;
+    output.textContent = "Yuklanmoqda…";
+    try {
+      const key = keyInput.value.trim();
+      const res = await callResultsServer({ action: "list", key });
+      if (res.ok) {
+        localStorage.setItem(TEACHER_KEY_STORAGE, key);
+        show(JSON.stringify(res.results));
+      } else {
+        output.textContent = res.error === "key" ? "Kalit noto'g'ri." : "Serverda xato. Birozdan keyin qayta urinib ko'ring.";
+      }
+    } catch {
+      output.textContent = "Ulanib bo'lmadi. Internetni tekshirib, qayta bosing.";
+    } finally {
+      loadBtn.disabled = false;
+    }
   });
 }
 
@@ -1641,6 +1673,71 @@ function evaluateTest() {
   return { closedScore, matchingScore, openScore, rawTotal, maxScore, sectionMax, percent, binaryVector, mistakes };
 }
 
+// === NATIJALARNI O'QITUVCHIGA AVTOMATIK YUBORISH ===
+// server/natijalar.gs joylangan Google Apps Script manzili (https://script.google.com/macros/s/.../exec).
+// Bo'sh bo'lsa, natija avvalgidek Telegram bot orqali yuboriladi.
+const RESULTS_URL = "https://script.google.com/macros/s/AKfycby31JTex4hLw3iNceloD3kMMGA_OYbw7DIlrRSasELAnQ4EC5KVkLNnbJW951v6eYoj/exec";
+const QUEUE_KEY = "leo_unsent_results";
+let queueSending = false;
+
+function loadQueue() {
+  try {
+    const list = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveQueue(list) {
+  try {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+  } catch (err) {
+    console.error("Navbatni saqlab bo'lmadi:", err);
+  }
+}
+
+async function callResultsServer(payload, keepalive = false) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 40000);
+  try {
+    // Content-Type berilmaydi: Apps Script oldindan tekshiruv (CORS preflight) so'rovini qo'llamaydi
+    const res = await fetch(RESULTS_URL, { method: "POST", body: JSON.stringify(payload), signal: abort.signal, keepalive });
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function showSendStatus(text) {
+  const el = document.getElementById("send-status");
+  if (el) el.textContent = text;
+}
+
+// Yuborilmagan natijalar telefonda saqlanadi va internet qaytganda o'zi qayta yuboriladi
+async function sendQueue(keepalive = false) {
+  if (!RESULTS_URL || queueSending || !loadQueue().length) return;
+  queueSending = true;
+  try {
+    let item;
+    while ((item = loadQueue()[0])) {
+      const res = await callResultsServer(item, keepalive);
+      if (!res.ok && res.error !== "invalid") throw new Error(res.error);
+      saveQueue(loadQueue().filter((r) => r.submittedAt !== item.submittedAt || r.user !== item.user));
+      showSendStatus(res.ok ? "✅ Natija o‘qituvchiga yuborildi" : "⚠️ Natija qabul qilinmadi. O‘qituvchiga ayting.");
+    }
+  } catch (err) {
+    console.warn("Natija hali yuborilmadi:", err);
+    showSendStatus("⚠️ Internet yo‘q. Natija saqlandi, internet qaytganda o‘zi yuboriladi – sahifani yopmang.");
+  } finally {
+    queueSending = false;
+  }
+}
+
+window.addEventListener("online", () => sendQueue());
+setInterval(() => sendQueue(), 15000);
+sendQueue();
+
 function finishTest(reason = "manual") {
   if (examSubmitted) return;
   examSubmitted = true;
@@ -1687,6 +1784,14 @@ function finishTest(reason = "manual") {
   }
 
   resultModal?.classList.remove("hidden");
+
+  if (RESULTS_URL && RASCH_TITLES[currentMode]) {
+    resultSummary.insertAdjacentHTML("beforeend", `<p id="send-status" role="status">⏳ Natija o‘qituvchiga yuborilmoqda…</p>`);
+    const { user, userName, mode, modeLabel, submittedAt } = resultRecord;
+    saveQueue([...loadQueue(), { user, userName, mode, modeLabel, submittedAt, reason, binaryVector: res.binaryVector.join("") }]);
+    sendQueue(reason === "left_platform");
+    return;
+  }
 
   // Telegram Web App orqali botga natijani yuborish.
   // sendData ilovani darhol yopadi, shuning uchun o'quvchi natijani ko'rishi uchun kutiladi.
