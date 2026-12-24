@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tarix Rasch Testi</title>
-  <link rel="stylesheet" href="style.css?v=5" />
+  <title>Leo Study – tarix testlari</title>
+  <link rel="stylesheet" href="style.css?v=6" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
   <!-- Kirish (Login) oynasi -->
   <div id="login-modal" class="modal">
     <div class="modal-card login-card">
-      <div class="logo login-logo">T</div>
-      <h2>Tarix Rasch Testiga kirish</h2>
+      <div class="logo login-logo">L</div>
+      <h2>Leo Studyga kirish</h2>
       <p class="subtitle">Davom etish uchun login va parolingizni kiriting</p>
 
       <form id="login-form" class="login-form">
@@ -39,7 +39,7 @@
           />
         </div>
         <p id="login-error" class="login-error hidden">Login yoki parol noto‘g‘ri!</p>
-        <button type="submit" class="btn btn-primary login-btn">Testni boshlash →</button>
+        <button type="submit" class="btn btn-primary login-btn">Kirish →</button>
       </form>
     </div>
   </div>
@@ -47,9 +47,9 @@
   <!-- Yuqori panel -->
   <header class="topbar">
     <div class="brand">
-      <div class="logo">T</div>
+      <div class="logo">L</div>
       <div>
-        <h1>Tarix Rasch Testi</h1>
+        <h1>Leo Study</h1>
         <span class="subtitle">Tarix fanidan tayyorlov portali</span>
       </div>
     </div>
@@ -67,7 +67,7 @@
             <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
           </svg>
         </div>
-        <span id="student-name-badge" class="profile-name">Xush kelibsiz</span>
+        <span id="student-name-badge" class="profile-name">Mehmon</span>
         <button id="logout-btn" type="button" class="btn btn-secondary btn-sm hidden">Chiqish</button>
       </div>
     </div>
@@ -75,15 +75,36 @@
 
  <!-- Login'dan keyingi bosh menyu (01 · Leo Study) -->
   <section id="dashboard-view" class="dashboard-view hidden">
-    <h2 class="dashboard-welcome">Xush kelibsiz! <strong>Leo Study</strong>ga</h2>
+    <h2 class="dashboard-welcome">Bugun nimani mashq qilamiz?</h2>
     <div class="dashboard-grid">
-      <button type="button" class="menu-card" data-mode="cert-menu">Milliy sertifikat test</button>
-      <button type="button" class="menu-card" data-mode="topic">Mavzulashtirilgan test</button>
-      <button type="button" class="menu-card" data-mode="attestation">Attestatsiya test</button>
-      <button type="button" class="menu-card" data-mode="terms">Asarlar va atamalar test</button>
-      <button type="button" class="menu-card" data-mode="guides">Qo‘llanmalar</button>
-      <button type="button" class="menu-card" data-mode="results">Natijalarim</button>
-      <button type="button" class="menu-card menu-card-wide" data-mode="rasch-menu">Rasch mock test</button>
+      <button type="button" class="menu-card menu-card-main" data-mode="cert-menu">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
+        <span class="menu-text"><span class="menu-title">Milliy sertifikat test</span><span class="menu-desc">15 ta variant · 45 savol · 60 daqiqa</span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="rasch-menu">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span class="menu-text"><span class="menu-title">Rasch mock test</span><span class="menu-desc">5 ta variant · 60 daqiqa</span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="topic">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="menu-text"><span class="menu-title">Mavzulashtirilgan test</span><span class="menu-desc">Mavzuni tanlab mashq qilish</span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="attestation">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-4"/></svg>
+        <span class="menu-text"><span class="menu-title">Attestatsiya test</span><span class="menu-desc">Attestatsiyaga tayyorgarlik</span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="terms">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>
+        <span class="menu-text"><span class="menu-title">Asarlar va atamalar test</span><span class="menu-desc">Asarlar, mualliflar, atamalar</span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="guides">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>
+        <span class="menu-text"><span class="menu-title">Qo‘llanmalar</span><span class="menu-desc">Imtihon tuzilishi va maslahatlar</span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="results">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
+        <span class="menu-text"><span class="menu-title">Natijalarim</span><span class="menu-desc">Ballar, xatolar va tahlil</span></span>
+      </button>
     </div>
   </section>
 
@@ -91,24 +112,24 @@
   <section id="cert-variants-view" class="section-view hidden">
     <div class="variants-header">
       <button type="button" class="btn btn-secondary back-home-btn">Orqaga</button>
-      <div class="variants-title-box">Milliy sertifikat test</div>
+      <h2 class="variants-title">Milliy sertifikat test</h2>
     </div>
     <div class="dashboard-grid cert-variants-grid">
-      <button type="button" class="menu-card variant-btn" data-variant="1">1-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="2">2-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="3">3-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="4">4-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="5">5-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="6">6-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="7">7-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="8">8-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="9">9-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="10">10-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="11">11-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="12">12-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="13">13-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="14">14-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="15">15-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="1"><span class="menu-title">1-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="2"><span class="menu-title">2-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="3"><span class="menu-title">3-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="4"><span class="menu-title">4-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="5"><span class="menu-title">5-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="6"><span class="menu-title">6-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="7"><span class="menu-title">7-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="8"><span class="menu-title">8-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="9"><span class="menu-title">9-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="10"><span class="menu-title">10-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="11"><span class="menu-title">11-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="12"><span class="menu-title">12-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="13"><span class="menu-title">13-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="14"><span class="menu-title">14-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="15"><span class="menu-title">15-variant</span><span class="variant-status"></span></button>
     </div>
   </section>
 
@@ -116,15 +137,15 @@
   <section id="rasch-variants-view" class="section-view hidden">
     <div class="variants-header">
       <button type="button" class="btn btn-secondary back-home-btn">Orqaga</button>
-      <div class="variants-title-box">Rasch mock test</div>
+      <h2 class="variants-title">Rasch mock test</h2>
     </div>
     <div class="dashboard-grid variants-grid">
-      <button type="button" class="menu-card variant-btn" data-variant="1">1-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="2">2-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="3">3-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="4">4-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="5">5-variant</button>
-      <button type="button" class="menu-card variant-btn" data-variant="6">6-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="1"><span class="menu-title">1-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="2"><span class="menu-title">2-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="3"><span class="menu-title">3-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="4"><span class="menu-title">4-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="5"><span class="menu-title">5-variant</span><span class="variant-status"></span></button>
+      <button type="button" class="menu-card variant-btn" data-variant="6"><span class="menu-title">6-variant</span><span class="variant-status"></span></button>
     </div>
   </section>
 
@@ -207,6 +228,12 @@
     </aside>
   </main>
 
+  <!-- Savol rasmini kattalashtirish oynasi -->
+  <div id="image-zoom" class="image-zoom hidden" role="dialog" aria-label="Kattalashtirilgan rasm">
+    <button id="image-zoom-close" type="button" class="btn btn-secondary">✕ Yopish</button>
+    <div class="image-zoom-scroll"><img id="image-zoom-img" alt="" /></div>
+  </div>
+
   <!-- Natija oynasi -->
   <div id="result-modal" class="modal hidden">
     <div class="modal-card">
@@ -220,6 +247,6 @@
   </div>
 
   <script src="cert_variants.js?v=3"></script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

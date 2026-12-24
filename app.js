@@ -642,6 +642,9 @@ const flagBtn = document.getElementById("flag-btn");
 const prevBtn = document.getElementById("prev-btn");
 const nextBtn = document.getElementById("next-btn");
 const finishBtn = document.getElementById("finish-btn");
+const imageZoom = document.getElementById("image-zoom");
+const imageZoomImg = document.getElementById("image-zoom-img");
+const imageZoomClose = document.getElementById("image-zoom-close");
 const resultModal = document.getElementById("result-modal");
 const resultSummary = document.getElementById("result-summary");
 const restartBtn = document.getElementById("restart-btn");
@@ -886,6 +889,42 @@ function populateTopics() {
   topicSelect.value = selectedTopic;
 }
 
+// Variantlar tugmasida eng yaxshi natija ko'rsatiladi
+const RASCH_VARIANT_MODES = { 1: "rasch", 2: "rasch2", 3: "rasch3", 4: "rasch4", 5: "rasch5" };
+
+function renderVariantStatus(view, modeOf) {
+  const best = {};
+  loadMyResults().forEach((r) => {
+    if (r.maxTotal > 0) best[r.mode] = Math.max(best[r.mode] ?? 0, Math.round((r.rawTotal / r.maxTotal) * 100));
+  });
+  view?.querySelectorAll(".variant-btn").forEach((btn) => {
+    const mode = modeOf(btn.dataset.variant);
+    const pct = best[mode];
+    btn.disabled = !mode;
+    btn.classList.toggle("done", pct !== undefined);
+    btn.querySelector(".variant-status").textContent =
+      !mode ? "Tez kunda" : pct === undefined ? "Ishlanmagan" : `✓ Eng yaxshi: ${pct}%`;
+  });
+}
+
+// Rasmni kattalashtirish: tor ekranda ham yozuvlar o'qiladigan o'lchamda ochiladi, barmoq bilan suriladi
+function openImageZoom(src, alt) {
+  imageZoomImg.src = src;
+  imageZoomImg.alt = alt;
+  imageZoom.classList.remove("hidden");
+  imageZoom.querySelector(".image-zoom-scroll").scrollTo(0, 0);
+  imageZoomClose.focus();
+}
+
+function closeImageZoom() {
+  imageZoom.classList.add("hidden");
+}
+
+imageZoomClose.addEventListener("click", closeImageZoom);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeImageZoom();
+});
+
 function renderGuides() {
   if (!guidesList) return;
   guidesList.innerHTML = GUIDES_DATA.map(
@@ -998,7 +1037,7 @@ function renderTeacherPanel() {
   resultsList.innerHTML = `
     <p>O'quvchilar yuborgan matnlarni shu yerga ketma-ket joylang:</p>
     <textarea rows="10" style="width:100%"></textarea>
-    <button type="button">📊 Rasch bo'yicha hisoblash</button>
+    <button type="button" class="btn btn-primary">📊 Rasch bo'yicha hisoblash</button>
     <div></div>`;
   const area = resultsList.querySelector("textarea");
   const output = resultsList.querySelector("div");
@@ -1158,6 +1197,7 @@ function addCopyButton(list) {
  const text = JSON.stringify(list.filter((r) => RASCH_TITLES[r.mode]));
   if (text === "[]") return;
   const btn = document.createElement("button");
+  btn.className = "btn btn-secondary";
   btn.type = "button";
   btn.textContent = "📋 Rasch natijalarini nusxalash";
   const area = document.createElement("textarea");
@@ -1180,6 +1220,9 @@ function addCopyButton(list) {
 }
 
 function hideAllViews() {
+  closeImageZoom();
+  document.body.classList.remove("in-exam");
+  window.scrollTo(0, 0);
   dashboardView?.classList.add("hidden");
   guidesView?.classList.add("hidden");
   resultsView?.classList.add("hidden");
@@ -1234,6 +1277,7 @@ function openSection(mode) {
   if (mode === "rasch-menu") {
     stopTimer();
     deactivateExamLock();
+    renderVariantStatus(raschVariantsView, (n) => RASCH_VARIANT_MODES[n]);
     raschVariantsView?.classList.remove("hidden");
     return;
   }
@@ -1241,6 +1285,7 @@ function openSection(mode) {
   if (mode === "cert-menu") {
     stopTimer();
     deactivateExamLock();
+    renderVariantStatus(certVariantsView, (n) => `cert${n}`);
     certVariantsView?.classList.remove("hidden");
     return;
   }
@@ -1282,6 +1327,7 @@ function openSection(mode) {
   remainingSeconds = config.durationSec;
 
   examLayout?.classList.remove("hidden");
+  document.body.classList.add("in-exam");
 
   if (config.hasTimer && currentUser && activeQuestions.length) {
     timerBox?.classList.remove("hidden");
@@ -1296,6 +1342,13 @@ function openSection(mode) {
   render();
 }
 
+// Boshqa savolga o'tilganda sahifa savol boshiga qaytadi
+function goToQuestion(idx) {
+  currentIndex = idx;
+  render();
+  window.scrollTo(0, 0);
+}
+
 function renderMap() {
   if (!mapContainer) return;
   mapContainer.innerHTML = "";
@@ -1308,8 +1361,7 @@ function renderMap() {
     if (isAnswered(q)) btn.classList.add("answered");
     if (flagged[q.id]) btn.classList.add("flagged");
     btn.addEventListener("click", () => {
-      currentIndex = idx;
-      render();
+      goToQuestion(idx);
     });
     mapContainer.appendChild(btn);
   });
@@ -1329,6 +1381,7 @@ function render() {
   const q = activeQuestions[currentIndex];
   counterEl.textContent = `${currentIndex + 1} / ${activeQuestions.length}-savol`;
   topicEl.textContent = q.topic;
+  topicEl.classList.toggle("hidden", Boolean(certVariant(currentMode))); // variant nomi tepada bor
   progressFill.style.width = `${((currentIndex + 1) / activeQuestions.length) * 100}%`;
   qText.textContent = `${q.id}. ${q.text}`;
 
@@ -1343,9 +1396,17 @@ function render() {
       const note = document.createElement("p");
       note.className = "image-missing";
       note.textContent = "Bu savolning rasmi yuklanmadi. O‘qituvchiga xabar bering.";
-      img.replaceWith(note);
+      zoomBtn.replaceWith(note);
     });
-    optContainer.appendChild(img);
+    const zoomBtn = document.createElement("button");
+    zoomBtn.type = "button";
+    zoomBtn.className = "image-btn";
+    const hint = document.createElement("span");
+    hint.className = "image-hint";
+    hint.textContent = "🔍 Kattalashtirish uchun bosing";
+    zoomBtn.append(img, hint);
+    zoomBtn.addEventListener("click", () => openImageZoom(img.src, img.alt));
+    optContainer.appendChild(zoomBtn);
   }
 
   if (q.type === "single" || q.type === "matching") {
@@ -1511,6 +1572,7 @@ function evaluateTest() {
 function finishTest(reason = "manual") {
   if (examSubmitted) return;
   examSubmitted = true;
+  closeImageZoom();
   deactivateExamLock();
   stopTimer();
 
@@ -1593,20 +1655,7 @@ certVariantsView?.addEventListener("click", (e) => {
 raschVariantsView?.addEventListener("click", (e) => {
   const btn = e.target.closest(".variant-btn");
   if (!btn) return;
-  const variant = btn.dataset.variant;
-  if (variant === "1") {
-    openSection("rasch");
-  } else if (variant === "2") {
-    openSection("rasch2");
-  } else if (variant === "3") {
-    openSection("rasch3");
-  } else if (variant === "4") {
-    openSection("rasch4");
-  } else if (variant === "5") {
-    openSection("rasch5");
-  } else {
-    alert(`${variant}-variant savollari tez kunda qo‘shiladi.`);
-  }
+  openSection(RASCH_VARIANT_MODES[btn.dataset.variant]);
 });
 
 // Bosh menyuga qaytish tugmalari
@@ -1626,15 +1675,13 @@ modalHomeBtn?.addEventListener("click", () => {
 
 prevBtn?.addEventListener("click", () => {
   if (currentIndex > 0) {
-    currentIndex--;
-    render();
+    goToQuestion(currentIndex - 1);
   }
 });
 
 nextBtn?.addEventListener("click", () => {
   if (currentIndex < activeQuestions.length - 1) {
-    currentIndex++;
-    render();
+    goToQuestion(currentIndex + 1);
   } else {
     requestFinish();
   }
@@ -1694,7 +1741,7 @@ loginForm?.addEventListener("submit", (e) => {
   currentUser = foundUser;
 
   if (studentBadge) {
-    studentBadge.textContent = `Xush kelibsiz, ${currentUser.name}`;
+    studentBadge.textContent = currentUser.name;
   }
   logoutBtn?.classList.remove("hidden");
   loginModal?.classList.add("hidden");
@@ -1710,7 +1757,7 @@ function logout() {
   answers = {};
   flagged = {};
   currentIndex = 0;
-  if (studentBadge) studentBadge.textContent = "Xush kelibsiz";
+  if (studentBadge) studentBadge.textContent = "Mehmon";
   logoutBtn.classList.add("hidden");
   resultModal?.classList.add("hidden");
   hideAllViews();
