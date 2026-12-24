@@ -607,6 +607,15 @@ const MODE_CONFIG = {
   results: { label: "Natijalarim", durationSec: 0, hasTimer: false, rawScale: false },
 };
 
+// 15 ta Milliy sertifikat varianti: cert1 ... cert15 (savollar cert_variants.js faylida)
+Object.keys(CERT_VARIANTS).forEach((n) => {
+  MODE_CONFIG[`cert${n}`] = { label: `Milliy sertifikat test (${n}-variant)`, durationSec: 60 * 60, hasTimer: true, rawScale: true };
+});
+
+function certVariant(mode) {
+  return CERT_VARIANTS[String(mode).match(/^cert(\d+)$/)?.[1]];
+}
+
 let currentMode = "dashboard";
 let selectedTopic = "ALL";
 let activeQuestions = BASE_QUESTIONS;
@@ -652,6 +661,7 @@ const guidesList = document.getElementById("guides-list");
 const resultsView = document.getElementById("results-view");
 const resultsList = document.getElementById("results-list");
 const raschVariantsView = document.getElementById("rasch-variants-view");
+const certVariantsView = document.getElementById("cert-variants-view");
 const examLayout = document.getElementById("exam-layout");
 const topicToolbar = document.getElementById("topic-toolbar");
 const topicSelect = document.getElementById("topic-select");
@@ -682,6 +692,33 @@ function answerKey(value) {
     })
     .sort()
     .join(" ");
+}
+
+// Yozma javob kaliti ikki xil bo'ladi: tayyor javoblar ro'yxati yoki {show, keys}.
+// keys: "a+b" - ikkala o'zak ham bo'lishi shart; "2~a,b,c" - sanalganlardan kamida 2 tasi.
+// O'zak so'z boshiga solishtiriladi (qo'shimchalar halal bermasin), son esa to'liq mos kelishi kerak.
+function openAnswerMatches(key, value) {
+  if (!key || !answerKey(value)) return false;
+  if (Array.isArray(key)) return key.some((k) => answerKey(k) === answerKey(value));
+
+  const words = answerKey(value).split(" ").map((w) => w.replace(/^(\d+)[a-z:]+$/, "$1"));
+  const has = (stem) => words.some((w) => (/^\d+$/.test(stem) ? w === stem : w.startsWith(stem)));
+  // Bir nechta javobni birdaniga yozib "topib olish"ning oldi olinadi
+  const parts = String(value)
+    .replace(/\([^)]*\)/g, " ")
+    .split(/[,;/]|\s(?:yoki|va|hamda)\s/i)
+    .filter((p) => p.trim()).length;
+
+  return key.keys.some((k) => {
+    const anyOf = k.match(/^(\d)~(.+)$/);
+    if (anyOf) return anyOf[2].split(",").filter(has).length >= Number(anyOf[1]);
+    const stems = k.split("+");
+    return parts <= stems.length && stems.every(has);
+  });
+}
+
+function openAnswerText(key) {
+  return (Array.isArray(key) ? key[0] : key?.show) || "-";
 }
 
 function escapeHtml(value) {
@@ -867,6 +904,9 @@ function renderGuides() {
 // === O'QITUVCHI PANELI: RASCH HISOBLASH ===
 const RASCH_GRADES = [[70, "A+"], [65, "A"], [60, "B+"], [55, "B"], [50, "C+"], [46, "C"]];
 const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant" };
+Object.keys(CERT_VARIANTS).forEach((n) => {
+  RASCH_TITLES[`cert${n}`] = `Milliy sertifikat ${n}-variant`;
+});
 
 // Yuborilgan matn ichidan barcha JSON ro'yxat/obyektlarni ajratadi (orasida boshqa yozuv bo'lsa ham)
 function parseRecords(text) {
@@ -933,6 +973,7 @@ function raschAbilities(matrix) {
 function raschTable(records) {
   return Object.entries(RASCH_TITLES).map(([mode, title]) => {
     const group = records.filter((r) => r.mode === mode);
+    if (!group.length) return "";
     if (group.length < 2) return `<p>${title}: hisoblash uchun kamida 2 ta natija kerak.</p>`;
     const theta = raschAbilities(group.map((r) => r.binaryVector));
     const mean = theta.reduce((a, b) => a + b, 0) / theta.length;
@@ -1114,7 +1155,7 @@ function renderResults() {
 
 // O'qituvchiga yuborish uchun natijalarni nusxalash
 function addCopyButton(list) {
- const text = JSON.stringify(list.filter((r) => ["rasch", "rasch2", "rasch3", "rasch4", "rasch5"].includes(r.mode)));
+ const text = JSON.stringify(list.filter((r) => RASCH_TITLES[r.mode]));
   if (text === "[]") return;
   const btn = document.createElement("button");
   btn.type = "button";
@@ -1145,7 +1186,8 @@ function hideAllViews() {
   examLayout?.classList.add("hidden");
   topicToolbar?.classList.add("hidden");
   timerBox?.classList.add("hidden");
-  raschVariantsView?.classList.add("hidden"); 
+  raschVariantsView?.classList.add("hidden");
+  certVariantsView?.classList.add("hidden");
 }
 
 function showDashboard() {
@@ -1196,10 +1238,19 @@ function openSection(mode) {
     return;
   }
 
+  if (mode === "cert-menu") {
+    stopTimer();
+    deactivateExamLock();
+    certVariantsView?.classList.remove("hidden");
+    return;
+  }
+
   const config = MODE_CONFIG[mode] || MODE_CONFIG.cert;
   if (modeIndicatorEl) modeIndicatorEl.textContent = config.label;
 
-  if (mode === "attestation") {
+  if (certVariant(mode)) {
+    activeQuestions = certVariant(mode).questions;
+  } else if (mode === "attestation") {
     activeQuestions = ATTESTATION_QUESTIONS;
   } else if (mode === "topic") {
     topicToolbar?.classList.remove("hidden");
@@ -1370,9 +1421,10 @@ function evaluateTest() {
   const isRasch3 = currentMode === "rasch3";
   const isRasch4 = currentMode === "rasch4";
   const isRasch5 = currentMode === "rasch5";
-  const closedKeyMap = isRasch5 ? RASCH_V5_CLOSED_KEYS : isRasch4 ? RASCH_V4_CLOSED_KEYS : isRasch3 ? RASCH_V3_CLOSED_KEYS : isRasch2 ? RASCH_V2_CLOSED_KEYS : isRasch ? RASCH_CLOSED_KEYS : CLOSED_KEYS;
-  const matchingKeyMap = isRasch5 ? RASCH_V5_MATCHING_KEYS : isRasch4 ? RASCH_V4_MATCHING_KEYS : isRasch3 ? RASCH_V3_MATCHING_KEYS : isRasch2 ? RASCH_V2_MATCHING_KEYS : isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
-  const openKeyMap = isRasch5 ? RASCH_V5_OPEN_KEYS : isRasch4 ? RASCH_V4_OPEN_KEYS : isRasch3 ? RASCH_V3_OPEN_KEYS : isRasch2 ? RASCH_V2_OPEN_KEYS : isRasch ? RASCH_OPEN_KEYS : OPEN_KEYS;
+  const cert = certVariant(currentMode);
+  const closedKeyMap = cert ? cert.closed : isRasch5 ? RASCH_V5_CLOSED_KEYS : isRasch4 ? RASCH_V4_CLOSED_KEYS : isRasch3 ? RASCH_V3_CLOSED_KEYS : isRasch2 ? RASCH_V2_CLOSED_KEYS : isRasch ? RASCH_CLOSED_KEYS : CLOSED_KEYS;
+  const matchingKeyMap = cert ? cert.matching : isRasch5 ? RASCH_V5_MATCHING_KEYS : isRasch4 ? RASCH_V4_MATCHING_KEYS : isRasch3 ? RASCH_V3_MATCHING_KEYS : isRasch2 ? RASCH_V2_MATCHING_KEYS : isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
+  const openKeyMap = cert ? cert.open : isRasch5 ? RASCH_V5_OPEN_KEYS : isRasch4 ? RASCH_V4_OPEN_KEYS : isRasch3 ? RASCH_V3_OPEN_KEYS : isRasch2 ? RASCH_V2_OPEN_KEYS : isRasch ? RASCH_OPEN_KEYS : OPEN_KEYS;
 
   activeQuestions.forEach((q) => {
     if (q.section === "closed") {
@@ -1421,11 +1473,8 @@ function evaluateTest() {
     sectionMax.openMax += 2;
     const keyPair = openKeyMap[q.id];
     const userPair = answers[q.id] || {};
-    const aNorm = answerKey(userPair.a);
-    const bNorm = answerKey(userPair.b);
-
-    const aRight = Boolean(keyPair && aNorm && keyPair.a.some((k) => answerKey(k) === aNorm));
-    const bRight = Boolean(keyPair && bNorm && keyPair.b.some((k) => answerKey(k) === bNorm));
+    const aRight = openAnswerMatches(keyPair?.a, userPair.a);
+    const bRight = openAnswerMatches(keyPair?.b, userPair.b);
 
     if (aRight) {
       openScore += 1;
@@ -1435,7 +1484,7 @@ function evaluateTest() {
         topic: q.topic,
         section: "Yozma (a)",
         userAnswer: userPair.a || "Javobsiz",
-        correctAnswer: keyPair?.a?.[0] || "-",
+        correctAnswer: openAnswerText(keyPair?.a),
       });
     }
 
@@ -1447,7 +1496,7 @@ function evaluateTest() {
         topic: q.topic,
         section: "Yozma (b)",
         userAnswer: userPair.b || "Javobsiz",
-        correctAnswer: keyPair?.b?.[0] || "-",
+        correctAnswer: openAnswerText(keyPair?.b),
       });
     }
 
@@ -1508,7 +1557,7 @@ function finishTest(reason = "manual") {
   // Telegram Web App orqali botga natijani yuborish.
   // sendData ilovani darhol yopadi, shuning uchun o'quvchi natijani ko'rishi uchun kutiladi.
   const tg = window.Telegram?.WebApp;
-  if (tg && tg.platform !== "unknown" && ["cert", "rasch", "rasch2", "rasch3", "rasch4", "rasch5"].includes(currentMode)) {
+  if (tg && tg.platform !== "unknown" && config.rawScale) {
     // sendData 4096 baytdan katta matnni qabul qilmaydi, shuning uchun xatolar ro'yxati yuborilmaydi
     const { mistakes, ...compact } = resultRecord;
     pendingTelegramData = JSON.stringify(compact);
@@ -1534,6 +1583,11 @@ dashboardView?.addEventListener("click", (e) => {
   const card = e.target.closest(".menu-card");
   if (!card) return;
   openSection(card.dataset.mode);
+});
+
+certVariantsView?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".variant-btn");
+  if (btn) openSection(`cert${btn.dataset.variant}`);
 });
 
 raschVariantsView?.addEventListener("click", (e) => {

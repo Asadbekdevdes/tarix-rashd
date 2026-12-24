@@ -334,6 +334,7 @@ body {
   font-size: 16px;
   font-weight: 600;
   line-height: 1.55;
+  white-space: pre-line;
 }
 
 .question-image {
@@ -712,6 +713,18 @@ body {
   .variants-grid {
     grid-template-rows: repeat(3, auto);
     grid-auto-flow: column;
+  }
+}
+
+/* Milliy sertifikatning 15 varianti: kompyuterda 3 ustun, telefonda 2 ustun */
+.cert-variants-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 820px) {
+  .cert-variants-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
 }
 

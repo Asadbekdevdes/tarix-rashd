@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tarix Rasch Testi</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -77,13 +77,38 @@
   <section id="dashboard-view" class="dashboard-view hidden">
     <h2 class="dashboard-welcome">Xush kelibsiz! <strong>Leo Study</strong>ga</h2>
     <div class="dashboard-grid">
-      <button type="button" class="menu-card" data-mode="cert">Milliy sertifikat test</button>
+      <button type="button" class="menu-card" data-mode="cert-menu">Milliy sertifikat test</button>
       <button type="button" class="menu-card" data-mode="topic">Mavzulashtirilgan test</button>
       <button type="button" class="menu-card" data-mode="attestation">Attestatsiya test</button>
       <button type="button" class="menu-card" data-mode="terms">Asarlar va atamalar test</button>
       <button type="button" class="menu-card" data-mode="guides">Qo‘llanmalar</button>
       <button type="button" class="menu-card" data-mode="results">Natijalarim</button>
       <button type="button" class="menu-card menu-card-wide" data-mode="rasch-menu">Rasch mock test</button>
+    </div>
+  </section>
+
+  <!-- Milliy sertifikat test (variantlar oynasi) -->
+  <section id="cert-variants-view" class="section-view hidden">
+    <div class="variants-header">
+      <button type="button" class="btn btn-secondary back-home-btn">Orqaga</button>
+      <div class="variants-title-box">Milliy sertifikat test</div>
+    </div>
+    <div class="dashboard-grid cert-variants-grid">
+      <button type="button" class="menu-card variant-btn" data-variant="1">1-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="2">2-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="3">3-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="4">4-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="5">5-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="6">6-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="7">7-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="8">8-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="9">9-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="10">10-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="11">11-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="12">12-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="13">13-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="14">14-variant</button>
+      <button type="button" class="menu-card variant-btn" data-variant="15">15-variant</button>
     </div>
   </section>
 
@@ -194,6 +219,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=13"></script>
+  <script src="cert_variants.js?v=3"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
