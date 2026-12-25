@@ -702,6 +702,11 @@ const MODE_CONFIG = {
   rasch9: { label: "Rasch mock test (9-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch10: { label: "Rasch mock test (10-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch11: { label: "Rasch mock test (11-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch12: { label: "Rasch mock test (12-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch13: { label: "Rasch mock test (13-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch14: { label: "Rasch mock test (14-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch15: { label: "Rasch mock test (15-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch20: { label: "Rasch mock test (20-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   topic: { label: "Mavzulashtirilgan test", durationSec: 60 * 60, hasTimer: false, rawScale: false },
   terms: { label: "Asarlar va atamalar test", durationSec: 30 * 60, hasTimer: false, rawScale: false },
   guides: { label: "Qo‘llanmalar", durationSec: 0, hasTimer: false, rawScale: false },
@@ -999,7 +1004,7 @@ function populateTopics() {
 }
 
 // Variantlar tugmasida eng yaxshi natija ko'rsatiladi
-const RASCH_VARIANT_MODES = { 1: "rasch", 2: "rasch2", 3: "rasch3", 4: "rasch4", 5: "rasch5", 6: "rasch6", 7: "rasch7", 8: "rasch8", 9: "rasch9", 10: "rasch10", 11: "rasch11" };
+const RASCH_VARIANT_MODES = { 1: "rasch", 2: "rasch2", 3: "rasch3", 4: "rasch4", 5: "rasch5", 6: "rasch6", 7: "rasch7", 8: "rasch8", 9: "rasch9", 10: "rasch10", 11: "rasch11", 12: "rasch12", 13: "rasch13", 14: "rasch14", 15: "rasch15", 20: "rasch20" };
 
 function renderVariantStatus(view, modeOf) {
   const best = {};
@@ -1051,7 +1056,7 @@ function renderGuides() {
 
 // === O'QITUVCHI PANELI: RASCH HISOBLASH ===
 const RASCH_GRADES = [[70, "A+"], [65, "A"], [60, "B+"], [55, "B"], [50, "C+"], [46, "C"]];
-const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant", rasch6: "6-variant", rasch7: "7-variant", rasch8: "8-variant", rasch9: "9-variant", rasch10: "10-variant", rasch11: "11-variant" };
+const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant", rasch6: "6-variant", rasch7: "7-variant", rasch8: "8-variant", rasch9: "9-variant", rasch10: "10-variant", rasch11: "11-variant", rasch12: "12-variant", rasch13: "13-variant", rasch14: "14-variant", rasch15: "15-variant", rasch20: "20-variant" };
 Object.keys(CERT_VARIANTS).forEach((n) => {
   RASCH_TITLES[`cert${n}`] = `Milliy sertifikat ${n}-variant`;
 });
