@@ -696,7 +696,12 @@ const MODE_CONFIG = {
   rasch3: { label: "Rasch mock test (3-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch4: { label: "Rasch mock test (4-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch5: { label: "Rasch mock test (5-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch6: { label: "Rasch mock test (6-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch7: { label: "Rasch mock test (7-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch8: { label: "Rasch mock test (8-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch9: { label: "Rasch mock test (9-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch10: { label: "Rasch mock test (10-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch11: { label: "Rasch mock test (11-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   topic: { label: "Mavzulashtirilgan test", durationSec: 60 * 60, hasTimer: false, rawScale: false },
   terms: { label: "Asarlar va atamalar test", durationSec: 30 * 60, hasTimer: false, rawScale: false },
   guides: { label: "Qo‘llanmalar", durationSec: 0, hasTimer: false, rawScale: false },
@@ -994,7 +999,7 @@ function populateTopics() {
 }
 
 // Variantlar tugmasida eng yaxshi natija ko'rsatiladi
-const RASCH_VARIANT_MODES = { 1: "rasch", 2: "rasch2", 3: "rasch3", 4: "rasch4", 5: "rasch5", 10: "rasch10" };
+const RASCH_VARIANT_MODES = { 1: "rasch", 2: "rasch2", 3: "rasch3", 4: "rasch4", 5: "rasch5", 6: "rasch6", 7: "rasch7", 8: "rasch8", 9: "rasch9", 10: "rasch10", 11: "rasch11" };
 
 function renderVariantStatus(view, modeOf) {
   const best = {};
@@ -1046,7 +1051,7 @@ function renderGuides() {
 
 // === O'QITUVCHI PANELI: RASCH HISOBLASH ===
 const RASCH_GRADES = [[70, "A+"], [65, "A"], [60, "B+"], [55, "B"], [50, "C+"], [46, "C"]];
-const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant", rasch10: "10-variant" };
+const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant", rasch6: "6-variant", rasch7: "7-variant", rasch8: "8-variant", rasch9: "9-variant", rasch10: "10-variant", rasch11: "11-variant" };
 Object.keys(CERT_VARIANTS).forEach((n) => {
   RASCH_TITLES[`cert${n}`] = `Milliy sertifikat ${n}-variant`;
 });
@@ -1533,6 +1538,8 @@ function openSection(mode) {
     activeQuestions = RASCH_V5_QUESTIONS;
   } else if (mode === "rasch10") {
     activeQuestions = RASCH_V10_QUESTIONS;
+  } else if (RASCH_EXTRA[mode]) {
+    activeQuestions = RASCH_EXTRA[mode].questions;
   } else {
     activeQuestions = BASE_QUESTIONS;
   }
@@ -1708,7 +1715,7 @@ function evaluateTest() {
   const isRasch4 = currentMode === "rasch4";
   const isRasch5 = currentMode === "rasch5";
   const isRasch10 = currentMode === "rasch10";
-  const cert = variantOf(currentMode);
+  const cert = variantOf(currentMode) || RASCH_EXTRA[currentMode];
   const closedKeyMap = cert ? cert.closed : isRasch10 ? RASCH_V10_CLOSED_KEYS : isRasch5 ? RASCH_V5_CLOSED_KEYS : isRasch4 ? RASCH_V4_CLOSED_KEYS : isRasch3 ? RASCH_V3_CLOSED_KEYS : isRasch2 ? RASCH_V2_CLOSED_KEYS : isRasch ? RASCH_CLOSED_KEYS : CLOSED_KEYS;
   const matchingKeyMap = cert ? cert.matching : isRasch10 ? RASCH_V10_MATCHING_KEYS : isRasch5 ? RASCH_V5_MATCHING_KEYS : isRasch4 ? RASCH_V4_MATCHING_KEYS : isRasch3 ? RASCH_V3_MATCHING_KEYS : isRasch2 ? RASCH_V2_MATCHING_KEYS : isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
   const openKeyMap = cert ? cert.open : isRasch10 ? RASCH_V10_OPEN_KEYS : isRasch5 ? RASCH_V5_OPEN_KEYS : isRasch4 ? RASCH_V4_OPEN_KEYS : isRasch3 ? RASCH_V3_OPEN_KEYS : isRasch2 ? RASCH_V2_OPEN_KEYS : isRasch ? RASCH_OPEN_KEYS : OPEN_KEYS;
