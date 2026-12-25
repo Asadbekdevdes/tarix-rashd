@@ -983,3 +983,21 @@ textarea {
   text-align: center;
   overflow-wrap: normal;
 }
+
+/* Telefonda jadval so'zlari o'rtasidan bo'linib qolmasligi uchun */
+@media (max-width: 480px) {
+  .question-table {
+    font-size: 12px;
+    overflow-wrap: break-word;
+  }
+
+  .question-table th,
+  .question-table td {
+    padding: 6px 4px;
+  }
+
+  .question-table th:first-child,
+  .question-table td:first-child {
+    width: 24px;
+  }
+}
