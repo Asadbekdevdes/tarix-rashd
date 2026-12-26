@@ -85,9 +85,9 @@
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
         <span class="menu-text"><span class="menu-title">Rasch mock test</span><span class="menu-desc">16 ta variant · 60 daqiqa</span></span>
       </button>
-      <button type="button" class="menu-card" data-mode="topic">
+      <button type="button" class="menu-card" data-mode="topic-menu">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-        <span class="menu-text"><span class="menu-title">Mavzulashtirilgan test</span><span class="menu-desc">Mavzuni tanlab mashq qilish</span></span>
+        <span class="menu-text"><span class="menu-title">Mavzulashtirilgan test</span><span class="menu-desc">O‘zbekiston tarixi va Jahon tarixi</span></span>
       </button>
       <button type="button" class="menu-card" data-mode="att-menu">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-4"/></svg>
@@ -139,6 +139,37 @@
     <div class="variants-header">
       <button type="button" class="btn btn-secondary back-home-btn">Orqaga</button>
       <h2 class="variants-title">Attestatsiya test</h2>
+    </div>
+    <div class="dashboard-grid cert-variants-grid"></div>
+  </section>
+
+  <!-- Mavzulashtirilgan test: bo‘limlar -->
+  <section id="topic-menu-view" class="section-view hidden">
+    <div class="variants-header">
+      <button type="button" class="btn btn-secondary back-home-btn">Orqaga</button>
+      <h2 class="variants-title">Mavzulashtirilgan test</h2>
+    </div>
+    <div class="dashboard-grid">
+      <button type="button" class="menu-card" data-mode="topic-list-uz">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6a3 3 0 0 1 6 0v6M4 10h16M12 3c-3 2-4 4-4 7h8c0-3-1-5-4-7z"/></svg>
+        <span class="menu-text"><span class="menu-title">O‘zbekiston tarixi</span><span class="menu-desc">10 ta variant · 45 savol · 60 daqiqa</span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="topic-list-jahon">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/></svg>
+        <span class="menu-text"><span class="menu-title">Jahon tarixi</span><span class="menu-desc">10 ta variant · 45 savol · 60 daqiqa</span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="topic">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="menu-text"><span class="menu-title">Mavzular bo‘yicha mashq</span><span class="menu-desc">Mavzuni tanlab, vaqtsiz ishlash</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Mavzulashtirilgan test: tanlangan bo‘lim variantlari (tugmalarni app.js yasaydi) -->
+  <section id="topic-variants-view" class="section-view hidden">
+    <div class="variants-header">
+      <button type="button" class="btn btn-secondary back-topic-btn">Orqaga</button>
+      <h2 class="variants-title"></h2>
     </div>
     <div class="dashboard-grid cert-variants-grid"></div>
   </section>
@@ -269,6 +300,7 @@
   <script src="cert_variants.js?v=4"></script>
   <script src="att_variants.js?v=1"></script>
   <script src="rasch_variants.js?v=2"></script>
-  <script src="app.js?v=22"></script>
+  <script src="topic_variants.js?v=1"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

@@ -724,7 +724,16 @@ ATT_KEYS.forEach((n) => {
   MODE_CONFIG[`att${n}`] = { label: `Attestatsiya test (${ATT_VARIANTS[n].title})`, durationSec: 45 * 60, hasTimer: true, rawScale: false };
 });
 
+// Mavzulashtirilgan testlar: topicuz1 ... topicuz10 va topicjahon1 ... topicjahon10 (savollar topic_variants.js faylida)
+Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
+  Object.keys(cat.variants).forEach((n) => {
+    MODE_CONFIG[`topic${key}${n}`] = { label: `${cat.title} (${n}-variant)`, durationSec: 60 * 60, hasTimer: true, rawScale: true };
+  });
+});
+
 function variantOf(mode) {
+  const [, topicKey, topicN] = String(mode).match(/^topic([a-z]+)(\d+)$/) || [];
+  if (topicKey) return TOPIC_CATEGORIES[topicKey]?.variants[topicN];
   const [, kind, n] = String(mode).match(/^(cert|att)(\w+)$/) || [];
   return kind && (kind === "att" ? ATT_VARIANTS : CERT_VARIANTS)[n];
 }
@@ -779,6 +788,8 @@ const resultsList = document.getElementById("results-list");
 const raschVariantsView = document.getElementById("rasch-variants-view");
 const certVariantsView = document.getElementById("cert-variants-view");
 const attVariantsView = document.getElementById("att-variants-view");
+const topicMenuView = document.getElementById("topic-menu-view");
+const topicVariantsView = document.getElementById("topic-variants-view");
 const examLayout = document.getElementById("exam-layout");
 const topicToolbar = document.getElementById("topic-toolbar");
 const topicSelect = document.getElementById("topic-select");
@@ -1059,6 +1070,11 @@ const RASCH_GRADES = [[70, "A+"], [65, "A"], [60, "B+"], [55, "B"], [50, "C+"], 
 const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant", rasch6: "6-variant", rasch7: "7-variant", rasch8: "8-variant", rasch9: "9-variant", rasch10: "10-variant", rasch11: "11-variant", rasch12: "12-variant", rasch13: "13-variant", rasch14: "14-variant", rasch15: "15-variant", rasch20: "20-variant" };
 Object.keys(CERT_VARIANTS).forEach((n) => {
   RASCH_TITLES[`cert${n}`] = `Milliy sertifikat ${n}-variant`;
+});
+Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
+  Object.keys(cat.variants).forEach((n) => {
+    RASCH_TITLES[`topic${key}${n}`] = `${cat.title} ${n}-variant`;
+  });
 });
 
 // Savol ballari. Yopiq savollar bir xil ballda, qolganlari guruhdagi qiyinligiga qarab:
@@ -1450,6 +1466,8 @@ function hideAllViews() {
   raschVariantsView?.classList.add("hidden");
   certVariantsView?.classList.add("hidden");
   attVariantsView?.classList.add("hidden");
+  topicMenuView?.classList.add("hidden");
+  topicVariantsView?.classList.add("hidden");
 }
 
 function showDashboard() {
@@ -1514,6 +1532,22 @@ function openSection(mode) {
     deactivateExamLock();
     renderVariantStatus(attVariantsView, (n) => `att${n}`);
     attVariantsView?.classList.remove("hidden");
+    return;
+  }
+
+  if (mode === "topic-menu") {
+    stopTimer();
+    deactivateExamLock();
+    topicMenuView?.classList.remove("hidden");
+    return;
+  }
+
+  const [, category] = mode.match(/^topic-list-([a-z]+)$/) || [];
+  if (category) {
+    stopTimer();
+    deactivateExamLock();
+    renderTopicVariants(category);
+    topicVariantsView?.classList.remove("hidden");
     return;
   }
 
@@ -1968,6 +2002,27 @@ if (attVariantsView) {
     if (btn) openSection(`att${btn.dataset.variant}`);
   });
 }
+
+// Mavzulashtirilgan test: bo'lim (O'zbekiston tarixi / Jahon tarixi) va uning variantlari
+function renderTopicVariants(category) {
+  const { title, variants } = TOPIC_CATEGORIES[category];
+  topicVariantsView.querySelector(".variants-title").textContent = title;
+  topicVariantsView.querySelector(".cert-variants-grid").innerHTML = Object.keys(variants).map(
+    (n) => `<button type="button" class="menu-card variant-btn" data-variant="${category}${n}"><span class="menu-title">${n}-variant</span><span class="variant-status"></span></button>`
+  ).join("");
+  renderVariantStatus(topicVariantsView, (n) => `topic${n}`);
+}
+
+topicMenuView?.addEventListener("click", (e) => {
+  const card = e.target.closest(".menu-card");
+  if (card) openSection(card.dataset.mode);
+});
+
+topicVariantsView?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".variant-btn");
+  if (btn) openSection(`topic${btn.dataset.variant}`);
+  else if (e.target.closest(".back-topic-btn")) openSection("topic-menu");
+});
 
 certVariantsView?.addEventListener("click", (e) => {
   const btn = e.target.closest(".variant-btn");
