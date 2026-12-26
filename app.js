@@ -724,7 +724,8 @@ ATT_KEYS.forEach((n) => {
   MODE_CONFIG[`att${n}`] = { label: `Attestatsiya test (${ATT_VARIANTS[n].title})`, durationSec: 45 * 60, hasTimer: true, rawScale: false };
 });
 
-// Mavzulashtirilgan testlar: topicuz1 ... topicuz10 va topicjahon1 ... topicjahon10 (savollar topic_variants.js faylida)
+// Mavzulashtirilgan testlar: topicuz1, topicjahon1 ... (1-qism, topic_variants.js),
+// topicuzb1, topicjahonb1 ... (2-qism) va topicuzc1, topicjahonc1 ... (3-qism, topic_variants2.js)
 Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
   Object.keys(cat.variants).forEach((n) => {
     MODE_CONFIG[`topic${key}${n}`] = { label: `${cat.title} (${n}-variant)`, durationSec: 60 * 60, hasTimer: true, rawScale: true };
@@ -789,6 +790,7 @@ const raschVariantsView = document.getElementById("rasch-variants-view");
 const certVariantsView = document.getElementById("cert-variants-view");
 const attVariantsView = document.getElementById("att-variants-view");
 const topicMenuView = document.getElementById("topic-menu-view");
+const topicPartsView = document.getElementById("topic-parts-view");
 const topicVariantsView = document.getElementById("topic-variants-view");
 const examLayout = document.getElementById("exam-layout");
 const topicToolbar = document.getElementById("topic-toolbar");
@@ -1467,6 +1469,7 @@ function hideAllViews() {
   certVariantsView?.classList.add("hidden");
   attVariantsView?.classList.add("hidden");
   topicMenuView?.classList.add("hidden");
+  topicPartsView?.classList.add("hidden");
   topicVariantsView?.classList.add("hidden");
 }
 
@@ -1539,6 +1542,15 @@ function openSection(mode) {
     stopTimer();
     deactivateExamLock();
     topicMenuView?.classList.remove("hidden");
+    return;
+  }
+
+  const [, partsOf] = mode.match(/^topic-parts-([a-z]+)$/) || [];
+  if (partsOf) {
+    stopTimer();
+    deactivateExamLock();
+    renderTopicParts(partsOf);
+    topicPartsView?.classList.remove("hidden");
     return;
   }
 
@@ -2003,10 +2015,25 @@ if (attVariantsView) {
   });
 }
 
-// Mavzulashtirilgan test: bo'lim (O'zbekiston tarixi / Jahon tarixi) va uning variantlari
+// Mavzulashtirilgan test: bo'lim (O'zbekiston tarixi / Jahon tarixi), uning 3 ta qismi va variantlari
+const TOPIC_PARTS = [
+  { suffix: "", title: "1-qism. 6–7–8-sinflar" },
+  { suffix: "b", title: "2-qism. 9–10–11-sinflar" },
+  { suffix: "c", title: "3-qism. Aralash testlar" },
+];
+
+function renderTopicParts(section) {
+  topicPartsView.querySelector(".variants-title").textContent = TOPIC_CATEGORIES[section].title;
+  topicPartsView.querySelector(".dashboard-grid").innerHTML = TOPIC_PARTS.map(({ suffix, title }) => {
+    const count = Object.keys(TOPIC_CATEGORIES[section + suffix].variants).length;
+    return `<button type="button" class="menu-card" data-mode="topic-list-${section}${suffix}"><span class="menu-text"><span class="menu-title">${title}</span><span class="menu-desc">${count} ta variant · 45 savol · 60 daqiqa</span></span></button>`;
+  }).join("");
+}
+
 function renderTopicVariants(category) {
-  const { title, variants } = TOPIC_CATEGORIES[category];
-  topicVariantsView.querySelector(".variants-title").textContent = title;
+  const { title, parent, variants } = TOPIC_CATEGORIES[category];
+  topicVariantsView.dataset.section = parent || category;
+  topicVariantsView.querySelector(".variants-title").textContent = parent ? title : `${title}, 6–8-sinflar`;
   topicVariantsView.querySelector(".cert-variants-grid").innerHTML = Object.keys(variants).map(
     (n) => `<button type="button" class="menu-card variant-btn" data-variant="${category}${n}"><span class="menu-title">${n}-variant</span><span class="variant-status"></span></button>`
   ).join("");
@@ -2018,10 +2045,16 @@ topicMenuView?.addEventListener("click", (e) => {
   if (card) openSection(card.dataset.mode);
 });
 
+topicPartsView?.addEventListener("click", (e) => {
+  const card = e.target.closest(".menu-card");
+  if (card) openSection(card.dataset.mode);
+  else if (e.target.closest(".back-topic-btn")) openSection("topic-menu");
+});
+
 topicVariantsView?.addEventListener("click", (e) => {
   const btn = e.target.closest(".variant-btn");
   if (btn) openSection(`topic${btn.dataset.variant}`);
-  else if (e.target.closest(".back-topic-btn")) openSection("topic-menu");
+  else if (e.target.closest(".back-topic-btn")) openSection(`topic-parts-${topicVariantsView.dataset.section}`);
 });
 
 certVariantsView?.addEventListener("click", (e) => {
