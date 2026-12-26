@@ -713,7 +713,7 @@ const MODE_CONFIG = {
   results: { label: "Natijalarim", durationSec: 0, hasTimer: false, rawScale: false },
 };
 
-// 15 ta Milliy sertifikat varianti: cert1 ... cert15 (savollar cert_variants.js faylida)
+// 16 ta Milliy sertifikat varianti: cert1 ... cert16 (savollar cert_variants.js faylida)
 Object.keys(CERT_VARIANTS).forEach((n) => {
   MODE_CONFIG[`cert${n}`] = { label: `Milliy sertifikat test (${n}-variant)`, durationSec: 60 * 60, hasTimer: true, rawScale: true };
 });
