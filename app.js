@@ -689,6 +689,35 @@ const GUIDES_DATA = [
   },
 ];
 
+// PDF qo'llanmalar. driveId - Google Drive'dagi faylning ID raqami
+// (drive.google.com/file/d/ID/view). Bo'sh bo'lsa "Tez orada" deb turadi.
+// Drive'da: "Havolasi borlar ko'ra oladi" + yuklab olish, chop etish va nusxalash o'chirilgan.
+// PDFning o'zini shu repoga qo'ymang: repo ochiq, faylni istalgan odam yuklab oladi.
+const HANDBOOKS = [
+  { title: "Tarix. Qulay qo‘llanma", tag: "6-sinf", pages: 81, driveId: "" },
+  { title: "Jahon tarixi. Qulay qo‘llanma", tag: "7-sinf", pages: 92, driveId: "" },
+  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", tag: "7-sinf", pages: 77, driveId: "" },
+  { title: "Jahon tarixi. Qulay qo‘llanma", tag: "8-sinf", pages: 96, driveId: "" },
+  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", tag: "8-sinf", pages: 88, driveId: "" },
+  { title: "Jahon tarixi. Qulay qo‘llanma", tag: "9-sinf", pages: 134, driveId: "" },
+  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", tag: "9-sinf", pages: 112, driveId: "" },
+  { title: "Ixtirolar va kashfiyotlar", tag: "9-sinf", pages: 3, driveId: "" },
+  { title: "Jahon tarixi. Qulay qo‘llanma", tag: "10-sinf", pages: 108, driveId: "" },
+  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", tag: "10-sinf", pages: 98, driveId: "" },
+  { title: "Inqiloblar va rahbarlar (Jahon tarixi)", tag: "10-sinf", pages: 24, driveId: "" },
+  { title: "33–35 bloklar: 36 ta blok va tahlili", tag: "Mavzuli", pages: 25, driveId: "" },
+  { title: "Inqiloblar va ularning natijalari", tag: "Mavzuli", pages: 28, driveId: "" },
+  { title: "Mansablar jamlanmasi", tag: "Mavzuli", pages: 12, driveId: "" },
+  { title: "Muhim shartnomalar", tag: "Mavzuli", pages: 21, driveId: "" },
+  { title: "Soliqlar jamlanmasi", tag: "Mavzuli", pages: 6, driveId: "" },
+  { title: "Yer egaligi turlari", tag: "Mavzuli", pages: 12, driveId: "" },
+  { title: "X–XVI asr urushlari", tag: "Mavzuli", pages: 18, driveId: "" },
+  { title: "XIX asr urushlari", tag: "Mavzuli", pages: 36, driveId: "" },
+  { title: "Xalqaro tashkilotlar va sammitlar", tag: "Mavzuli", pages: 13, driveId: "" },
+  { title: "Qo‘llanma Grant RM", tag: "Umumiy", pages: 57, driveId: "" },
+  { title: "Tarixdan qo‘llanma", tag: "Umumiy", pages: 130, driveId: "" },
+];
+
 const MODE_CONFIG = {
   cert: { label: "Milliy sertifikat test", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch: { label: "Rasch mock test", durationSec: 60 * 60, hasTimer: true, rawScale: true },
@@ -784,6 +813,12 @@ const logoutBtn = document.getElementById("logout-btn");
 const dashboardView = document.getElementById("dashboard-view");
 const guidesView = document.getElementById("guides-view");
 const guidesList = document.getElementById("guides-list");
+const handbooksList = document.getElementById("handbooks-list");
+const handbookReader = document.getElementById("handbook-reader");
+const handbookTitle = document.getElementById("handbook-title");
+const handbookFrame = document.getElementById("handbook-frame");
+const handbookMark = document.getElementById("handbook-mark");
+const handbookClose = document.getElementById("handbook-close");
 const resultsView = document.getElementById("results-view");
 const resultsList = document.getElementById("results-list");
 const raschVariantsView = document.getElementById("rasch-variants-view");
@@ -1049,7 +1084,10 @@ function closeImageZoom() {
 
 imageZoomClose.addEventListener("click", closeImageZoom);
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeImageZoom();
+  if (e.key === "Escape") {
+    closeImageZoom();
+    closeHandbook();
+  }
 });
 
 function renderGuides() {
@@ -1065,7 +1103,46 @@ function renderGuides() {
       </article>
     `
   ).join("");
+  if (!handbooksList) return;
+  handbooksList.innerHTML = HANDBOOKS.map(
+    (h, i) => `
+      <article class="guide-item">
+        <div>
+          <strong>${h.title}</strong>
+          <p>${h.tag} · ${h.pages} bet</p>
+        </div>
+        ${h.driveId
+          ? `<button type="button" class="btn btn-primary" data-handbook="${i}">O‘qish</button>`
+          : `<span class="tag">Tez orada</span>`}
+      </article>
+    `
+  ).join("");
 }
+
+function openHandbook(index) {
+  const h = HANDBOOKS[index];
+  if (!h || !/^[\w-]{10,}$/.test(h.driveId) || !currentUser) return;
+  handbookTitle.textContent = `${h.tag}: ${h.title}`;
+  // Ekran suratga olinsa, kimniki ekani ko'rinib turadi
+  handbookMark.innerHTML = `<span>${escapeHtml(currentUser.name)} · ${escapeHtml(currentUser.login)}</span>`.repeat(12);
+  handbookFrame.src = `https://drive.google.com/file/d/${h.driveId}/preview`;
+  handbookReader.classList.remove("hidden");
+  document.body.classList.add("reading");
+  handbookClose.focus();
+}
+
+function closeHandbook() {
+  if (!handbookReader || handbookReader.classList.contains("hidden")) return;
+  handbookReader.classList.add("hidden");
+  document.body.classList.remove("reading");
+  handbookFrame.src = "about:blank";
+}
+
+handbooksList?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-handbook]");
+  if (btn) openHandbook(Number(btn.dataset.handbook));
+});
+handbookClose?.addEventListener("click", closeHandbook);
 
 // === O'QITUVCHI PANELI: RASCH HISOBLASH ===
 const RASCH_GRADES = [[70, "A+"], [65, "A"], [60, "B+"], [55, "B"], [50, "C+"], [46, "C"]];
@@ -1457,6 +1534,7 @@ function addCopyButton(list) {
 
 function hideAllViews() {
   closeImageZoom();
+  closeHandbook();
   document.body.classList.remove("in-exam");
   window.scrollTo(0, 0);
   dashboardView?.classList.add("hidden");

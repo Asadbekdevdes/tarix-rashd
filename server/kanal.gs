@@ -37,6 +37,10 @@ function kanalTayyorla() {
     sheet.setColumnWidth(6, 260);
   }
 
+  // Eski nusxada har bir post "Tasdiq" belgisini kutardi: o'sha postlar ham endi o'zi chiqadi
+  if (sheet.getRange(1, 7).getValue() === "Tasdiq" && sheet.getLastRow() > 1) {
+    sheet.getRange(2, 7, sheet.getLastRow() - 1, 1).check();
+  }
   sheet.getRange(1, 1, 1, KANAL_USTUNLAR.length).setValues([KANAL_USTUNLAR]).setFontWeight("bold");
 
   const texts = new Set(sheet.getDataRange().getValues().map((r) => String(r[2])));

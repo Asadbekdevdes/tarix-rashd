@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leo Study – tarix testlari</title>
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -218,8 +218,23 @@
       </div>
       <button type="button" class="btn btn-secondary back-home-btn">Bosh menyuga qaytish</button>
     </div>
+    <h3 class="guides-heading">PDF qo‘llanmalar</h3>
+    <div id="handbooks-list" class="guides-list"></div>
+    <h3 class="guides-heading">Eslatmalar</h3>
     <div id="guides-list" class="guides-list"></div>
   </section>
+
+  <!-- Qo'llanmani platforma ichida o'qish oynasi -->
+  <div id="handbook-reader" class="handbook-reader hidden" role="dialog" aria-modal="true" aria-labelledby="handbook-title">
+    <div class="handbook-bar">
+      <strong id="handbook-title"></strong>
+      <button type="button" id="handbook-close" class="btn btn-secondary">Yopish</button>
+    </div>
+    <div class="handbook-body">
+      <iframe id="handbook-frame" title="Qo‘llanma" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      <div id="handbook-mark" class="handbook-mark" aria-hidden="true"></div>
+    </div>
+  </div>
 
   <!-- Natijalarim bo'limi -->
   <section id="results-view" class="section-view hidden">
@@ -311,6 +326,6 @@
   <script src="rasch_variants.js?v=2"></script>
   <script src="topic_variants.js?v=1"></script>
   <script src="topic_variants2.js?v=2"></script>
-  <script src="app.js?v=24"></script>
+  <script src="app.js?v=25"></script>
 </body>
 </html>
