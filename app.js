@@ -763,6 +763,11 @@ ATT_KEYS.forEach((n) => {
   MODE_CONFIG[`att${n}`] = { label: `Attestatsiya test (${ATT_VARIANTS[n].title})`, durationSec: 45 * 60, hasTimer: true, rawScale: false };
 });
 
+// Atamalar testi: atama1 ... (savollar terms_test.js faylida)
+Object.keys(TERMS_TESTS).forEach((n) => {
+  MODE_CONFIG[`atama${n}`] = { label: "Atamalar testi", durationSec: 60 * 60, hasTimer: true, rawScale: true };
+});
+
 // Mavzulashtirilgan testlar: topicuz1, topicjahon1 ... (1-qism, topic_variants.js),
 // topicuzb1, topicjahonb1 ... (2-qism) va topicuzc1, topicjahonc1 ... (3-qism, topic_variants2.js)
 Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
@@ -774,8 +779,8 @@ Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
 function variantOf(mode) {
   const [, topicKey, topicN] = String(mode).match(/^topic([a-z]+)(\d+)$/) || [];
   if (topicKey) return TOPIC_CATEGORIES[topicKey]?.variants[topicN];
-  const [, kind, n] = String(mode).match(/^(cert|att)(\w+)$/) || [];
-  return kind && (kind === "att" ? ATT_VARIANTS : CERT_VARIANTS)[n];
+  const [, kind, n] = String(mode).match(/^(cert|att|atama)(\w+)$/) || [];
+  return kind && { cert: CERT_VARIANTS, att: ATT_VARIANTS, atama: TERMS_TESTS }[kind][n];
 }
 
 // Shu fayldagi testlar: savollari va javob kalitlari
@@ -799,6 +804,7 @@ let activeQuestions = BASE_QUESTIONS;
 
 let currentIndex = 0;
 let answers = {};
+let revealed = {}; // mashqda javobi ko'rsatilgan savollar
 let flagged = {};
 let remainingSeconds = MODE_CONFIG.cert.durationSec;
 let timerInterval = null;
@@ -846,6 +852,11 @@ const handbookTitle = document.getElementById("handbook-title");
 const handbookFrame = document.getElementById("handbook-frame");
 const handbookMark = document.getElementById("handbook-mark");
 const handbookClose = document.getElementById("handbook-close");
+const termsView = document.getElementById("terms-view");
+const termsSearch = document.getElementById("terms-search");
+const termsGrade = document.getElementById("terms-grade");
+const termsCount = document.getElementById("terms-count");
+const termsBody = document.getElementById("terms-body");
 const resultsView = document.getElementById("results-view");
 const resultsList = document.getElementById("results-list");
 const raschVariantsView = document.getElementById("rasch-variants-view");
@@ -1356,7 +1367,7 @@ function finishPractice() {
     : left ? `Ro‘yxatda yana <strong>${left} ta</strong> savol qoldi.` : `Ro‘yxatda xato savol qolmadi.`;
   resultSummary.innerHTML =
     `To‘g‘ri topildi: <strong>${right.length}/${activeQuestions.length}</strong><br>${note}` +
-    (mistakes.length ? renderMistakesBlock(mistakes) : "");
+    (mistakes.length ? renderMistakesBlock(mistakes, { questions: activeQuestions }) : "");
   restartBtn.textContent = "Davom etish";
   restartBtn.classList.toggle("hidden", !isTopic && !left);
   resultModal?.classList.remove("hidden");
@@ -1417,6 +1428,7 @@ document.addEventListener("keydown", (e) => {
 
 function renderGuides() {
   if (!guidesList) return;
+  document.getElementById("terms-total").textContent = TERMS_DATA.length;
   guidesList.innerHTML = GUIDES_DATA.map(
     (g) => `
       <article class="guide-item">
@@ -1443,6 +1455,34 @@ function renderGuides() {
     `
   ).join("");
 }
+
+// === ATAMALAR LUG'ATI (terms_data.js) ===
+const TERMS_INDEX = TERMS_DATA.map(([term, meaning, grades]) => ({
+  term, meaning, grades, name: normalizeText(term), text: normalizeText(meaning),
+}));
+
+// Avval nomi shu so'zdan boshlanadigan, keyin nomida, oxirida ma'nosida uchraydigan atamalar chiqadi
+function renderTerms() {
+  const query = normalizeText(termsSearch.value);
+  const grade = Number(termsGrade.value);
+  const rank = (t) => (t.name.startsWith(query) ? 0 : t.name.includes(query) ? 1 : t.text.includes(query) ? 2 : 3);
+  const list = TERMS_INDEX
+    .filter((t) => !grade || t.grades.includes(grade))
+    .map((t) => ({ t, r: rank(t) }))
+    .filter(({ r }) => r < 3)
+    .sort((a, b) => a.r - b.r);
+  termsCount.textContent = list.length ? `Atamalar soni: ${list.length}` : "Bunday atama topilmadi.";
+  termsBody.innerHTML = list
+    .map(({ t }) => `<tr><th scope="row">${escapeHtml(t.term)}</th><td>${escapeHtml(t.meaning)}</td></tr>`)
+    .join("");
+}
+
+termsSearch?.addEventListener("input", renderTerms);
+termsGrade?.addEventListener("change", renderTerms);
+[guidesView, termsView].forEach((view) => view?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-open]");
+  if (btn) openSection(btn.dataset.open);
+}));
 
 function openHandbook(index) {
   const h = HANDBOOKS[index];
@@ -1489,6 +1529,10 @@ Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
   Object.keys(cat.variants).forEach((n) => {
     RASCH_TITLES[`topic${key}${n}`] = `${cat.title} ${n}-variant`;
   });
+});
+
+Object.keys(TERMS_TESTS).forEach((n) => {
+  RASCH_TITLES[`atama${n}`] = "Atamalar testi";
 });
 
 // Savol ballari. Yopiq savollar bir xil ballda, qolganlari guruhdagi qiyinligiga qarab:
@@ -1756,7 +1800,8 @@ function buildResultsInfographic(list) {
   `;
 }
 
-function renderMistakesBlock(mistakes, left) {
+// questions - xatolar olingan test savollari (raqami bo'yicha topiladi), mode - izohlar shu testdan olinadi
+function renderMistakesBlock(mistakes, { left = false, mode = "", questions = [] } = {}) {
   if (left && !Array.isArray(mistakes)) {
     return `<div style="margin-top:8px;font-size:13px;color:var(--warn-text);">Testdan chiqib ketilgan, shuning uchun to‘g‘ri javoblar ko‘rsatilmaydi. Testni qayta ishlab, oxirigacha yakunlang.</div>`;
   }
@@ -1766,36 +1811,44 @@ function renderMistakesBlock(mistakes, left) {
   if (!mistakes.length) {
     return `<div style="margin-top:8px;font-size:13px;color:var(--good);font-weight:600;">Xato yo‘q — barcha savollarga to‘g‘ri javob berilgan!</div>`;
   }
-  const rows = mistakes
-    .map(
-      (m) => `
-      <tr>
-        <td style="padding:4px 6px;border-bottom:1px solid var(--border);"><strong>${escapeHtml(m.id)}</strong></td>
-        <td style="padding:4px 6px;border-bottom:1px solid var(--border);">${escapeHtml(m.section)}</td>
-        <td style="padding:4px 6px;border-bottom:1px solid var(--border);color:var(--danger);">${escapeHtml(m.userAnswer)}</td>
-        <td style="padding:4px 6px;border-bottom:1px solid var(--border);color:var(--good);"><strong>${escapeHtml(m.correctAnswer)}</strong></td>
-      </tr>`
-    )
+  // Yozma savolning a va b bandlari bitta kartada turadi
+  const groups = new Map();
+  mistakes.forEach((m) => {
+    const id = String(m.id).replace(/-[ab]$/, "");
+    groups.set(id, [...(groups.get(id) || []), m]);
+  });
+
+  const cards = [...groups]
+    .map(([id, items]) => {
+      const q = questions.find((item) => String(item.id) === id);
+      const source = q?.source || { mode, id };
+      const note = EXPLANATIONS[source.mode]?.[source.id];
+      // "B" o'rniga variantning to'liq matni ko'rsatiladi
+      const full = (answer) => q?.options?.find((opt) => extractOptionLetter(opt) === answer) || answer;
+      const answersHtml = items
+        .map((m) => {
+          const part = String(m.id).match(/-([ab])$/)?.[1];
+          return `
+            ${part ? `<p class="mistake-part">${escapeHtml(q ? (part === "a" ? q.labelA : q.labelB) : `${part}) band`)}</p>` : ""}
+            <p>Sizning javob: <span class="mistake-wrong">${escapeHtml(full(m.userAnswer))}</span></p>
+            <p>To‘g‘ri javob: <strong class="mistake-right">${escapeHtml(full(m.correctAnswer))}</strong></p>`;
+        })
+        .join("");
+      return `
+        <li class="mistake-card">
+          <p class="mistake-head"><strong>${escapeHtml(id)}-savol</strong> <span>${escapeHtml(items[0].section.replace(/ \([ab]\)$/, ""))}</span></p>
+          ${q ? `<p class="mistake-text">${escapeHtml(q.text)}</p>` : ""}
+          ${q?.image ? `<img class="mistake-image" src="${escapeHtml(q.image)}" alt="${escapeHtml(id)}-savol rasmi" loading="lazy" />` : ""}
+          ${answersHtml}
+          ${note ? `<p class="mistake-note"><strong>Izoh.</strong> ${escapeHtml(note)}</p>` : ""}
+        </li>`;
+    })
     .join("");
 
   return `
-    <details style="margin-top:10px;">
-      <summary style="cursor:pointer;color:var(--danger);font-weight:600;font-size:13px;">
-        Xato qilingan savollar (${mistakes.length} ta) — ochish
-      </summary>
-      <div style="overflow-x:auto;margin-top:6px;">
-        <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left;background:var(--surface);">
-          <thead>
-            <tr style="background:var(--surface-3);">
-              <th style="padding:4px 6px;">Savol</th>
-              <th style="padding:4px 6px;">Bo‘lim</th>
-              <th style="padding:4px 6px;">Sizning javob</th>
-              <th style="padding:4px 6px;">To‘g‘ri javob</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
+    <details class="mistakes">
+      <summary>Xato qilingan savollar (${groups.size} ta) — ochish</summary>
+      <ul>${cards}</ul>
     </details>
   `;
 }
@@ -1830,7 +1883,7 @@ function renderResults() {
           <div style="width:100%;height:7px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:6px;">
             <div style="width:${pct}%;height:100%;background:${barColor};"></div>
           </div>
-          ${renderMistakesBlock(r.mistakes, isLeft(r))}
+          ${renderMistakesBlock(r.mistakes, { left: isLeft(r), mode: r.mode, questions: testOf(r.mode).questions })}
         </div>
       `;
     })
@@ -1887,6 +1940,7 @@ function hideAllViews() {
   window.scrollTo(0, 0);
   dashboardView?.classList.add("hidden");
   guidesView?.classList.add("hidden");
+  termsView?.classList.add("hidden");
   resultsView?.classList.add("hidden");
   examLayout?.classList.add("hidden");
   topicToolbar?.classList.add("hidden");
@@ -1932,6 +1986,14 @@ function openSection(mode) {
     deactivateExamLock();
     renderGuides();
     guidesView?.classList.remove("hidden");
+    return;
+  }
+
+  if (mode === "terms-book") {
+    stopTimer();
+    deactivateExamLock();
+    renderTerms();
+    termsView?.classList.remove("hidden");
     return;
   }
 
@@ -2023,6 +2085,7 @@ function openSection(mode) {
 
   currentIndex = 0;
   answers = {};
+  revealed = {};
   flagged = {};
   examSubmitted = false;
   remainingSeconds = config.durationSec;
@@ -2069,6 +2132,41 @@ function renderMap() {
     });
     mapContainer.appendChild(btn);
   });
+}
+
+function isPracticeMode() {
+  return currentMode === "mistakes" || currentMode === "practice";
+}
+
+// Mashqda javob berilgach to'g'ri javob va izoh chiqadi. Javob qulflanadi: aks holda
+// to'g'risini ko'rib almashtirgan o'quvchining savoli xatolar ro'yxatidan chiqib ketardi.
+function revealAnswer(q) {
+  revealed[q.id] = true;
+  optContainer.querySelectorAll("input").forEach((input) => (input.disabled = true));
+  const { mistakes } = evaluateTest([q]);
+  const keys = testOf(q.source.mode);
+  const rightLetter = (q.section === "closed" ? keys.closed : keys.matching)[q.source.id];
+
+  optContainer.querySelectorAll(".option-item").forEach((el) => {
+    const letter = extractOptionLetter(el.querySelector("input").value);
+    el.classList.toggle("right", letter === rightLetter);
+    el.classList.toggle("wrong", letter !== rightLetter && el.classList.contains("selected"));
+  });
+
+  const note = EXPLANATIONS[q.source.mode]?.[q.source.id];
+  const rightAnswers = mistakes.map((m) => {
+    const part = String(m.id).match(/-([ab])$/)?.[1];
+    const text = q.options?.find((opt) => extractOptionLetter(opt) === m.correctAnswer) || m.correctAnswer;
+    return `<p>To‘g‘ri javob${part ? ` (${part})` : ""}: <strong class="mistake-right">${escapeHtml(text)}</strong></p>`;
+  });
+  const box = document.createElement("div");
+  box.className = "practice-feedback";
+  box.setAttribute("role", "status");
+  box.innerHTML = `
+    <p class="${mistakes.length ? "mistake-wrong" : "mistake-right"}"><strong>${mistakes.length ? "Xato bor" : "✓ To‘g‘ri"}</strong></p>
+    ${rightAnswers.join("")}
+    ${note ? `<p class="mistake-note"><strong>Izoh.</strong> ${escapeHtml(note)}</p>` : ""}`;
+  optContainer.appendChild(box);
 }
 
 function render() {
@@ -2131,6 +2229,7 @@ function render() {
         saveDraft();
         optContainer.querySelectorAll(".option-item").forEach((el) => el.classList.toggle("selected", el === label));
         renderMap();
+        if (isPracticeMode()) revealAnswer(q);
       });
       optContainer.appendChild(label);
     });
@@ -2175,7 +2274,21 @@ function render() {
 
     box.append(rowA, rowB);
     optContainer.appendChild(box);
+
+    if (isPracticeMode() && !revealed[q.id]) {
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "btn btn-secondary practice-check";
+      checkBtn.textContent = "Tekshirish";
+      checkBtn.addEventListener("click", () => {
+        checkBtn.remove();
+        revealAnswer(q);
+      });
+      optContainer.appendChild(checkBtn);
+    }
   }
+
+  if (revealed[q.id]) revealAnswer(q);
 
   flagBtn.classList.toggle("active", Boolean(flagged[q.id]));
   prevBtn.disabled = currentIndex === 0;
@@ -2183,7 +2296,7 @@ function render() {
   renderMap();
 }
 
-function evaluateTest() {
+function evaluateTest(questions = activeQuestions) {
   let closedScore = 0;
   let matchingScore = 0;
   let openScore = 0;
@@ -2192,7 +2305,7 @@ function evaluateTest() {
   const binaryVector = [];
   const mistakes = [];
 
-  activeQuestions.forEach((q) => {
+  questions.forEach((q) => {
     // Xatolar mashqida har savol o'z testining kaliti bilan tekshiriladi
     const keys = testOf(q.source?.mode || currentMode);
     const keyId = q.source?.id ?? q.id;
@@ -2349,7 +2462,7 @@ function finishTest(reason = "manual") {
   deactivateExamLock();
   stopTimer();
 
-  if (currentMode === "mistakes" || currentMode === "practice") {
+  if (isPracticeMode()) {
     finishPractice();
     return;
   }
@@ -2399,6 +2512,8 @@ function finishTest(reason = "manual") {
   if (isLeft(resultRecord)) {
     resultSummary.insertAdjacentHTML("beforeend",
       `<p class="teacher-warning">Siz testdan chiqib ketdingiz. Testni qayta ishlab, oxirigacha yakunlasangiz, o‘sha natija hisobga olinadi.</p>`);
+  } else {
+    resultSummary.insertAdjacentHTML("beforeend", renderMistakesBlock(res.mistakes, { mode: currentMode, questions: activeQuestions }));
   }
 
   resultModal?.classList.remove("hidden");

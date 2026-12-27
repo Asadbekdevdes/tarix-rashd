@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leo Study – tarix testlari</title>
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=18" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
     // Kun/tun rejimi sahifa chizilishidan oldin qo'yiladi, aks holda ekran bir lahza oqarib ketadi
@@ -124,7 +124,7 @@
       </button>
       <button type="button" class="menu-card" data-mode="guides">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>
-        <span class="menu-text"><span class="menu-title">Qo‘llanmalar</span><span class="menu-desc">Imtihon tuzilishi va maslahatlar</span></span>
+        <span class="menu-text"><span class="menu-title">Qo‘llanmalar</span><span class="menu-desc">Atamalar lug‘ati, imtihon bo‘yicha maslahatlar</span></span>
       </button>
       <button type="button" class="menu-card" data-mode="results">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
@@ -182,6 +182,10 @@
       <button type="button" class="menu-card" data-mode="topic-parts-jahon">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/></svg>
         <span class="menu-text"><span class="menu-title">Jahon tarixi</span><span class="menu-desc">3 ta qism · 25 ta variant</span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="atama1">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>
+        <span class="menu-text"><span class="menu-title">Atamalar testi</span><span class="menu-desc">Sertifikat formatida · 45 savol · 60 daqiqa</span></span>
       </button>
       <button type="button" class="menu-card" data-mode="topic">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -288,10 +292,48 @@
       </div>
       <button type="button" class="btn btn-secondary back-home-btn">Bosh menyuga qaytish</button>
     </div>
+    <article class="guide-item">
+      <div>
+        <strong>Tarix atamalari lug‘ati</strong>
+        <p>6–11-sinf · <span id="terms-total"></span> ta atama va ularning ma’nosi, qidiruv bilan</p>
+      </div>
+      <button type="button" class="btn btn-primary" data-open="terms-book">O‘qish</button>
+    </article>
     <h3 class="guides-heading">PDF qo‘llanmalar</h3>
     <div id="handbooks-list" class="guides-list"></div>
     <h3 class="guides-heading">Eslatmalar</h3>
     <div id="guides-list" class="guides-list"></div>
+  </section>
+
+  <!-- Atamalar lug'ati (jadvalni app.js terms_data.js'dan yasaydi) -->
+  <section id="terms-view" class="section-view hidden">
+    <div class="section-header">
+      <div>
+        <h2>Tarix atamalari lug‘ati</h2>
+        <p class="subtitle">6–11-sinf darsliklari (eski va yangi nashrlar) va qo‘llanmalar asosida</p>
+      </div>
+      <div class="section-actions">
+        <button type="button" class="btn btn-secondary" data-open="guides">Orqaga</button>
+        <button type="button" class="btn btn-primary" data-open="atama1">Atamalar testi</button>
+      </div>
+    </div>
+    <div class="terms-tools">
+      <input id="terms-search" type="search" class="short-input" placeholder="Atama yoki so‘z bo‘yicha qidirish" aria-label="Atamani qidirish" autocomplete="off" />
+      <select id="terms-grade" class="short-input" aria-label="Sinf">
+        <option value="">Barcha sinflar</option>
+        <option value="6">6-sinf</option>
+        <option value="7">7-sinf</option>
+        <option value="8">8-sinf</option>
+        <option value="9">9-sinf</option>
+        <option value="10">10-sinf</option>
+        <option value="11">11-sinf</option>
+      </select>
+    </div>
+    <p id="terms-count" class="subtitle terms-count" role="status"></p>
+    <table class="terms-table">
+      <thead><tr><th scope="col">Atama</th><th scope="col">Ma’nosi</th></tr></thead>
+      <tbody id="terms-body"></tbody>
+    </table>
   </section>
 
   <!-- Qo'llanmani platforma ichida o'qish oynasi -->
@@ -401,7 +443,10 @@
   <script src="map_data.js?v=2"></script>
   <script src="map_game.js?v=2"></script>
   <script src="question_tables.js?v=1"></script>
-  <script src="question_topics.js?v=1"></script>
-  <script src="app.js?v=32"></script>
+  <script src="question_topics.js?v=2"></script>
+  <script src="explanations.js?v=2"></script>
+  <script src="terms_data.js?v=1"></script>
+  <script src="terms_test.js?v=1"></script>
+  <script src="app.js?v=35"></script>
 </body>
 </html>

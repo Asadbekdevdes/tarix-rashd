@@ -44,6 +44,7 @@ const QUESTION_TOPICS = {
   rasch21: "iijlookceigfkkgk-f-kne--ickngjigeeebljekdngl-",
   rasch22: "iijloodjcja--jg-ecelnf--iilngdieaaadn-giaelle",
   rasch23: "j-ljooidajeniejcnkgekgnaind-j---kekdjemg--ne-",
+  atama1: "ooooooooooooooooooooooooooooooooooooooooooooo",
   cert1: "-ijkoognk-eeghhc-gelj-le-gijde--mmmjl-ndeeg-e",
   cert2: "icl-oo-nlbe-gh-el-----neeeij--lnllljlnnd-efgc",
   cert3: "iiakoog--j-eghh-l--nd-neefij---nlll-lmnebgd-e",
