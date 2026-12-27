@@ -861,6 +861,56 @@ body.reading {
   text-align: center;
 }
 
+/* Mavzular bo'yicha bilim (Natijalarim) */
+.topic-stats {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.topic-stats h3 {
+  margin: 0 0 4px;
+}
+
+.topic-stats ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.topic-stat {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.topic-stat-head,
+.topic-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topic-stat-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.topic-stat-track div {
+  height: 100%;
+}
+
+.topic-stat-track .good { background: #16a34a; }
+.topic-stat-track .mid { background: #f59e0b; }
+.topic-stat-track .weak { background: #dc2626; }
+
+.topic-stat-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .exam-notice {
   margin: 0 0 14px;
   padding: 10px 14px;

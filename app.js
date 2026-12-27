@@ -744,6 +744,7 @@ const MODE_CONFIG = {
   rasch22: { label: "Rasch mock test (22-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch23: { label: "Rasch mock test (23-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   mistakes: { label: "Xatolar ustida ishlash", durationSec: 0, hasTimer: false, rawScale: false },
+  practice: { label: "Mavzu mashqi", durationSec: 0, hasTimer: false, rawScale: false },
   map: { label: "Xaritadan top", durationSec: 0, hasTimer: false, rawScale: false },
   topic: { label: "Mavzulashtirilgan test", durationSec: 60 * 60, hasTimer: false, rawScale: false },
   terms: { label: "Asarlar va atamalar test", durationSec: 30 * 60, hasTimer: false, rawScale: false },
@@ -1134,7 +1135,7 @@ function saveMyResult(record) {
 }
 
 // === XATOLAR USTIDA ISHLASH ===
-const MISTAKES_BATCH = 20; // bir martada beriladigan savollar soni
+const PRACTICE_SIZE = 20; // bir martada beriladigan savollar soni
 const learnedKey = () => `leo_learned_${currentUser?.login || "guest"}`;
 
 function loadLearned() {
@@ -1158,6 +1159,22 @@ function saveLearned(questions) {
   }
 }
 
+function practiceQuestion(mode, q) {
+  return { ...q, topic: `${MODE_CONFIG[mode].label}, ${q.id}-savol`, source: { mode, id: q.id } };
+}
+
+function shuffled(list) {
+  const res = [...list];
+  for (let i = res.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [res[i], res[j]] = [res[j], res[i]];
+  }
+  return res;
+}
+
+// Turli testlardagi savol raqamlari takrorlanmasligi uchun qaytadan raqamlanadi
+const renumbered = (list) => list.map((q, i) => ({ ...q, id: i + 1 }));
+
 // Har testning oxirgi yakunlangan urinishidagi xatolar. Keyin mashqda to'g'ri topilgani chiqib ketadi.
 // Testdan chiqib ketilgan urinishda xatolar ro'yxati saqlanmaydi, shuning uchun u hisobga olinmaydi.
 function mistakePool() {
@@ -1174,32 +1191,111 @@ function mistakePool() {
   const learned = loadLearned();
   return [...wrong].flatMap(([key, { mode, id, at }]) => {
     const q = learned[key] > at ? null : testOf(mode).questions.find((item) => String(item.id) === id);
-    return q ? [{ ...q, topic: `${MODE_CONFIG[mode].label}, ${id}-savol`, source: { mode, id: q.id } }] : [];
+    return q ? [practiceQuestion(mode, q)] : [];
   });
 }
 
-function mistakesBatch() {
-  const pool = mistakePool();
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  // Turli testlardagi savol raqamlari takrorlanmasligi uchun qaytadan raqamlanadi
-  return pool.slice(0, MISTAKES_BATCH).map((q, i) => ({ ...q, id: i + 1 }));
+// === KUCHSIZ MAVZULAR TAHLILI (question_topics.js) ===
+const TOPIC_MIN = 5; // mavzu bo'yicha shundan kam savol ishlangan bo'lsa, foiz ko'rsatilmaydi
+let practiceTopic = "";
+
+// Har testning oxirgi yakunlangan urinishi: { mode: natija }
+function lastFinished() {
+  const last = {};
+  loadMyResults().forEach((r) => { // ro'yxat yangidan eskiga saqlanadi
+    if (!isLeft(r) && Array.isArray(r.binaryVector) && !last[r.mode]) last[r.mode] = r;
+  });
+  return last;
 }
 
-function finishMistakes() {
+function topicStats() {
+  const stats = {};
+  const learned = loadLearned();
+  Object.entries(lastFinished()).forEach(([mode, r]) => {
+    const codes = QUESTION_TOPICS[mode];
+    const { questions } = testOf(mode);
+    const size = questions.reduce((n, q) => n + (q.type === "open_pair" ? 2 : 1), 0);
+    if (codes?.length !== questions.length || r.binaryVector.length !== size) return;
+    let pos = 0;
+    questions.forEach((q, i) => {
+      const parts = r.binaryVector.slice(pos, (pos += q.type === "open_pair" ? 2 : 1));
+      if (!TOPIC_NAMES[codes[i]]) return;
+      const s = (stats[codes[i]] ||= { right: 0, total: 0 });
+      s.total += 1;
+      // Keyin mashqda to'g'ri topilgan savol ham o'zlashtirilgan hisoblanadi
+      s.right += learned[`${mode}|${q.id}`] > r.submittedAt ? 1 : parts.reduce((x, y) => x + y, 0) / parts.length;
+    });
+  });
+  return Object.entries(stats).map(([code, s]) => ({ code, ...s, pct: Math.round((s.right / s.total) * 100) }));
+}
+
+function topicOfQuestion({ source }) {
+  return QUESTION_TOPICS[source.mode]?.[testOf(source.mode).questions.findIndex((q) => q.id === source.id)];
+}
+
+// Mashq: shu mavzudagi xatolar (ko'pi bilan yarmi), qolgani mavzulashtirilgan va yakunlangan testlardan.
+// Hali ishlanmagan sertifikat, Rasch va attestatsiya savollari oldindan ko'rsatilmaydi.
+function topicBatch(code) {
+  const wrong = shuffled(mistakePool().filter((q) => topicOfQuestion(q) === code));
+  const used = new Set(wrong.map((q) => `${q.source.mode}|${q.source.id}`));
+  const learned = loadLearned();
+  const finished = lastFinished();
+  const other = Object.keys(QUESTION_TOPICS)
+    .filter((mode) => finished[mode] || /^topic(uz|jahon)/.test(mode))
+    .flatMap((mode) => testOf(mode).questions
+      .filter((q, i) => QUESTION_TOPICS[mode][i] === code && !used.has(`${mode}|${q.id}`) && !learned[`${mode}|${q.id}`])
+      .map((q) => practiceQuestion(mode, q)));
+  const fresh = shuffled(other).slice(0, PRACTICE_SIZE - Math.min(wrong.length, PRACTICE_SIZE / 2));
+  return renumbered(shuffled([...wrong.slice(0, PRACTICE_SIZE - fresh.length), ...fresh]));
+}
+
+function renderTopicStats() {
+  const all = topicStats();
+  const list = all.filter((s) => s.total >= TOPIC_MIN).sort((x, y) => x.pct - y.pct || y.total - x.total);
+  if (!list.length) return "";
+  const rows = list
+    .map(({ code, right, total, pct }) => `
+      <li class="topic-stat">
+        <div class="topic-stat-head"><span>${TOPIC_NAMES[code]}</span><strong>${pct}%</strong></div>
+        <div class="topic-stat-row">
+          <div class="topic-stat-track"><div class="${pct >= 70 ? "good" : pct >= 50 ? "mid" : "weak"}" style="width:${pct}%"></div></div>
+          <button type="button" class="btn btn-secondary btn-sm" data-practice="${code}" aria-label="${TOPIC_NAMES[code]}: mashq qilish">Mashq</button>
+        </div>
+        <span class="topic-stat-note">${total} ta savoldan ${Math.round(right * 10) / 10} tasi to‘g‘ri</span>
+      </li>`)
+    .join("");
+  return `
+    <section class="result-item topic-stats">
+      <h3>Mavzular bo‘yicha bilim</h3>
+      <p class="subtitle">Eng kuchsiz mavzu tepada. Har testning oxirgi yakunlangan natijasi olinadi, savollar mavzularga avtomatik ajratilgan.</p>
+      <ul>${rows}</ul>
+      ${all.length > list.length ? `<p class="topic-stat-note">Yana ${all.length - list.length} ta mavzuda savol hali kam, ko‘proq test ishlang.</p>` : ""}
+    </section>`;
+}
+
+resultsList?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-practice]");
+  if (!btn) return;
+  practiceTopic = btn.dataset.practice;
+  openSection("practice");
+});
+
+// Xatolar va mavzu mashqi: natija saqlanmaydi va o'qituvchiga yuborilmaydi
+function finishPractice() {
   const { mistakes } = evaluateTest();
   const wrongIds = new Set(mistakes.map((m) => parseInt(m.id, 10)));
   const right = activeQuestions.filter((q) => !wrongIds.has(q.id));
   saveLearned(right);
   const left = mistakePool().length;
+  const isTopic = currentMode === "practice";
+  const note = isTopic
+    ? `Mavzu: <strong>${TOPIC_NAMES[practiceTopic]}</strong>`
+    : left ? `Ro‘yxatda yana <strong>${left} ta</strong> savol qoldi.` : `Ro‘yxatda xato savol qolmadi.`;
   resultSummary.innerHTML =
-    `To‘g‘ri topildi: <strong>${right.length}/${activeQuestions.length}</strong><br>` +
-    (left ? `Ro‘yxatda yana <strong>${left} ta</strong> savol qoldi.` : `Ro‘yxatda xato savol qolmadi.`) +
+    `To‘g‘ri topildi: <strong>${right.length}/${activeQuestions.length}</strong><br>${note}` +
     (mistakes.length ? renderMistakesBlock(mistakes) : "");
   restartBtn.textContent = "Davom etish";
-  restartBtn.classList.toggle("hidden", !left);
+  restartBtn.classList.toggle("hidden", !isTopic && !left);
   resultModal?.classList.remove("hidden");
 }
 
@@ -1671,7 +1767,7 @@ function renderResults() {
     })
     .join("");
 
-  resultsList.innerHTML = infographicHtml + itemsHtml;
+  resultsList.innerHTML = renderTopicStats() + infographicHtml + itemsHtml;
   addCopyButton(list);
 }
 
@@ -1848,7 +1944,10 @@ function openSection(mode) {
   } else if (mode === "terms") {
     activeQuestions = BASE_QUESTIONS.filter((q) => TERMS_QUESTION_IDS.includes(q.id));
   } else if (mode === "mistakes") {
-    activeQuestions = mistakesBatch();
+    activeQuestions = renumbered(shuffled(mistakePool()).slice(0, PRACTICE_SIZE));
+  } else if (mode === "practice") {
+    activeQuestions = topicBatch(practiceTopic);
+    if (modeIndicatorEl) modeIndicatorEl.textContent = TOPIC_NAMES[practiceTopic];
   } else {
     activeQuestions = testOf(mode).questions;
   }
@@ -2178,8 +2277,8 @@ function finishTest(reason = "manual") {
   deactivateExamLock();
   stopTimer();
 
-  if (currentMode === "mistakes") {
-    finishMistakes();
+  if (currentMode === "mistakes" || currentMode === "practice") {
+    finishPractice();
     return;
   }
   clearDraft();
