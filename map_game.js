@@ -116,14 +116,20 @@ const MAP_SETS = {
   yevropa: {
     title: "Yevropa davlatlari",
     desc: "Davlatni xaritadan toping",
-    box: [-12, 35, 42, 66],
-    countries: ["008", "040", "056", "070", "100", "112", "191", "203", "208", "233", "246", "250", "276", "300", "348", "372", "380", "428", "440", "498", "528", "578", "616", "620", "642", "643", "688", "703", "705", "724", "752", "756", "804", "826"],
+    box: [-24, 35, 42, 69],
+    countries: ["008", "040", "056", "070", "100", "112", "191", "203", "208", "233", "246", "250", "276", "300", "348", "352", "372", "380", "428", "440", "498", "528", "578", "616", "620", "642", "643", "688", "703", "705", "724", "752", "756", "804", "826"],
   },
   osiyo: {
     title: "Osiyo davlatlari",
     desc: "Davlatni xaritadan toping",
     box: [26, -10, 146, 55],
     countries: ["004", "031", "050", "051", "104", "116", "144", "156", "268", "356", "360", "364", "368", "392", "398", "400", "408", "410", "417", "418", "458", "496", "512", "524", "586", "608", "682", "704", "760", "762", "764", "784", "792", "795", "860", "887"],
+  },
+  sharq: {
+    title: "Yaqin va O‘rta Sharq",
+    desc: "Davlatni xaritadan toping",
+    box: [25, 12, 75, 42],
+    countries: ["004", "031", "051", "196", "268", "364", "368", "376", "400", "414", "422", "512", "586", "634", "682", "760", "784", "792", "795", "818", "887"],
   },
   afrika: {
     title: "Afrika davlatlari",
@@ -132,12 +138,24 @@ const MAP_SETS = {
     countries: ["012", "024", "072", "120", "140", "148", "178", "180", "231", "232", "266", "288", "324", "384", "404", "434", "450", "466", "478", "504", "508", "516", "562", "566", "686", "706", "710", "716", "728", "729", "788", "800", "818", "834", "854", "894"],
   },
   amerika: {
-    title: "Amerika davlatlari",
+    title: "Lotin Amerikasi",
     desc: "Davlatni xaritadan toping",
-    box: [-128, -56, -34, 58],
-    countries: ["032", "068", "076", "124", "152", "170", "192", "218", "320", "328", "340", "484", "558", "591", "600", "604", "740", "840", "858", "862"],
+    box: [-118, -56, -34, 33],
+    countries: ["032", "068", "076", "152", "170", "188", "192", "214", "218", "320", "328", "332", "340", "484", "558", "591", "600", "604", "740", "858", "862"],
   },
 };
+
+// Yirik ko'llar: davlat chegaralari faylida ular yo'q, shuning uchun alohida chiziladi [uzunlik, kenglik]
+const MAP_LAKES = [
+  // Viktoriya
+  [[31.75, -0.3], [31.95, 0.1], [32.3, 0.15], [32.7, 0.25], [33.2, 0.45], [33.7, 0.3], [34.05, 0.2], [34, -0.05], [34.35, -0.2], [34.75, -0.1], [34.75, -0.4], [34.2, -0.45], [34.1, -0.9], [34, -1.2], [33.7, -1.6], [33.6, -2.1], [33, -2.4], [32.9, -2.7], [32.4, -2.5], [31.9, -2.75], [31.75, -2.2], [31.7, -1.5], [31.8, -1]],
+  // Tanganika
+  [[29.2, -3.4], [29.45, -3.5], [29.65, -4.4], [29.65, -4.9], [29.8, -5.3], [29.75, -6], [30.2, -6.7], [30.55, -7.3], [30.95, -8.2], [31.2, -8.7], [30.8, -8.75], [30.5, -8.2], [30.2, -7.8], [29.6, -6.8], [29.2, -6], [29.4, -5.6], [29.1, -4.8], [29.25, -4.2]],
+  // Malavi
+  [[33.95, -9.55], [34.3, -9.7], [34.6, -10.5], [34.65, -11.5], [34.9, -12], [34.75, -12.7], [34.85, -13.5], [35.2, -14.2], [35, -14.4], [34.8, -14.1], [34.6, -14.3], [34.3, -13.5], [34.3, -12.7], [34.1, -12.2], [34.3, -11.5], [34.2, -10.5]],
+  // Orol dengizi (qurishidan oldingi ko'rinishi)
+  [[58.3, 44.3], [58.3, 45.5], [59, 46.2], [60, 46.6], [61.2, 46.6], [61.6, 46.2], [61.1, 45.4], [61.2, 44.6], [60.5, 43.9], [59.6, 43.85], [58.9, 43.85], [58.5, 43.9]],
+];
 
 const MapGame = (() => {
   const ROUND = 10;        // bir o'yindagi savollar soni
@@ -208,12 +226,18 @@ const MapGame = (() => {
     $("map-land").innerHTML = Object.entries(MAP_COUNTRIES)
       .map(([id, rings]) => `<path data-id="${id}" d="${countryPath(rings)}"/>`)
       .join("");
+    $("map-lakes").innerHTML = MAP_LAKES
+      .map((lake) => `<path d="M${lake.map(([x, y]) => `${x} ${merc(y).toFixed(2)}`).join("L")}Z"/>`)
+      .join("");
     landReady = true;
   }
 
   function drawPoints(set) {
     $("map-points").innerHTML = (set.points || [])
-      .map((p, i) => `<circle data-point="${i}" cx="${p[1]}" cy="${merc(p[2]).toFixed(3)}"/>`)
+      .map((p, i) => {
+        const y = merc(p[2]).toFixed(3);
+        return `<circle data-point="${i}" cx="${p[1]}" cy="${y}"/><text x="${p[1]}" data-y="${y}">${i + 1}</text>`;
+      })
       .join("");
   }
 
@@ -231,11 +255,15 @@ const MapGame = (() => {
     $("map-svg").setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
     // Nuqta va yozuvlar yaqinlashtirilganda ham ekranda bir xil o'lchamda turadi
     const u = unit();
-    $("map-points").querySelectorAll("circle").forEach((c) => c.setAttribute("r", 6.5 * u));
+    $("map-points").querySelectorAll("circle").forEach((c) => c.setAttribute("r", 8 * u));
+    $("map-points").querySelectorAll("text").forEach((t) => {
+      t.setAttribute("font-size", 11 * u);
+      t.setAttribute("y", Number(t.dataset.y) + 3.8 * u);
+    });
     $("map-labels").querySelectorAll("text").forEach((t) => {
       t.setAttribute("font-size", 14 * u);
       t.setAttribute("stroke-width", 4 * u);
-      t.setAttribute("y", Number(t.dataset.y) - 12 * u);
+      t.setAttribute("y", Number(t.dataset.y) - 13 * u);
     });
     $("map-zoom-out").disabled = view.w >= home.w * 0.999;
     $("map-zoom-in").disabled = view.w <= (home.w / MAX_ZOOM) * 1.001;
@@ -305,8 +333,6 @@ const MapGame = (() => {
     missed = [];
     drawLand();
     drawPoints(set);
-    // Shaharlar xaritasida O'zbekiston hududi ajratib ko'rsatiladi
-    $("map-land").querySelector('[data-id="860"]').classList.toggle("homeland", key === "shahar");
     const [west, south, east, north] = set.box;
     home = { x: west, y: merc(north), w: east - west, h: merc(south) - merc(north) };
     $("map-title").textContent = set.title;
@@ -326,7 +352,7 @@ const MapGame = (() => {
     $("map-score").textContent = `To‘g‘ri: ${score}`;
     $("map-question").textContent = set.points ? set.points[q][0] : MAP_NAMES[q];
     $("map-clue").textContent = set.points ? set.points[q][3] : "";
-    $("map-feedback").textContent = set.points ? "Kerakli nuqtani bosing." : "Kerakli davlatni bosing.";
+    $("map-feedback").textContent = set.points ? "Kerakli raqamni bosing." : "Kerakli davlatni bosing. Mayda davlatlar uchun xaritani + bilan kattalashtiring.";
     $("map-feedback").className = "map-feedback";
     $("map-next").disabled = true;
     $("map-next").textContent = index === ROUND - 1 ? "Natija" : "Keyingi →";
