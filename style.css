@@ -1168,6 +1168,11 @@ textarea {
   font-weight: 600;
 }
 
+.teacher-later {
+  color: var(--muted);
+  white-space: normal;
+}
+
 .teacher-date {
   padding: 8px 10px;
   border: 1px solid var(--border-strong);

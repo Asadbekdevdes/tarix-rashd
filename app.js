@@ -1562,7 +1562,12 @@ function parseRecords(text, day = "") {
       const key = `${r.mode}|${r.user}`;
       attempts.set(key, [...(attempts.get(key) || []), r]);
     });
-  return [...attempts.values()].map((list) => ({ ...countedAttempt(list), leftCount: list.filter(isLeft).length }));
+  return [...attempts.values()].map((list) => {
+    const counted = countedAttempt(list);
+    // Hisobga olinganidan keyingi yakunlangan urinishlar: ballga kirmaydi, jadvalda izoh bo'lib ko'rinadi
+    const later = list.slice(list.indexOf(counted) + 1).filter((r) => !isLeft(r));
+    return { ...counted, leftCount: list.filter(isLeft).length, later };
+  });
 }
 
 // Berilgan ball uchun parametrni topadi (chekka ballar 0.3 ga tuzatiladi)
@@ -1608,6 +1613,7 @@ function raschTable(records) {
         return {
           name: r.userName || r.user,
           note: isLeft(r) ? "testdan chiqib ketgan" : r.leftCount ? `${r.leftCount} marta chiqib ketib, qayta ishlagan` : "",
+          later: r.later.map((x) => `${x.binaryVector.reduce((a, b) => a + b, 0)}/55 (${localDay(x.submittedAt)})`).join(", "),
           raw: r.binaryVector.reduce((a, b) => a + b, 0),
           ball: r.binaryVector.reduce((sum, v, k) => sum + v * points[k], 0),
           rasch,
@@ -1615,7 +1621,7 @@ function raschTable(records) {
         };
       })
       .sort((a, b) => b.ball - a.ball)
-      .map((x, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(x.name)}${x.note ? `<br><small class="teacher-warning">${x.note}</small>` : ""}</td><td>${x.raw}</td><td><strong>${x.ball.toFixed(1)}</strong></td><td>${Math.round((x.ball / maxBall) * 100)}%</td><td>${x.rasch.toFixed(1)}</td><td>${x.grade}</td></tr>`)
+      .map((x, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(x.name)}${x.note ? `<br><small class="teacher-warning">${x.note}</small>` : ""}${x.later ? `<br><small class="teacher-later">keyin yana ishlagan: ${x.later}</small>` : ""}</td><td>${x.raw}</td><td><strong>${x.ball.toFixed(1)}</strong></td><td>${Math.round((x.ball / maxBall) * 100)}%</td><td>${x.rasch.toFixed(1)}</td><td>${x.grade}</td></tr>`)
       .join("");
     const itemRows = ITEM_NAMES
       .map((name, i) => ({ name, found: totals[i], b: items[i], point: points[i] }))
@@ -1659,7 +1665,7 @@ function renderTeacherPanel() {
   const show = (text) => {
     const records = parseRecords(text, find("input[type=date]").value);
     output.innerHTML = records.length
-      ? teacherTopics(records) + raschTable(records) + "<p><small>Ball – savollar ballari yig'indisi. Rasch va daraja faqat shu guruh ichida solishtirilgan, taxminiy.</small></p>"
+      ? teacherTopics(records) + raschTable(records) + "<p><small>Har variantda o'quvchining oxirigacha yakunlangan birinchi natijasi hisoblanadi: undan keyin unga to'g'ri javoblar ko'rinadi. Keyingi urinishlari ismi ostida yozilgan. Ball – savollar ballari yig'indisi. Rasch va daraja faqat shu guruh ichida solishtirilgan, taxminiy.</small></p>"
       : "<p>Rasch natijasi topilmadi. Tanlangan sanani tekshiring.</p>";
   };
   find(".teacher-calc").addEventListener("click", () => show(find("textarea").value));
