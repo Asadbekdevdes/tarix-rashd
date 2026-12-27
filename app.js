@@ -1208,25 +1208,88 @@ function lastFinished() {
   return last;
 }
 
+// Bitta natijani mavzular hisobiga qo'shadi. isLearned(savol) - keyin mashqda to'g'ri topilganmi
+function addTopicResult(stats, mode, vector, isLearned = () => false) {
+  const codes = QUESTION_TOPICS[mode];
+  const { questions } = testOf(mode);
+  const size = questions.reduce((n, q) => n + (q.type === "open_pair" ? 2 : 1), 0);
+  if (codes?.length !== questions.length || vector.length !== size) return;
+  let pos = 0;
+  questions.forEach((q, i) => {
+    const parts = vector.slice(pos, (pos += q.type === "open_pair" ? 2 : 1));
+    if (!TOPIC_NAMES[codes[i]]) return;
+    const s = (stats[codes[i]] ||= { right: 0, total: 0 });
+    s.total += 1;
+    s.right += isLearned(q) ? 1 : parts.reduce((x, y) => x + y, 0) / parts.length;
+  });
+}
+
+const topicList = (stats) =>
+  Object.entries(stats)
+    .map(([code, s]) => ({ code, ...s, pct: Math.round((s.right / s.total) * 100) }))
+    .sort((x, y) => x.pct - y.pct || y.total - x.total);
+
+const oneDecimal = (n) => Math.round(n * 10) / 10;
+const topicBar = (pct) => `<div class="topic-stat-track"><div class="${pct >= 70 ? "good" : pct >= 50 ? "mid" : "weak"}" style="width:${pct}%"></div></div>`;
+
 function topicStats() {
   const stats = {};
   const learned = loadLearned();
   Object.entries(lastFinished()).forEach(([mode, r]) => {
-    const codes = QUESTION_TOPICS[mode];
-    const { questions } = testOf(mode);
-    const size = questions.reduce((n, q) => n + (q.type === "open_pair" ? 2 : 1), 0);
-    if (codes?.length !== questions.length || r.binaryVector.length !== size) return;
-    let pos = 0;
-    questions.forEach((q, i) => {
-      const parts = r.binaryVector.slice(pos, (pos += q.type === "open_pair" ? 2 : 1));
-      if (!TOPIC_NAMES[codes[i]]) return;
-      const s = (stats[codes[i]] ||= { right: 0, total: 0 });
-      s.total += 1;
-      // Keyin mashqda to'g'ri topilgan savol ham o'zlashtirilgan hisoblanadi
-      s.right += learned[`${mode}|${q.id}`] > r.submittedAt ? 1 : parts.reduce((x, y) => x + y, 0) / parts.length;
-    });
+    addTopicResult(stats, mode, r.binaryVector, (q) => learned[`${mode}|${q.id}`] > r.submittedAt);
   });
-  return Object.entries(stats).map(([code, s]) => ({ code, ...s, pct: Math.round((s.right / s.total) * 100) }));
+  return topicList(stats);
+}
+
+// O'qituvchi paneli: guruhning mavzular bo'yicha bilimi. Chiqib ketilgan urinishlar hisobga olinmaydi
+function teacherTopics(records) {
+  const group = {};
+  const students = new Map();
+  const done = records.filter((r) => !isLeft(r));
+  done.forEach((r) => {
+    if (!students.has(r.user)) students.set(r.user, { name: r.userName || r.user, stats: {} });
+    addTopicResult(group, r.mode, r.binaryVector);
+    addTopicResult(students.get(r.user).stats, r.mode, r.binaryVector);
+  });
+  const topics = topicList(group);
+  if (!topics.length) return "";
+  const people = [...students.values()]
+    .map(({ name, stats }) => ({ name, topics: topicList(stats) }))
+    .sort((x, y) => x.name.localeCompare(y.name));
+
+  const topicRows = topics
+    .map(({ code, right, total, pct }) => {
+      const who = people
+        .flatMap((p) => p.topics.filter((t) => t.code === code).map((t) => ({ name: p.name, ...t })))
+        .sort((x, y) => x.pct - y.pct || y.total - x.total)
+        .map((t) => `<tr><td>${escapeHtml(t.name)}</td><td>${oneDecimal(t.right)}/${t.total}</td><td>${t.pct}%</td></tr>`)
+        .join("");
+      return `
+        <li class="topic-stat">
+          <div class="topic-stat-head"><span>${TOPIC_NAMES[code]}</span><strong>${pct}%</strong></div>
+          <div class="topic-stat-row">${topicBar(pct)}</div>
+          <details><summary>${total} ta javobdan ${oneDecimal(right)} tasi to‘g‘ri. O‘quvchilar</summary>
+            <div class="teacher-scroll"><table class="teacher-table"><tr><th>O‘quvchi</th><th>To‘g‘ri</th><th>Foiz</th></tr>${who}</table></div>
+          </details>
+        </li>`;
+    })
+    .join("");
+  const studentRows = people
+    .map((p) => {
+      const weak = p.topics.filter((t) => t.total >= 3 && t.pct < 70).slice(0, 3);
+      const text = weak.map((t) => `${TOPIC_NAMES[t.code]} – ${oneDecimal(t.right)}/${t.total}`).join("<br>");
+      return `<tr><td>${escapeHtml(p.name)}</td><td>${text || "Kuchsiz mavzu ko‘rinmadi"}</td></tr>`;
+    })
+    .join("");
+  return `
+    <details class="result-item topic-stats">
+      <summary><strong>Mavzular tahlili</strong> (${people.length} ta o‘quvchi, ${done.length} ta natija)</summary>
+      <p class="subtitle">Eng kuchsiz mavzu tepada. Testdan chiqib ketilgan natijalar kirmaydi. Savollar mavzularga avtomatik ajratilgan, foizlar taxminiy.</p>
+      <ul>${topicRows}</ul>
+      <h3>Har o‘quvchining kuchsiz mavzulari</h3>
+      <p class="subtitle">Kamida 3 ta savol ishlangan va 70% dan past mavzulardan eng kuchsiz 3 tasi.</p>
+      <div class="teacher-scroll"><table class="teacher-table wrap"><tr><th>O‘quvchi</th><th>Kuchsiz mavzular</th></tr>${studentRows}</table></div>
+    </details>`;
 }
 
 function topicOfQuestion({ source }) {
@@ -1251,17 +1314,17 @@ function topicBatch(code) {
 
 function renderTopicStats() {
   const all = topicStats();
-  const list = all.filter((s) => s.total >= TOPIC_MIN).sort((x, y) => x.pct - y.pct || y.total - x.total);
+  const list = all.filter((s) => s.total >= TOPIC_MIN);
   if (!list.length) return "";
   const rows = list
     .map(({ code, right, total, pct }) => `
       <li class="topic-stat">
         <div class="topic-stat-head"><span>${TOPIC_NAMES[code]}</span><strong>${pct}%</strong></div>
         <div class="topic-stat-row">
-          <div class="topic-stat-track"><div class="${pct >= 70 ? "good" : pct >= 50 ? "mid" : "weak"}" style="width:${pct}%"></div></div>
+          ${topicBar(pct)}
           <button type="button" class="btn btn-secondary btn-sm" data-practice="${code}" aria-label="${TOPIC_NAMES[code]}: mashq qilish">Mashq</button>
         </div>
-        <span class="topic-stat-note">${total} ta savoldan ${Math.round(right * 10) / 10} tasi to‘g‘ri</span>
+        <span class="topic-stat-note">${total} ta savoldan ${oneDecimal(right)} tasi to‘g‘ri</span>
       </li>`)
     .join("");
   return `
@@ -1596,7 +1659,7 @@ function renderTeacherPanel() {
   const show = (text) => {
     const records = parseRecords(text, find("input[type=date]").value);
     output.innerHTML = records.length
-      ? raschTable(records) + "<p><small>Ball – savollar ballari yig'indisi. Rasch va daraja faqat shu guruh ichida solishtirilgan, taxminiy.</small></p>"
+      ? teacherTopics(records) + raschTable(records) + "<p><small>Ball – savollar ballari yig'indisi. Rasch va daraja faqat shu guruh ichida solishtirilgan, taxminiy.</small></p>"
       : "<p>Rasch natijasi topilmadi. Tanlangan sanani tekshiring.</p>";
   };
   find(".teacher-calc").addEventListener("click", () => show(find("textarea").value));

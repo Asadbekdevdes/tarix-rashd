@@ -1148,6 +1148,21 @@ textarea {
   white-space: nowrap;
 }
 
+.teacher-table.wrap td {
+  white-space: normal;
+  vertical-align: top;
+}
+
+.topic-stats summary {
+  cursor: pointer;
+}
+
+.topic-stat details {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .teacher-warning {
   color: var(--warn-text);
   font-weight: 600;
