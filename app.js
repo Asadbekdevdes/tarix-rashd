@@ -2128,6 +2128,7 @@ function render() {
       label.innerHTML = `<input type="radio" name="q_${q.id}" value="${escapeHtml(opt)}" ${answers[q.id] === opt ? "checked" : ""} /> <span>${escapeHtml(opt)}</span>`;
       label.querySelector("input").addEventListener("change", () => {
         answers[q.id] = opt;
+        saveDraft();
         optContainer.querySelectorAll(".option-item").forEach((el) => el.classList.toggle("selected", el === label));
         renderMap();
       });
@@ -2150,6 +2151,7 @@ function render() {
     inputA.placeholder = "a) javobini yozing...";
     inputA.addEventListener("input", (e) => {
       answers[q.id] = { ...(answers[q.id] || {}), a: e.target.value };
+      saveDraft();
       renderMap();
     });
     rowA.appendChild(inputA);
@@ -2166,6 +2168,7 @@ function render() {
     inputB.placeholder = "b) javobini yozing...";
     inputB.addEventListener("input", (e) => {
       answers[q.id] = { ...(answers[q.id] || {}), b: e.target.value };
+      saveDraft();
       renderMap();
     });
     rowB.appendChild(inputB);
