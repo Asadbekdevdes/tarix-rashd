@@ -743,6 +743,7 @@ const MODE_CONFIG = {
   rasch21: { label: "Rasch mock test (21-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch22: { label: "Rasch mock test (22-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch23: { label: "Rasch mock test (23-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  map: { label: "Xaritadan top", durationSec: 0, hasTimer: false, rawScale: false },
   topic: { label: "Mavzulashtirilgan test", durationSec: 60 * 60, hasTimer: false, rawScale: false },
   terms: { label: "Asarlar va atamalar test", durationSec: 30 * 60, hasTimer: false, rawScale: false },
   guides: { label: "Qo‘llanmalar", durationSec: 0, hasTimer: false, rawScale: false },
@@ -834,6 +835,7 @@ const attVariantsView = document.getElementById("att-variants-view");
 const topicMenuView = document.getElementById("topic-menu-view");
 const topicPartsView = document.getElementById("topic-parts-view");
 const topicVariantsView = document.getElementById("topic-variants-view");
+const mapView = document.getElementById("map-view");
 const examLayout = document.getElementById("exam-layout");
 const topicToolbar = document.getElementById("topic-toolbar");
 const topicSelect = document.getElementById("topic-select");
@@ -923,8 +925,8 @@ function leaveExam(action) {
     action();
     return;
   }
-  askConfirm("Chiqsangiz test yakunlanadi. Davom etasizmi?", () => {
-    finishTest("manual");
+  askConfirm("Chiqsangiz test yakunlanadi, to‘g‘ri javoblar ko‘rsatilmaydi. Chiqasizmi?", () => {
+    finishTest("left_platform");
     action();
   });
 }
@@ -1063,7 +1065,12 @@ const RASCH_VARIANT_MODES = { 1: "rasch", 2: "rasch2", 3: "rasch3", 4: "rasch4",
 
 function renderVariantStatus(view, modeOf) {
   const best = {};
+  const left = new Set();
   loadMyResults().forEach((r) => {
+    if (isLeft(r)) {
+      left.add(r.mode);
+      return;
+    }
     if (r.maxTotal > 0) best[r.mode] = Math.max(best[r.mode] ?? 0, Math.round((r.rawTotal / r.maxTotal) * 100));
   });
   view?.querySelectorAll(".variant-btn").forEach((btn) => {
@@ -1072,7 +1079,7 @@ function renderVariantStatus(view, modeOf) {
     btn.disabled = !mode;
     btn.classList.toggle("done", pct !== undefined);
     btn.querySelector(".variant-status").textContent =
-      !mode ? "Tez kunda" : pct === undefined ? "Ishlanmagan" : `✓ Eng yaxshi: ${pct}%`;
+      !mode ? "Tez kunda" : pct === undefined ? (left.has(mode) ? "Chiqib ketilgan, qayta ishlang" : "Ishlanmagan") : `✓ Eng yaxshi: ${pct}%`;
   });
 }
 
@@ -1151,6 +1158,16 @@ handbooksList?.addEventListener("click", (e) => {
 });
 handbookClose?.addEventListener("click", closeHandbook);
 
+// Testdan chiqib ketilgan urinish: natija saqlanadi, lekin to'g'ri javoblar ko'rsatilmaydi
+// va o'quvchi testni qayta oxirigacha ishlasa, hisobga o'sha keyingi natija olinadi
+const isLeft = (r) => r?.reason === "left_platform";
+
+// Hisobga olinadigan urinish (list - eskidan yangiga): birinchi oxirigacha ishlangani,
+// bunday urinish bo'lmasa birinchi chiqib ketilgani
+function countedAttempt(list) {
+  return list.find((r) => !isLeft(r)) || list[0];
+}
+
 // === O'QITUVCHI PANELI: RASCH HISOBLASH ===
 const RASCH_GRADES = [[70, "A+"], [65, "A"], [60, "B+"], [55, "B"], [50, "C+"], [46, "C"]];
 const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant", rasch6: "6-variant", rasch7: "7-variant", rasch8: "8-variant", rasch9: "9-variant", rasch10: "10-variant", rasch11: "11-variant", rasch12: "12-variant", rasch13: "13-variant", rasch14: "14-variant", rasch15: "15-variant", rasch16: "16-variant", rasch17: "17-variant", rasch18: "18-variant", rasch19: "19-variant", rasch20: "20-variant", rasch21: "21-variant", rasch22: "22-variant", rasch23: "23-variant" };
@@ -1222,8 +1239,8 @@ function parseRecords(text, day = "") {
     }
   }
   // sana tanlangan bo'lsa, faqat o'sha kungi natijalar;
-  // har o'quvchining har variantdagi BIRINCHI urinishi olinadi
-  const first = new Map();
+  // har o'quvchining har variantdagi bitta urinishi olinadi (countedAttempt)
+  const attempts = new Map();
   found
     .flatMap((r) => (Array.isArray(r?.results) ? r.results : [r])) // "JSON yuklab olish" fayli
     .filter((r) => r && RASCH_TITLES[r.mode] && r.binaryVector?.length === 55)
@@ -1232,9 +1249,9 @@ function parseRecords(text, day = "") {
     .sort((a, b) => String(a.submittedAt).localeCompare(String(b.submittedAt)))
     .forEach((r) => {
       const key = `${r.mode}|${r.user}`;
-      if (!first.has(key)) first.set(key, r);
+      attempts.set(key, [...(attempts.get(key) || []), r]);
     });
-  return [...first.values()];
+  return [...attempts.values()].map((list) => ({ ...countedAttempt(list), leftCount: list.filter(isLeft).length }));
 }
 
 // Berilgan ball uchun parametrni topadi (chekka ballar 0.3 ga tuzatiladi)
@@ -1279,6 +1296,7 @@ function raschTable(records) {
         const rasch = Math.round((50 + 10 * (sd > 1e-6 ? (theta[i] - mean) / sd : 0)) * 10) / 10;
         return {
           name: r.userName || r.user,
+          note: isLeft(r) ? "testdan chiqib ketgan" : r.leftCount ? `${r.leftCount} marta chiqib ketib, qayta ishlagan` : "",
           raw: r.binaryVector.reduce((a, b) => a + b, 0),
           ball: r.binaryVector.reduce((sum, v, k) => sum + v * points[k], 0),
           rasch,
@@ -1286,7 +1304,7 @@ function raschTable(records) {
         };
       })
       .sort((a, b) => b.ball - a.ball)
-      .map((x, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(x.name)}</td><td>${x.raw}</td><td><strong>${x.ball.toFixed(1)}</strong></td><td>${Math.round((x.ball / maxBall) * 100)}%</td><td>${x.rasch.toFixed(1)}</td><td>${x.grade}</td></tr>`)
+      .map((x, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(x.name)}${x.note ? `<br><small class="teacher-warning">${x.note}</small>` : ""}</td><td>${x.raw}</td><td><strong>${x.ball.toFixed(1)}</strong></td><td>${Math.round((x.ball / maxBall) * 100)}%</td><td>${x.rasch.toFixed(1)}</td><td>${x.grade}</td></tr>`)
       .join("");
     const itemRows = ITEM_NAMES
       .map((name, i) => ({ name, found: totals[i], b: items[i], point: points[i] }))
@@ -1391,27 +1409,27 @@ function buildResultsInfographic(list) {
         <span>${label}</span>
         <strong>${pct}%</strong>
       </div>
-      <div style="width:100%;height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden;">
+      <div style="width:100%;height:10px;background:var(--track);border-radius:6px;overflow:hidden;">
         <div style="width:${Math.min(100, Math.max(0, pct))}%;height:100%;background:${color};border-radius:6px;"></div>
       </div>
     </div>
   `;
 
   return `
-    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:14px;margin-bottom:16px;">
+    <div style="background:var(--surface-2);border:1px solid var(--border-strong);border-radius:12px;padding:14px;margin-bottom:16px;">
       <h3 style="margin:0 0 12px 0;font-size:16px;">Umumiy natijalar infografikasi</h3>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;text-align:center;">
-        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;">
-          <div style="font-size:20px;font-weight:700;color:#2563eb;">${totalTests}</div>
-          <div style="font-size:12px;color:#475569;">Ishlangan test</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;">
+          <div style="font-size:20px;font-weight:700;color:var(--primary-text);">${totalTests}</div>
+          <div style="font-size:12px;color:var(--muted);">Ishlangan test</div>
         </div>
-        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;">
-          <div style="font-size:20px;font-weight:700;color:#16a34a;">${avgPercent}%</div>
-          <div style="font-size:12px;color:#475569;">O‘rtacha natija</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;">
+          <div style="font-size:20px;font-weight:700;color:var(--good);">${avgPercent}%</div>
+          <div style="font-size:12px;color:var(--muted);">O‘rtacha natija</div>
         </div>
-        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;">
-          <div style="font-size:20px;font-weight:700;color:#9333ea;">${Math.round(bestTest)}%</div>
-          <div style="font-size:12px;color:#475569;">Eng yuqori</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;">
+          <div style="font-size:20px;font-weight:700;color:var(--violet);">${Math.round(bestTest)}%</div>
+          <div style="font-size:12px;color:var(--muted);">Eng yuqori</div>
         </div>
       </div>
       ${bar("Yopiq testlar (1–32)", closedPct, "#2563eb")}
@@ -1421,34 +1439,37 @@ function buildResultsInfographic(list) {
   `;
 }
 
-function renderMistakesBlock(mistakes) {
+function renderMistakesBlock(mistakes, left) {
+  if (left && !Array.isArray(mistakes)) {
+    return `<div style="margin-top:8px;font-size:13px;color:var(--warn-text);">Testdan chiqib ketilgan, shuning uchun to‘g‘ri javoblar ko‘rsatilmaydi. Testni qayta ishlab, oxirigacha yakunlang.</div>`;
+  }
   if (!Array.isArray(mistakes)) {
-    return `<div style="margin-top:8px;font-size:12px;color:#64748b;">Ushbu eski urinishda xatolar tafsiloti saqlanmagan.</div>`;
+    return `<div style="margin-top:8px;font-size:12px;color:var(--muted);">Ushbu eski urinishda xatolar tafsiloti saqlanmagan.</div>`;
   }
   if (!mistakes.length) {
-    return `<div style="margin-top:8px;font-size:13px;color:#16a34a;font-weight:600;">Xato yo‘q — barcha savollarga to‘g‘ri javob berilgan!</div>`;
+    return `<div style="margin-top:8px;font-size:13px;color:var(--good);font-weight:600;">Xato yo‘q — barcha savollarga to‘g‘ri javob berilgan!</div>`;
   }
   const rows = mistakes
     .map(
       (m) => `
       <tr>
-        <td style="padding:4px 6px;border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(m.id)}</strong></td>
-        <td style="padding:4px 6px;border-bottom:1px solid #e2e8f0;">${escapeHtml(m.section)}</td>
-        <td style="padding:4px 6px;border-bottom:1px solid #e2e8f0;color:#dc2626;">${escapeHtml(m.userAnswer)}</td>
-        <td style="padding:4px 6px;border-bottom:1px solid #e2e8f0;color:#16a34a;"><strong>${escapeHtml(m.correctAnswer)}</strong></td>
+        <td style="padding:4px 6px;border-bottom:1px solid var(--border);"><strong>${escapeHtml(m.id)}</strong></td>
+        <td style="padding:4px 6px;border-bottom:1px solid var(--border);">${escapeHtml(m.section)}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid var(--border);color:var(--danger);">${escapeHtml(m.userAnswer)}</td>
+        <td style="padding:4px 6px;border-bottom:1px solid var(--border);color:var(--good);"><strong>${escapeHtml(m.correctAnswer)}</strong></td>
       </tr>`
     )
     .join("");
 
   return `
     <details style="margin-top:10px;">
-      <summary style="cursor:pointer;color:#dc2626;font-weight:600;font-size:13px;">
+      <summary style="cursor:pointer;color:var(--danger);font-weight:600;font-size:13px;">
         Xato qilingan savollar (${mistakes.length} ta) — ochish
       </summary>
       <div style="overflow-x:auto;margin-top:6px;">
-        <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left;background:#fff;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left;background:var(--surface);">
           <thead>
-            <tr style="background:#f1f5f9;">
+            <tr style="background:var(--surface-3);">
               <th style="padding:4px 6px;">Savol</th>
               <th style="padding:4px 6px;">Bo‘lim</th>
               <th style="padding:4px 6px;">Sizning javob</th>
@@ -1480,7 +1501,7 @@ function renderResults() {
       const pct = r.maxTotal > 0 ? Math.round((r.rawTotal / r.maxTotal) * 100) : 0;
       const barColor = pct >= 70 ? "#16a34a" : pct >= 50 ? "#f59e0b" : "#dc2626";
       return `
-        <div class="result-item" style="display:block;margin-bottom:12px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;">
+        <div class="result-item" style="display:block;margin-bottom:12px;padding:12px;border:1px solid var(--border);border-radius:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <strong>${escapeHtml(r.modeLabel)}</strong>
             <span class="tag">${pct}%</span>
@@ -1489,10 +1510,10 @@ function renderResults() {
             ${new Date(r.submittedAt).toLocaleString("uz-UZ")} — Xom ball: <strong>${r.rawTotal}/${r.maxTotal}</strong>
             (Yopiq: ${r.closedScore}, Mos: ${r.matchingScore}, Yozma: ${r.openScore})
           </div>
-          <div style="width:100%;height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:6px;">
+          <div style="width:100%;height:7px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:6px;">
             <div style="width:${pct}%;height:100%;background:${barColor};"></div>
           </div>
-          ${renderMistakesBlock(r.mistakes)}
+          ${renderMistakesBlock(r.mistakes, isLeft(r))}
         </div>
       `;
     })
@@ -1505,15 +1526,18 @@ function renderResults() {
 // O'qituvchiga yuborish uchun natijalarni nusxalash
 function addCopyButton(list) {
   // Telegram xabari 4096 belgidan oshmasligi uchun faqat hisobga kerakli maydonlar olinadi:
-  // har variantning har kungi birinchi urinishi, oxirgi 15 tasi
-  const first = new Map();
-  list.forEach((r) => { // ro'yxat yangidan eskiga, shuning uchun eng eskisi qoladi
-    if (RASCH_TITLES[r.mode] && Array.isArray(r.binaryVector)) first.set(`${r.mode}|${localDay(r.submittedAt)}`, r);
+  // har variantning har kungi hisobga olinadigan urinishi (countedAttempt), oxirgi 15 tasi
+  const attempts = new Map();
+  [...list].reverse().forEach((r) => { // ro'yxat yangidan eskiga saqlanadi
+    if (!RASCH_TITLES[r.mode] || !Array.isArray(r.binaryVector)) return;
+    const key = `${r.mode}|${localDay(r.submittedAt)}`;
+    attempts.set(key, [...(attempts.get(key) || []), r]);
   });
-  const compact = [...first.values()]
+  const compact = [...attempts.values()]
+    .map(countedAttempt)
     .sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)))
     .slice(0, 15)
-    .map(({ user, userName, mode, submittedAt, binaryVector }) => ({ user, userName, mode, submittedAt, binaryVector: binaryVector.join("") }));
+    .map(({ user, userName, mode, submittedAt, reason, binaryVector }) => ({ user, userName, mode, submittedAt, reason, binaryVector: binaryVector.join("") }));
   const text = JSON.stringify(compact);
   if (!compact.length) return;
   const btn = document.createElement("button");
@@ -1556,6 +1580,7 @@ function hideAllViews() {
   topicMenuView?.classList.add("hidden");
   topicPartsView?.classList.add("hidden");
   topicVariantsView?.classList.add("hidden");
+  mapView?.classList.add("hidden");
 }
 
 function showDashboard() {
@@ -1596,6 +1621,14 @@ function openSection(mode) {
     deactivateExamLock();
     renderResults();
     resultsView?.classList.remove("hidden");
+    return;
+  }
+
+  if (mode === "map") {
+    stopTimer();
+    deactivateExamLock();
+    MapGame.openMenu();
+    mapView?.classList.remove("hidden");
     return;
   }
 
@@ -2028,7 +2061,7 @@ function finishTest(reason = "manual") {
     maxTotal,
     sectionMax: res.sectionMax,
     binaryVector: res.binaryVector,
-    mistakes: res.mistakes,
+    mistakes: isLeft({ reason }) ? null : res.mistakes,
   };
 
   saveMyResult(resultRecord);
@@ -2046,6 +2079,11 @@ function finishTest(reason = "manual") {
       `<strong>${config.label}</strong> yakunlandi.<br>` +
       `Jami to‘g‘ri ball: <strong>${res.rawTotal}/${res.maxScore}</strong> (${res.percent}%)<br>` +
       `<small>Natija "Natijalarim" bo‘limiga saqlandi.</small>`;
+  }
+
+  if (isLeft(resultRecord)) {
+    resultSummary.insertAdjacentHTML("beforeend",
+      `<p class="teacher-warning">Siz testdan chiqib ketdingiz. Testni qayta ishlab, oxirigacha yakunlasangiz, o‘sha natija hisobga olinadi.</p>`);
   }
 
   resultModal?.classList.remove("hidden");
@@ -2081,6 +2119,26 @@ function flushTelegramResult() {
     console.error("Telegram sendData xatoligi:", err);
   }
 }
+
+// === KUN / TUN REJIMI ===
+// Boshlang'ich rejim index.html boshida qo'yiladi (tanlangan > Telegram > qurilma sozlamasi)
+const themeBtn = document.getElementById("theme-btn");
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeBtn?.setAttribute("aria-pressed", String(theme === "dark"));
+}
+
+setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+themeBtn?.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  setTheme(theme);
+  try {
+    localStorage.setItem("leo_theme", theme);
+  } catch (err) {
+    console.error("Rejimni saqlab bo'lmadi:", err);
+  }
+});
 
 // Dashboard tugmalari
 dashboardView?.addEventListener("click", (e) => {
