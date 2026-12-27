@@ -743,6 +743,7 @@ const MODE_CONFIG = {
   rasch21: { label: "Rasch mock test (21-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch22: { label: "Rasch mock test (22-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch23: { label: "Rasch mock test (23-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  mistakes: { label: "Xatolar ustida ishlash", durationSec: 0, hasTimer: false, rawScale: false },
   map: { label: "Xaritadan top", durationSec: 0, hasTimer: false, rawScale: false },
   topic: { label: "Mavzulashtirilgan test", durationSec: 60 * 60, hasTimer: false, rawScale: false },
   terms: { label: "Asarlar va atamalar test", durationSec: 30 * 60, hasTimer: false, rawScale: false },
@@ -776,6 +777,21 @@ function variantOf(mode) {
   return kind && (kind === "att" ? ATT_VARIANTS : CERT_VARIANTS)[n];
 }
 
+// Shu fayldagi testlar: savollari va javob kalitlari
+const BASE_TEST = { questions: BASE_QUESTIONS, closed: CLOSED_KEYS, matching: MATCHING_KEYS, open: OPEN_KEYS };
+const RASCH_TESTS = {
+  rasch: { questions: RASCH_QUESTIONS, closed: RASCH_CLOSED_KEYS, matching: RASCH_MATCHING_KEYS, open: RASCH_OPEN_KEYS },
+  rasch2: { questions: RASCH_V2_QUESTIONS, closed: RASCH_V2_CLOSED_KEYS, matching: RASCH_V2_MATCHING_KEYS, open: RASCH_V2_OPEN_KEYS },
+  rasch3: { questions: RASCH_V3_QUESTIONS, closed: RASCH_V3_CLOSED_KEYS, matching: RASCH_V3_MATCHING_KEYS, open: RASCH_V3_OPEN_KEYS },
+  rasch4: { questions: RASCH_V4_QUESTIONS, closed: RASCH_V4_CLOSED_KEYS, matching: RASCH_V4_MATCHING_KEYS, open: RASCH_V4_OPEN_KEYS },
+  rasch5: { questions: RASCH_V5_QUESTIONS, closed: RASCH_V5_CLOSED_KEYS, matching: RASCH_V5_MATCHING_KEYS, open: RASCH_V5_OPEN_KEYS },
+  rasch10: { questions: RASCH_V10_QUESTIONS, closed: RASCH_V10_CLOSED_KEYS, matching: RASCH_V10_MATCHING_KEYS, open: RASCH_V10_OPEN_KEYS },
+};
+
+function testOf(mode) {
+  return variantOf(mode) || RASCH_TESTS[mode] || RASCH_EXTRA[mode] || BASE_TEST;
+}
+
 let currentMode = "dashboard";
 let selectedTopic = "ALL";
 let activeQuestions = BASE_QUESTIONS;
@@ -805,6 +821,8 @@ const finishBtn = document.getElementById("finish-btn");
 const imageZoom = document.getElementById("image-zoom");
 const imageZoomImg = document.getElementById("image-zoom-img");
 const imageZoomClose = document.getElementById("image-zoom-close");
+const examNotice = document.getElementById("exam-notice");
+const mistakesDesc = document.getElementById("mistakes-desc");
 const resultModal = document.getElementById("result-modal");
 const resultSummary = document.getElementById("result-summary");
 const restartBtn = document.getElementById("restart-btn");
@@ -948,16 +966,78 @@ function formatTimer(seconds) {
   const secs = String(seconds % 60).padStart(2, "0");
   return `${mins}:${secs}`;
 }
-// === ANTI-CHEAT VA AVTOMATIK YAKUNLASH ===
+// === TESTDAN CHIQISH VA UZILGAN TESTNI DAVOM ETTIRISH ===
+// Chiqib ketilsa yoki ilova yopilib qolsa, javoblar qurilmada saqlanadi va qaytganda davom etadi.
+// Vaqt to'xtamaydi; MAX_LEAVES martadan ko'p chiqilsa test yakunlanadi (0 = birinchi chiqishdayoq).
+const MAX_LEAVES = 3;
 let examActive = false;
 let examSubmitted = false;
-let cheatWarnings = 0;
-const MAX_WARNINGS = 0; // 0 = birinchi chiqishdayoq yakunlanadi; 1 = bitta ogohlantirish
+let examDeadline = 0;
+let leaveCount = 0;
+let away = false; // hozir testdan tashqarida
+
+const draftKey = () => `leo_draft_${currentUser?.login}`;
+
+function saveDraft() {
+  if (!examActive || examSubmitted) return;
+  try {
+    localStorage.setItem(draftKey(), JSON.stringify({
+      mode: currentMode, answers, flagged, index: currentIndex, deadline: examDeadline, leaves: leaveCount, away,
+    }));
+  } catch (err) {
+    console.error("Javoblarni saqlab bo'lmadi:", err);
+  }
+}
+
+function clearDraft() {
+  try {
+    localStorage.removeItem(draftKey());
+  } catch (err) {
+    console.error("Saqlangan testni o'chirib bo'lmadi:", err);
+  }
+}
+
+function showLeaveNotice() {
+  const left = MAX_LEAVES - leaveCount;
+  examNotice.textContent = `Test davom etmoqda, javoblaringiz saqlangan. Siz chiqqaningizda ham vaqt o‘tib turdi. ${
+    left ? `Yana ${left} marta chiqib qaytishingiz mumkin.` : "Yana chiqsangiz, test yakunlanadi."
+  }`;
+  examNotice.classList.remove("hidden");
+}
+
+// Kirgandan keyin: oxirigacha ishlanmagan test bo'lsa, o'sha joyidan davom etadi
+function resumeDraft() {
+  let draft = null;
+  try {
+    draft = JSON.parse(localStorage.getItem(draftKey()));
+  } catch {
+    clearDraft();
+  }
+  if (!draft || !MODE_CONFIG[draft.mode]?.hasTimer || !Number.isFinite(draft.deadline)) return;
+
+  flushTelegramResult();
+  openSection(draft.mode);
+  answers = draft.answers || {};
+  flagged = draft.flagged || {};
+  currentIndex = Math.min(Math.max(0, draft.index | 0), activeQuestions.length - 1);
+  leaveCount = (draft.leaves | 0) + (draft.away ? 0 : 1);
+  const seconds = Math.ceil((draft.deadline - Date.now()) / 1000);
+  remainingSeconds = Math.min(Math.max(0, seconds), MODE_CONFIG[draft.mode].durationSec);
+  render();
+  if (seconds <= 0 || leaveCount > MAX_LEAVES) {
+    finishTest("left_platform");
+    return;
+  }
+  startTimer();
+  saveDraft();
+  showLeaveNotice();
+}
 
 function activateExamLock() {
   examActive = true;
   examSubmitted = false;
-  cheatWarnings = 0;
+  leaveCount = 0;
+  away = false;
   if (window.Telegram?.WebApp?.enableClosingConfirmation) {
     window.Telegram.WebApp.enableClosingConfirmation();
   }
@@ -978,20 +1058,22 @@ function deactivateExamLock() {
 document.addEventListener("visibilitychange", () => {
   if (!examActive || examSubmitted) return;
   if (document.hidden) {
-    cheatWarnings++;
-    if (cheatWarnings > MAX_WARNINGS) {
+    away = true;
+    leaveCount++;
+    if (leaveCount > MAX_LEAVES) finishTest("left_platform");
+    else saveDraft();
+  } else if (away) {
+    if (Date.now() >= examDeadline) {
       finishTest("left_platform");
-    } else {
-      alert(`⚠️ Ogohlantirish (${cheatWarnings}/${MAX_WARNINGS}): Yana chiqsangiz test avtomatik yakunlanadi!`);
+      return;
     }
+    away = false;
+    saveDraft();
+    showLeaveNotice();
   }
 });
 
-window.addEventListener("pagehide", () => {
-  if (examActive && !examSubmitted) {
-    finishTest("left_platform");
-  }
-});
+window.addEventListener("pagehide", saveDraft);
 
 window.addEventListener("popstate", () => {
   if (examActive && !examSubmitted) {
@@ -1016,13 +1098,13 @@ function startTimer() {
   stopTimer();
   if (!timerEl) return;
   timerEl.textContent = formatTimer(remainingSeconds);
-  const deadline = Date.now() + remainingSeconds * 1000;
+  examDeadline = Date.now() + remainingSeconds * 1000;
   timerInterval = setInterval(() => {
-    remainingSeconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    remainingSeconds = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
     timerEl.textContent = formatTimer(remainingSeconds);
     if (remainingSeconds === 0) {
       stopTimer();
-      finishTest("timeout");
+      finishTest(away ? "left_platform" : "timeout");
     }
   }, 500);
 }
@@ -1049,6 +1131,76 @@ function saveMyResult(record) {
   } catch (err) {
     console.error("Natijani saqlab bo'lmadi:", err);
   }
+}
+
+// === XATOLAR USTIDA ISHLASH ===
+const MISTAKES_BATCH = 20; // bir martada beriladigan savollar soni
+const learnedKey = () => `leo_learned_${currentUser?.login || "guest"}`;
+
+function loadLearned() {
+  try {
+    return JSON.parse(localStorage.getItem(learnedKey())) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveLearned(questions) {
+  const learned = loadLearned();
+  const now = new Date().toISOString();
+  questions.forEach(({ source }) => {
+    learned[`${source.mode}|${source.id}`] = now;
+  });
+  try {
+    localStorage.setItem(learnedKey(), JSON.stringify(learned));
+  } catch (err) {
+    console.error("Mashq natijasini saqlab bo'lmadi:", err);
+  }
+}
+
+// Har testning oxirgi yakunlangan urinishidagi xatolar. Keyin mashqda to'g'ri topilgani chiqib ketadi.
+// Testdan chiqib ketilgan urinishda xatolar ro'yxati saqlanmaydi, shuning uchun u hisobga olinmaydi.
+function mistakePool() {
+  const wrong = new Map();
+  loadMyResults().reverse().forEach((r) => {
+    if (!Array.isArray(r.mistakes) || !MODE_CONFIG[r.mode]) return;
+    // "topic" mashqida har safar boshqa mavzu ishlanishi mumkin, eski xatolari qoladi
+    if (r.mode !== "topic") wrong.forEach((w, key) => w.mode === r.mode && wrong.delete(key));
+    r.mistakes.forEach((m) => {
+      const id = String(m.id).replace(/-[ab]$/, "");
+      wrong.set(`${r.mode}|${id}`, { mode: r.mode, id, at: r.submittedAt });
+    });
+  });
+  const learned = loadLearned();
+  return [...wrong].flatMap(([key, { mode, id, at }]) => {
+    const q = learned[key] > at ? null : testOf(mode).questions.find((item) => String(item.id) === id);
+    return q ? [{ ...q, topic: `${MODE_CONFIG[mode].label}, ${id}-savol`, source: { mode, id: q.id } }] : [];
+  });
+}
+
+function mistakesBatch() {
+  const pool = mistakePool();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  // Turli testlardagi savol raqamlari takrorlanmasligi uchun qaytadan raqamlanadi
+  return pool.slice(0, MISTAKES_BATCH).map((q, i) => ({ ...q, id: i + 1 }));
+}
+
+function finishMistakes() {
+  const { mistakes } = evaluateTest();
+  const wrongIds = new Set(mistakes.map((m) => parseInt(m.id, 10)));
+  const right = activeQuestions.filter((q) => !wrongIds.has(q.id));
+  saveLearned(right);
+  const left = mistakePool().length;
+  resultSummary.innerHTML =
+    `To‘g‘ri topildi: <strong>${right.length}/${activeQuestions.length}</strong><br>` +
+    (left ? `Ro‘yxatda yana <strong>${left} ta</strong> savol qoldi.` : `Ro‘yxatda xato savol qolmadi.`) +
+    (mistakes.length ? renderMistakesBlock(mistakes) : "");
+  restartBtn.textContent = "Davom etish";
+  restartBtn.classList.toggle("hidden", !left);
+  resultModal?.classList.remove("hidden");
 }
 
 function populateTopics() {
@@ -1588,6 +1740,8 @@ function showDashboard() {
   deactivateExamLock();
   currentMode = "dashboard";
   hideAllViews();
+  const wrongCount = mistakePool().length;
+  if (mistakesDesc) mistakesDesc.textContent = wrongCount ? `${wrongCount} ta savol qayta ishlashni kutmoqda` : "Hozircha xato savol yo‘q";
   dashboardView?.classList.remove("hidden");
 }
 
@@ -1684,9 +1838,7 @@ function openSection(mode) {
   const config = MODE_CONFIG[mode] || MODE_CONFIG.cert;
   if (modeIndicatorEl) modeIndicatorEl.textContent = config.label;
 
-  if (variantOf(mode)) {
-    activeQuestions = variantOf(mode).questions;
-  } else if (mode === "topic") {
+  if (mode === "topic") {
     topicToolbar?.classList.remove("hidden");
     populateTopics();
     activeQuestions =
@@ -1695,30 +1847,19 @@ function openSection(mode) {
         : BASE_QUESTIONS.filter((q) => q.topic === selectedTopic);
   } else if (mode === "terms") {
     activeQuestions = BASE_QUESTIONS.filter((q) => TERMS_QUESTION_IDS.includes(q.id));
-  } else if (mode === "rasch") {
-    activeQuestions = RASCH_QUESTIONS;
-  } else if (mode === "rasch2") {
-    activeQuestions = RASCH_V2_QUESTIONS;
-  } else if (mode === "rasch3") {
-    activeQuestions = RASCH_V3_QUESTIONS;
-  } else if (mode === "rasch4") {
-    activeQuestions = RASCH_V4_QUESTIONS;
-  } else if (mode === "rasch5") {
-    activeQuestions = RASCH_V5_QUESTIONS;
-  } else if (mode === "rasch10") {
-    activeQuestions = RASCH_V10_QUESTIONS;
-  } else if (RASCH_EXTRA[mode]) {
-    activeQuestions = RASCH_EXTRA[mode].questions;
+  } else if (mode === "mistakes") {
+    activeQuestions = mistakesBatch();
   } else {
-    activeQuestions = BASE_QUESTIONS;
+    activeQuestions = testOf(mode).questions;
   }
-  
+
   currentIndex = 0;
   answers = {};
   flagged = {};
   examSubmitted = false;
   remainingSeconds = config.durationSec;
 
+  examNotice?.classList.add("hidden");
   examLayout?.classList.remove("hidden");
   document.body.classList.add("in-exam");
 
@@ -1726,6 +1867,7 @@ function openSection(mode) {
     timerBox?.classList.remove("hidden");
     startTimer();
     activateExamLock();
+    saveDraft();
   } else {
     stopTimer();
     deactivateExamLock();
@@ -1738,6 +1880,7 @@ function openSection(mode) {
 // Boshqa savolga o'tilganda sahifa savol boshiga qaytadi
 function goToQuestion(idx) {
   currentIndex = idx;
+  saveDraft();
   render();
   window.scrollTo(0, 0);
 }
@@ -1761,11 +1904,14 @@ function renderMap() {
 }
 
 function render() {
+  finishBtn.disabled = flagBtn.disabled = prevBtn.disabled = nextBtn.disabled = !activeQuestions.length;
   if (!activeQuestions.length) {
     counterEl.textContent = "0 / 0-savol";
     topicEl.textContent = "Mavzu";
     progressFill.style.width = "0%";
-    qText.textContent = "Ushbu bo‘lim bo‘yicha savollar topilmadi.";
+    qText.textContent = currentMode === "mistakes"
+      ? "Xato savol yo‘q. Testni oxirigacha yakunlasangiz, xato qilgan savollaringiz shu yerda yig‘iladi."
+      : "Ushbu bo‘lim bo‘yicha savollar topilmadi.";
     optContainer.innerHTML = "";
     mapContainer.innerHTML = "";
     return;
@@ -1875,23 +2021,15 @@ function evaluateTest() {
   const binaryVector = [];
   const mistakes = [];
 
-  const isRasch = currentMode === "rasch";
-  const isRasch2 = currentMode === "rasch2";
-  const isRasch3 = currentMode === "rasch3";
-  const isRasch4 = currentMode === "rasch4";
-  const isRasch5 = currentMode === "rasch5";
-  const isRasch10 = currentMode === "rasch10";
-  const cert = variantOf(currentMode) || RASCH_EXTRA[currentMode];
-  const closedKeyMap = cert ? cert.closed : isRasch10 ? RASCH_V10_CLOSED_KEYS : isRasch5 ? RASCH_V5_CLOSED_KEYS : isRasch4 ? RASCH_V4_CLOSED_KEYS : isRasch3 ? RASCH_V3_CLOSED_KEYS : isRasch2 ? RASCH_V2_CLOSED_KEYS : isRasch ? RASCH_CLOSED_KEYS : CLOSED_KEYS;
-  const matchingKeyMap = cert ? cert.matching : isRasch10 ? RASCH_V10_MATCHING_KEYS : isRasch5 ? RASCH_V5_MATCHING_KEYS : isRasch4 ? RASCH_V4_MATCHING_KEYS : isRasch3 ? RASCH_V3_MATCHING_KEYS : isRasch2 ? RASCH_V2_MATCHING_KEYS : isRasch ? RASCH_MATCHING_KEYS : MATCHING_KEYS;
-  const openKeyMap = cert ? cert.open : isRasch10 ? RASCH_V10_OPEN_KEYS : isRasch5 ? RASCH_V5_OPEN_KEYS : isRasch4 ? RASCH_V4_OPEN_KEYS : isRasch3 ? RASCH_V3_OPEN_KEYS : isRasch2 ? RASCH_V2_OPEN_KEYS : isRasch ? RASCH_OPEN_KEYS : OPEN_KEYS;
-
   activeQuestions.forEach((q) => {
+    // Xatolar mashqida har savol o'z testining kaliti bilan tekshiriladi
+    const keys = testOf(q.source?.mode || currentMode);
+    const keyId = q.source?.id ?? q.id;
     if (q.section === "closed") {
       maxScore += 1;
       sectionMax.closedMax += 1;
       const userLetter = extractOptionLetter(answers[q.id]);
-      const rightLetter = closedKeyMap[q.id];
+      const rightLetter = keys.closed[keyId];
       const isRight = userLetter === rightLetter;
       if (isRight) {
         closedScore += 1;
@@ -1912,7 +2050,7 @@ function evaluateTest() {
       maxScore += 1;
       sectionMax.matchingMax += 1;
       const userLetter = extractOptionLetter(answers[q.id]);
-      const rightLetter = matchingKeyMap[q.id];
+      const rightLetter = keys.matching[keyId];
       const isRight = userLetter === rightLetter;
       if (isRight) {
         matchingScore += 1;
@@ -1931,7 +2069,7 @@ function evaluateTest() {
 
     maxScore += 2;
     sectionMax.openMax += 2;
-    const keyPair = openKeyMap[q.id];
+    const keyPair = keys.open[keyId];
     const userPair = answers[q.id] || {};
     const aRight = openAnswerMatches(keyPair?.a, userPair.a);
     const bRight = openAnswerMatches(keyPair?.b, userPair.b);
@@ -2040,6 +2178,14 @@ function finishTest(reason = "manual") {
   deactivateExamLock();
   stopTimer();
 
+  if (currentMode === "mistakes") {
+    finishMistakes();
+    return;
+  }
+  clearDraft();
+  restartBtn.textContent = "Qayta ishlash";
+  restartBtn.classList.remove("hidden");
+
   const res = evaluateTest();
   const config = MODE_CONFIG[currentMode] || MODE_CONFIG.cert;
   const maxTotal = config.rawScale ? SCORING_RULES.totalMax : res.maxScore;
@@ -2048,7 +2194,8 @@ function finishTest(reason = "manual") {
     user: currentUser ? currentUser.login : "guest",
     userName: currentUser ? currentUser.name : "Mehmon",
     mode: currentMode,
-    modeLabel: config.label,
+    // O'qituvchiga boradigan xabarda ham ko'rinadi
+    modeLabel: config.label + (leaveCount && !isLeft({ reason }) ? ` · ${leaveCount} marta chiqib qaytgan` : ""),
     reason, // "manual", "timeout" yoki "left_platform"
     submittedAt: new Date().toISOString(),
     closedScore: res.closedScore,
@@ -2241,10 +2388,14 @@ flagBtn?.addEventListener("click", () => {
   if (!activeQuestions.length) return;
   const q = activeQuestions[currentIndex];
   flagged[q.id] = !flagged[q.id];
+  saveDraft();
   render();
 });
 
 finishBtn?.addEventListener("click", requestFinish);
+
+optContainer?.addEventListener("input", saveDraft);
+optContainer?.addEventListener("change", saveDraft);
 
 restartBtn?.addEventListener("click", () => {
   resultModal?.classList.add("hidden");
@@ -2298,6 +2449,7 @@ loginForm?.addEventListener("submit", (e) => {
   loginForm.reset();
 
   showDashboard();
+  resumeDraft();
 });
 
 function logout() {
