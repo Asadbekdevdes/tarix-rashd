@@ -747,6 +747,16 @@ const MODE_CONFIG = {
   rasch25: { label: "Rasch mock test (25-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch26: { label: "Rasch mock test (26-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   rasch27: { label: "Rasch mock test (27-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch28: { label: "Rasch mock test (28-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch29: { label: "Rasch mock test (29-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch30: { label: "Rasch mock test (30-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch31: { label: "Rasch mock test (31-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch32: { label: "Rasch mock test (32-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch33: { label: "Rasch mock test (33-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch34: { label: "Rasch mock test (34-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch35: { label: "Rasch mock test (35-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch36: { label: "Rasch mock test (36-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
+  rasch37: { label: "Rasch mock test (37-variant)", durationSec: 60 * 60, hasTimer: true, rawScale: true },
   mistakes: { label: "Xatolar ustida ishlash", durationSec: 0, hasTimer: false, rawScale: false },
   practice: { label: "Mavzu mashqi", durationSec: 0, hasTimer: false, rawScale: false },
   map: { label: "Xaritadan top", durationSec: 0, hasTimer: false, rawScale: false },
@@ -1387,7 +1397,7 @@ function populateTopics() {
 }
 
 // Variantlar tugmasida eng yaxshi natija ko'rsatiladi
-const RASCH_VARIANT_MODES = { 1: "rasch", 2: "rasch2", 3: "rasch3", 4: "rasch4", 5: "rasch5", 6: "rasch6", 7: "rasch7", 8: "rasch8", 9: "rasch9", 10: "rasch10", 11: "rasch11", 12: "rasch12", 13: "rasch13", 14: "rasch14", 15: "rasch15", 16: "rasch16", 17: "rasch17", 18: "rasch18", 19: "rasch19", 20: "rasch20", 21: "rasch21", 22: "rasch22", 23: "rasch23", 24: "rasch24", 25: "rasch25", 26: "rasch26", 27: "rasch27" };
+const RASCH_VARIANT_MODES = { 1: "rasch", 2: "rasch2", 3: "rasch3", 4: "rasch4", 5: "rasch5", 6: "rasch6", 7: "rasch7", 8: "rasch8", 9: "rasch9", 10: "rasch10", 11: "rasch11", 12: "rasch12", 13: "rasch13", 14: "rasch14", 15: "rasch15", 16: "rasch16", 17: "rasch17", 18: "rasch18", 19: "rasch19", 20: "rasch20", 21: "rasch21", 22: "rasch22", 23: "rasch23", 24: "rasch24", 25: "rasch25", 26: "rasch26", 27: "rasch27", 28: "rasch28", 29: "rasch29", 30: "rasch30", 31: "rasch31", 32: "rasch32", 33: "rasch33", 34: "rasch34", 35: "rasch35", 36: "rasch36", 37: "rasch37" };
 
 function renderVariantStatus(view, modeOf) {
   const best = {};
@@ -1525,7 +1535,7 @@ function countedAttempt(list) {
 
 // === O'QITUVCHI PANELI: RASCH HISOBLASH ===
 const RASCH_GRADES = [[70, "A+"], [65, "A"], [60, "B+"], [55, "B"], [50, "C+"], [46, "C"]];
-const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant", rasch6: "6-variant", rasch7: "7-variant", rasch8: "8-variant", rasch9: "9-variant", rasch10: "10-variant", rasch11: "11-variant", rasch12: "12-variant", rasch13: "13-variant", rasch14: "14-variant", rasch15: "15-variant", rasch16: "16-variant", rasch17: "17-variant", rasch18: "18-variant", rasch19: "19-variant", rasch20: "20-variant", rasch21: "21-variant", rasch22: "22-variant", rasch23: "23-variant", rasch24: "24-variant", rasch25: "25-variant", rasch26: "26-variant", rasch27: "27-variant" };
+const RASCH_TITLES = { rasch: "1-variant", rasch2: "2-variant", rasch3: "3-variant", rasch4: "4-variant", rasch5: "5-variant", rasch6: "6-variant", rasch7: "7-variant", rasch8: "8-variant", rasch9: "9-variant", rasch10: "10-variant", rasch11: "11-variant", rasch12: "12-variant", rasch13: "13-variant", rasch14: "14-variant", rasch15: "15-variant", rasch16: "16-variant", rasch17: "17-variant", rasch18: "18-variant", rasch19: "19-variant", rasch20: "20-variant", rasch21: "21-variant", rasch22: "22-variant", rasch23: "23-variant", rasch24: "24-variant", rasch25: "25-variant", rasch26: "26-variant", rasch27: "27-variant", rasch28: "28-variant", rasch29: "29-variant", rasch30: "30-variant", rasch31: "31-variant", rasch32: "32-variant", rasch33: "33-variant", rasch34: "34-variant", rasch35: "35-variant", rasch36: "36-variant", rasch37: "37-variant" };
 Object.keys(CERT_VARIANTS).forEach((n) => {
   RASCH_TITLES[`cert${n}`] = `Milliy sertifikat ${n}-variant`;
 });
