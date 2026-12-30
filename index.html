@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leo Study – tarix testlari</title>
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
     // Kun/tun rejimi sahifa chizilishidan oldin qo'yiladi, aks holda ekran bir lahza oqarib ketadi
@@ -106,6 +106,10 @@
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
         <span class="menu-text"><span class="menu-title">Mavzulashtirilgan test</span><span class="menu-desc">O‘zbekiston tarixi va Jahon tarixi</span></span>
       </button>
+      <button type="button" class="menu-card" data-mode="written-menu">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1zM14.5 6.5l3 3M13 20h7"/></svg>
+        <span class="menu-text"><span class="menu-title">Yozma testlar (yopiq savollar)</span><span class="menu-desc">Javobni o‘zingiz yozasiz · 30 daqiqa</span></span>
+      </button>
       <button type="button" class="menu-card" data-mode="att-menu">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-4"/></svg>
         <span class="menu-text"><span class="menu-title">Attestatsiya test</span><span class="menu-desc">31 ta variant · 35 savol · 45 daqiqa</span></span>
@@ -124,7 +128,7 @@
       </button>
       <button type="button" class="menu-card" data-mode="guides">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>
-        <span class="menu-text"><span class="menu-title">Qo‘llanmalar</span><span class="menu-desc">Atamalar lug‘ati, imtihon bo‘yicha maslahatlar</span></span>
+        <span class="menu-text"><span class="menu-title">Qo‘llanmalar</span><span class="menu-desc">Darsliklar va qo‘shimcha materiallar</span></span>
       </button>
       <button type="button" class="menu-card" data-mode="results">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
@@ -207,6 +211,24 @@
   <section id="topic-variants-view" class="section-view hidden">
     <div class="variants-header">
       <button type="button" class="btn btn-secondary back-topic-btn">Orqaga</button>
+      <h2 class="variants-title"></h2>
+    </div>
+    <div class="dashboard-grid cert-variants-grid"></div>
+  </section>
+
+  <!-- Yozma testlar: bo‘limlar (tugmalarni app.js yasaydi) -->
+  <section id="written-menu-view" class="section-view hidden">
+    <div class="variants-header">
+      <button type="button" class="btn btn-secondary back-home-btn">Orqaga</button>
+      <h2 class="variants-title">Yozma testlar (yopiq savollar)</h2>
+    </div>
+    <div class="dashboard-grid"></div>
+  </section>
+
+  <!-- Yozma testlar: tanlangan bo‘lim variantlari (tugmalarni app.js yasaydi) -->
+  <section id="written-variants-view" class="section-view hidden">
+    <div class="variants-header">
+      <button type="button" class="btn btn-secondary back-written-btn">Orqaga</button>
       <h2 class="variants-title"></h2>
     </div>
     <div class="dashboard-grid cert-variants-grid"></div>
@@ -302,21 +324,31 @@
     <div class="section-header">
       <div>
         <h2>Qo‘llanmalar</h2>
-        <p class="subtitle">Milliy sertifikat, attestatsiya va manba tahlili bo‘yicha materiallar</p>
+        <p class="subtitle">Sinflar bo‘yicha darsliklar va qo‘shimcha materiallar</p>
       </div>
       <button type="button" class="btn btn-secondary back-home-btn">Bosh menyuga qaytish</button>
     </div>
-    <article class="guide-item">
-      <div>
-        <strong>Tarix atamalari lug‘ati</strong>
-        <p>6–11-sinf · <span id="terms-total"></span> ta atama va ularning ma’nosi, qidiruv bilan</p>
-      </div>
-      <button type="button" class="btn btn-primary" data-open="terms-book">O‘qish</button>
-    </article>
-    <h3 class="guides-heading">PDF qo‘llanmalar</h3>
-    <div id="handbooks-list" class="guides-list"></div>
-    <h3 class="guides-heading">Eslatmalar</h3>
-    <div id="guides-list" class="guides-list"></div>
+    <div class="guides-tabs">
+      <button type="button" class="btn btn-primary" data-part="guides-textbooks" aria-pressed="true">Darsliklar</button>
+      <button type="button" class="btn btn-secondary" data-part="guides-extra" aria-pressed="false">Qo‘shimcha</button>
+    </div>
+    <div id="guides-textbooks">
+      <div id="textbooks-list" class="guides-list"></div>
+    </div>
+    <div id="guides-extra" class="hidden">
+      <h3 class="guides-heading">Lug‘at</h3>
+      <article class="guide-item">
+        <div>
+          <strong>Tarix atamalari lug‘ati</strong>
+          <p>6–11-sinf · <span id="terms-total"></span> ta atama va ularning ma’nosi, qidiruv bilan</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-open="terms-book">O‘qish</button>
+      </article>
+      <h3 class="guides-heading">Mavzuli qo‘llanmalar</h3>
+      <div id="handbooks-list" class="guides-list"></div>
+      <h3 class="guides-heading">Eslatmalar</h3>
+      <div id="guides-list" class="guides-list"></div>
+    </div>
   </section>
 
   <!-- Atamalar lug'ati (jadvalni app.js terms_data.js'dan yasaydi) -->
@@ -451,7 +483,7 @@
 
   <script src="cert_variants.js?v=5"></script>
   <script src="att_variants.js?v=1"></script>
-  <script src="rasch_variants.js?v=5"></script>
+  <script src="rasch_variants.js?v=6"></script>
   <script src="topic_variants.js?v=1"></script>
   <script src="topic_variants2.js?v=2"></script>
   <script src="map_data.js?v=2"></script>
@@ -461,6 +493,7 @@
   <script src="explanations.js?v=2"></script>
   <script src="terms_data.js?v=1"></script>
   <script src="terms_test.js?v=1"></script>
-  <script src="app.js?v=37"></script>
+  <script src="written_pdf.js?v=2"></script>
+  <script src="app.js?v=41"></script>
 </body>
 </html>

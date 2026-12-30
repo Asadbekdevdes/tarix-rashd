@@ -1,32 +1,28 @@
-// Leo Study: Telegram kanalni jadval bo'yicha yuritish.
+// Leo Study: Telegram kanalni jadval bo'yicha yuritish (faqat tarix, kuniga 50 ta post).
 // natijalar.gs turgan Apps Script loyihasiga alohida fayl qilib qo'shiladi
 // (BOT_TOKEN, ADMIN_ID va notify o'sha fayldan olinadi). Bot kanalda admin bo'lishi kerak.
 //
-// Ishga tushirish: kanalYoq ni bir marta Run qiling, postlar tasdiqsiz, vaqti kelganda kanalga chiqadi.
+// Ishga tushirish: kanalYoq ni bir marta Run qiling. Har kungi postlarni kanal_yangilash.gs tuzadi.
 // Biror post chiqmasin desangiz, "Kanal" varag'ida uning "Chiqsin" belgisini olib tashlang.
 
-const KANAL = "@leostars_group";    // kanal manzili
-const ALOQA = "@leostars_asadbek";  // login so'rab yoziladigan manzil
+const KANAL = "@leostars_group"; // kanal manzili
 
 const KANAL_VARAQ = "Kanal";
-const KANAL_USTUNLAR = ["Vaqt", "Tur", "Matn", "Variantlar", "Javob", "Izoh", "Chiqsin", "Holat", "Xabar ID", "Ovoz", "To'g'ri %"];
+const KANAL_USTUNLAR = ["Vaqt", "Tur", "Matn", "Variantlar", "Javob", "Izoh", "Chiqsin", "Holat", "Xabar ID", "Ovoz", "To'g'ri %", "Rasm"];
 const KANAL_ZONA = "Asia/Tashkent";
 const KECHIKISH_SOAT = 6; // bundan ko'p kechikkan post chiqarilmaydi
+const OVOZLI_VAQTLAR = ["08:00", "12:15", "16:30", "20:45"]; // qolgan postlar bildirishnomasi ovozsiz
 
 function kanalVaqt(date) {
   return Utilities.formatDate(date, KANAL_ZONA, "yyyy-MM-dd HH:mm");
 }
 
-function kanalTekshir() {
-  if (!BOT_TOKEN || !ADMIN_ID) throw new Error("natijalar.gs ichida BOT_TOKEN va ADMIN_ID ni to'ldiring");
-  if (!/^(@\w{4,}|-100\d+)$/.test(KANAL)) throw new Error('KANAL ni to\'ldiring, masalan "@kanal_nomi"');
-  if (!ALOQA) throw new Error("ALOQA ni to'ldiring");
+function kunQosh(kun, soni) {
+  return new Date(Date.parse(kun + "T00:00:00Z") + soni * 86400000).toISOString().slice(0, 10);
 }
 
-// Varaqni yaratadi va kanal_postlar.gs dagi postlarni ertadan boshlab kunlarga qo'yadi.
-// Qayta ishga tushirilsa, varaqda bor postlar ikkinchi marta qo'shilmaydi.
-function kanalTayyorla() {
-  kanalTekshir();
+// Varaqni ochadi (bo'lmasa yaratadi) va sarlavhalarni yangilaydi
+function kanalVaraq() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = book.getSheetByName(KANAL_VARAQ);
   if (!sheet) {
@@ -34,21 +30,9 @@ function kanalTayyorla() {
     sheet.setFrozenRows(1);
     sheet.setColumnWidth(3, 420);
     sheet.setColumnWidth(4, 220);
-    sheet.setColumnWidth(6, 260);
-  }
-
-  // Eski nusxada har bir post "Tasdiq" belgisini kutardi: o'sha postlar ham endi o'zi chiqadi
-  if (sheet.getRange(1, 7).getValue() === "Tasdiq" && sheet.getLastRow() > 1) {
-    sheet.getRange(2, 7, sheet.getLastRow() - 1, 1).check();
   }
   sheet.getRange(1, 1, 1, KANAL_USTUNLAR.length).setValues([KANAL_USTUNLAR]).setFontWeight("bold");
-
-  const texts = new Set(sheet.getDataRange().getValues().map((r) => String(r[2])));
-  kanalQosh(sheet, KANAL_POSTLAR.filter((p) => !texts.has(aloqaQoy(p.matn))), kanalOxirgiKun(sheet));
-}
-
-function aloqaQoy(matn) {
-  return matn.replace(/\{ALOQA\}/g, ALOQA);
+  return sheet;
 }
 
 // Varaqdagi oxirgi post kuni, post bo'lmasa ""
@@ -57,36 +41,21 @@ function kanalOxirgiKun(sheet) {
     .filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).reduce((a, b) => (a > b ? a : b), "");
 }
 
-// Postlarni varaqdagi oxirgi kundan (yoki bugundan, qaysi biri kech bo'lsa) keyingi kunlarga qo'yadi
-function kanalQosh(sheet, postlar, oxirgi) {
-  const today = kanalVaqt(new Date()).slice(0, 10);
-  const start = oxirgi > today ? oxirgi : today;
-  const rows = postlar
-    .map((p) => [`${kunQosh(start, p.kun)} ${p.soat}`, p.tur, aloqaQoy(p.matn), (p.variantlar || []).join("\n"), p.javob || "", p.izoh || ""])
-    .sort((a, b) => (a[0] < b[0] ? -1 : 1)); // vaqt tartibida
-  if (!rows.length) return;
-  const last = sheet.getLastRow();
-  sheet.getRange(last + 1, 1, rows.length, 6).setNumberFormat("@").setValues(rows).setWrap(true).setVerticalAlignment("top");
-  sheet.getRange(last + 1, 7, rows.length, 1).insertCheckboxes().check();
-}
-// Ixtiyoriy. Chiqmagan postlardan dastlabki 5 tasini faqat sizga (ADMIN_ID) yuboradi.
-function kanalKorsat() {
-  kanalTekshir();
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(KANAL_VARAQ);
-  sheet.getDataRange().getValues().slice(1).filter((r) => !r[7]).slice(0, 5).forEach((r) => {
-    kanalPost(ADMIN_ID, r);
-    Utilities.sleep(1100);
-  });
-}
-
-// Kanalni yoqadi: postlarni jadvalga qo'yadi va har 10 daqiqada vaqti kelganini chiqaradi.
+// Kanalni yoqadi: eski rejadagi chiqmagan postlarni almashtiradi va har 10 daqiqalik tekshiruvni qo'yadi.
 function kanalYoq() {
-  kanalTayyorla();
+  if (!BOT_TOKEN || !ADMIN_ID) throw new Error("Code.gs ichida BOT_TOKEN va ADMIN_ID ni to'ldiring");
+  const lock = LockService.getDocumentLock();
+  lock.waitLock(30000);
+  try {
+    const sheet = kanalVaraq();
+    rejaniYangila(sheet);
+    kunlarniTuz(sheet);
+  } finally {
+    lock.releaseLock();
+  }
   kanalOchir();
   ScriptApp.newTrigger("kanalYurgiz").timeBased().everyMinutes(10).create();
-  const { bosqich, batch, kontentBatch, stat, obunachi } = siklOl();
-  siklYoz({ bosqich, batch, kontentBatch, stat, obunachi }); // xatolar hisobi noldan boshlanadi
-  notify(`✅ ${KANAL} yoqildi.\n${claudeHolat()}`);
+  notify(`✅ ${KANAL} yoqildi: faqat tarix, kuniga ${KUNLIK_SONI} ta post.`);
 }
 
 // Kanalni to'xtatadi.
@@ -127,11 +96,7 @@ function kanalYurgiz() {
         sheet.getRange(i + 1, 9).setValue(xabar.message_id);
       } catch (err) {
         holat.setValue("❌ " + err.message);
-        try {
-          notify(`⚠️ Kanalga post chiqmadi (${i + 1}-qator)\n${err.message}`);
-        } catch (e) {
-          console.error(e);
-        }
+        xatoXabar(`Kanalga post chiqmadi (${i + 1}-qator)\n${err.message}`);
       }
       return; // bir safarda bitta post
     }
@@ -141,34 +106,73 @@ function kanalYurgiz() {
   }
 }
 
-function kanalPost(chatId, row) {
-  const [, tur, matn, variantlar, javob, izoh] = row.map(String);
-  let method = "sendMessage";
-  let body = { chat_id: chatId, text: matn };
-  if (tur === "test") {
-    const options = variantlar.split("\n").map((v) => v.trim()).filter(Boolean);
-    const correct = "ABCDEFGHIJKL".indexOf(javob.trim().toUpperCase());
-    if (javob.trim().length !== 1 || correct < 0 || correct >= options.length) throw new Error("Javob harfi noto'g'ri");
-    method = "sendPoll";
-    body = {
-      chat_id: chatId,
-      question: matn,
-      options: options.map((text) => ({ text })),
-      type: "quiz",
-      correct_option_ids: [correct],
-      explanation: izoh,
-    };
+function xatoXabar(matn) {
+  try {
+    notify("⚠️ " + matn.slice(0, 1000));
+  } catch (e) {
+    console.error(e);
   }
-  return telegram(method, body);
+}
+
+function kanalPost(chatId, row) {
+  const [vaqt, tur, matn, variantlar, javob, izoh] = row.map(String);
+  const rasm = String(row[11] || "");
+  const umumiy = { chat_id: chatId, disable_notification: !OVOZLI_VAQTLAR.includes(vaqt.slice(11)) };
+  if (tur !== "test") {
+    if (!rasm) return telegram("sendMessage", { ...umumiy, text: matn });
+    try {
+      return rasmYubor(umumiy, rasm, matn);
+    } catch (err) {
+      console.error(err); // rasm ochilmasa ham faktning o'zi chiqadi
+      return telegram("sendMessage", { ...umumiy, text: matn });
+    }
+  }
+
+  const options = variantlar.split("\n").map((v) => v.trim()).filter(Boolean);
+  const correct = "ABCDEFGHIJKL".indexOf(javob.trim().toUpperCase());
+  if (javob.trim().length !== 1 || correct < 0 || correct >= options.length) throw new Error("Javob harfi noto'g'ri");
+
+  // Telegram testida savol 300, variant 100 belgidan oshmaydi. Uzunlari oldin alohida xabarda yoziladi.
+  const uzun = matn.length > 300 || options.some((o) => o.length > 100);
+  const toliq = matn + "\n\n" + options.map((o, i) => `${"ABCDEFGHIJKL"[i]}) ${o}`).join("\n");
+  let oldingi = null;
+  if (rasm) oldingi = rasmYubor(umumiy, rasm, uzun && toliq.length <= 1024 ? toliq : "");
+  if (uzun && (!rasm || toliq.length > 1024)) oldingi = telegram("sendMessage", { ...umumiy, text: toliq });
+  return telegram("sendPoll", {
+    ...umumiy,
+    question: uzun ? "☝️ Yuqoridagi savolga to‘g‘ri javobni tanlang" : matn,
+    options: options.map((o, i) => ({ text: uzun ? "ABCDEFGHIJKL"[i] : o })),
+    type: "quiz",
+    correct_option_ids: [correct],
+    ...(izoh ? { explanation: izoh } : {}),
+    ...(oldingi ? { reply_parameters: { message_id: oldingi.message_id }, disable_notification: true } : {}),
+  });
+}
+
+// Avval Telegram rasmni manzildan o'zi oladi, ola olmasa fayl qilib yuboriladi
+function rasmYubor(umumiy, manzil, caption) {
+  try {
+    return telegram("sendPhoto", { ...umumiy, photo: manzil, caption });
+  } catch (err) {
+    const photo = UrlFetchApp.fetch(manzil).getBlob();
+    return telegramJavob(UrlFetchApp.fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+      method: "post",
+      payload: { chat_id: umumiy.chat_id, disable_notification: String(umumiy.disable_notification), caption, photo },
+      muteHttpExceptions: true,
+    }));
+  }
 }
 
 function telegram(method, body) {
-  const res = UrlFetchApp.fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
+  return telegramJavob(UrlFetchApp.fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
     method: "post",
     contentType: "application/json",
     payload: JSON.stringify(body),
     muteHttpExceptions: true,
-  });
+  }));
+}
+
+function telegramJavob(res) {
   if (res.getResponseCode() !== 200) throw new Error("Telegram: " + res.getContentText());
   return JSON.parse(res.getContentText()).result;
 }

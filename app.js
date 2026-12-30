@@ -218,7 +218,7 @@ const RASCH_V3_OPEN_KEYS = {
   36: { a: ["genrix I", "Genrix 1"], b: ["Gabsburglar"] },
   37: { a: ["Mirzo Ulugbek", "Ulugbek"], b: ["Tort ulus tarixi"] },
   38: { a: ["Gretsiya", "Yunoniston"], b: ["Italiya"] },
-  39: { a: ["Toqsobo"], b: ["Jul"] },
+  39: { a: { show: "To'qsobo", keys: ["toqsob", "toqsab"] }, b: ["Jul"] },
   40: { a: ["Shunchji"], b: ["Romanovlar"] },
   41: { a: ["Muravyov"], b: ["Muhammad Rahimxon i", "Muhammad Rahimxon I"] },
   42: { a: ["Shuhrat"], b: ["Turon"] },
@@ -692,18 +692,19 @@ const GUIDES_DATA = [
 // PDF qo'llanmalar. driveId - Google Drive'dagi faylning ID raqami
 // (drive.google.com/file/d/ID/view). Bo'sh bo'lsa "Tez orada" deb turadi.
 // Drive'da: "Havolasi borlar ko'ra oladi" + yuklab olish, chop etish va nusxalash o'chirilgan.
+// textbook: true - "Darsliklar" qismida, qolganlari "Qo'shimcha" qismida chiqadi.
 // PDFning o'zini shu repoga qo'ymang: repo ochiq, faylni istalgan odam yuklab oladi.
 const HANDBOOKS = [
-  { title: "Tarix. Qulay qo‘llanma", tag: "6-sinf", pages: 81, driveId: "" },
-  { title: "Jahon tarixi. Qulay qo‘llanma", tag: "7-sinf", pages: 92, driveId: "" },
-  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", tag: "7-sinf", pages: 77, driveId: "" },
-  { title: "Jahon tarixi. Qulay qo‘llanma", tag: "8-sinf", pages: 96, driveId: "" },
-  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", tag: "8-sinf", pages: 88, driveId: "" },
-  { title: "Jahon tarixi. Qulay qo‘llanma", tag: "9-sinf", pages: 134, driveId: "" },
-  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", tag: "9-sinf", pages: 112, driveId: "" },
+  { title: "Tarix. Qulay qo‘llanma", textbook: true, tag: "6-sinf", pages: 81, driveId: "" },
+  { title: "Jahon tarixi. Qulay qo‘llanma", textbook: true, tag: "7-sinf", pages: 92, driveId: "" },
+  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", textbook: true, tag: "7-sinf", pages: 77, driveId: "" },
+  { title: "Jahon tarixi. Qulay qo‘llanma", textbook: true, tag: "8-sinf", pages: 96, driveId: "" },
+  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", textbook: true, tag: "8-sinf", pages: 88, driveId: "" },
+  { title: "Jahon tarixi. Qulay qo‘llanma", textbook: true, tag: "9-sinf", pages: 134, driveId: "" },
+  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", textbook: true, tag: "9-sinf", pages: 112, driveId: "" },
   { title: "Ixtirolar va kashfiyotlar", tag: "9-sinf", pages: 3, driveId: "" },
-  { title: "Jahon tarixi. Qulay qo‘llanma", tag: "10-sinf", pages: 108, driveId: "" },
-  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", tag: "10-sinf", pages: 98, driveId: "" },
+  { title: "Jahon tarixi. Qulay qo‘llanma", textbook: true, tag: "10-sinf", pages: 108, driveId: "" },
+  { title: "O‘zbekiston tarixi. Qulay qo‘llanma", textbook: true, tag: "10-sinf", pages: 98, driveId: "" },
   { title: "Inqiloblar va rahbarlar (Jahon tarixi)", tag: "10-sinf", pages: 24, driveId: "" },
   { title: "33–35 bloklar: 36 ta blok va tahlili", tag: "Mavzuli", pages: 25, driveId: "" },
   { title: "Inqiloblar va ularning natijalari", tag: "Mavzuli", pages: 28, driveId: "" },
@@ -790,7 +791,32 @@ Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
   });
 });
 
+// Yozma testlar: yozmauz1, yozmajahon1, yozmaaralash1 ... (variantlarini pastdagi buildWrittenTests yig'adi)
+const WRITTEN_SIZE = 15; // bitta yozma testdagi savollar soni, har birida a) va b) javob
+const WRITTEN_PDF_SIZE = 30; // bitta javobli savollar (written_pdf.js) uchun: javoblar soni bir xil
+const WRITTEN_MINUTES = 30;
+const WRITTEN_GROUPS = {
+  uz: { title: "O‘zbekiston tarixi", codes: "abcdefgh", variants: {} },
+  jahon: { title: "Jahon tarixi", codes: "ijklmn", variants: {} },
+  aralash: { title: "Aralash savollar", codes: "o-", variants: {} },
+  pdf: { title: "Ehtimoliy savollar 2026–2027", codes: "", variants: {} },
+};
+
+// Boshqa so'zlar bilan berilgan, lekin a) va b) javobi bir xil savollar ("test-savol raqami").
+// Yozma testlarga ularning bittasi olinadi; o'z testida (sertifikat, Rasch, mavzuli) hammasi qoladi.
+const WRITTEN_DUPLICATES = new Set(`
+  rasch2-36 rasch5-36 rasch3-41 rasch2-44 rasch5-44 rasch2-42 rasch5-42 rasch2-38 rasch5-38
+  rasch5-40 rasch15-39 rasch3-37 rasch3-42 rasch17-37 rasch28-42 rasch37-38 rasch33-39 rasch36-45
+  rasch23-40 rasch24-38 topicuzc1-42 rasch27-39 rasch-43 rasch25-45 rasch22-36 rasch17-41 cert1-43
+  rasch25-37 rasch24-37 rasch17-43 rasch13-43 topicuzb3-42 rasch30-43 rasch14-37 rasch25-43 rasch3-36
+  rasch2-43 rasch5-43 rasch3-44 rasch2-39 rasch3-40 rasch2-45 rasch5-45 cert9-40 rasch32-36
+  rasch36-40 rasch33-45 rasch21-38 rasch28-36 rasch17-42 rasch30-39 rasch26-43 rasch12-38 topicjahonc5-44
+  rasch26-42 rasch21-42 rasch33-36 rasch3-45 atama1-42 rasch2-37 rasch5-37 rasch2-41 rasch5-41
+`.trim().split(/\s+/));
+
 function variantOf(mode) {
+  const [, writtenKey, writtenN] = String(mode).match(/^yozma([a-z]+)(\d+)$/) || [];
+  if (writtenKey) return WRITTEN_GROUPS[writtenKey]?.variants[writtenN];
   const [, topicKey, topicN] = String(mode).match(/^topic([a-z]+)(\d+)$/) || [];
   if (topicKey) return TOPIC_CATEGORIES[topicKey]?.variants[topicN];
   const [, kind, n] = String(mode).match(/^(cert|att|atama)(\w+)$/) || [];
@@ -811,6 +837,59 @@ const RASCH_TESTS = {
 function testOf(mode) {
   return variantOf(mode) || RASCH_TESTS[mode] || RASCH_EXTRA[mode] || BASE_TEST;
 }
+
+// Yozma testlar boshqa testlardagi a/b savollardan yig'iladi: avval mavzulashtirilgan, keyin sertifikat va Rasch.
+// Natijalar savol raqami bo'yicha saqlanadi, shuning uchun manba testlar tartibi o'zgarsa,
+// eski natijalardagi xatolar boshqa savolga to'g'ri kelib qolishi mumkin.
+(function buildWrittenTests() {
+  const pools = Object.fromEntries(Object.keys(WRITTEN_GROUPS).map((key) => [key, []]));
+  const seen = new Set();
+  const rank = (mode) => (/^topic(uz|jahon)/.test(mode) ? 0 : mode.startsWith("rasch") ? 2 : 1);
+
+  Object.keys(QUESTION_TOPICS)
+    .sort((a, b) => rank(a) - rank(b))
+    .forEach((mode) => {
+      const test = testOf(mode);
+      const [, section] = mode.match(/^topic(uz|jahon)/) || [];
+      test.questions.forEach((q, i) => {
+        const key = test.open?.[q.id];
+        if (q.type !== "open_pair" || !key) return;
+        const text = normalizeText(`${q.text}|${q.labelA}|${q.labelB}`);
+        if (seen.has(text)) return;
+        seen.add(text);
+        if (WRITTEN_DUPLICATES.has(`${mode}-${q.id}`)) return;
+        const code = QUESTION_TOPICS[mode][i] || "-";
+        const group = section || Object.keys(WRITTEN_GROUPS).find((g) => WRITTEN_GROUPS[g].codes.includes(code));
+        pools[group].push({ q, key, code, note: EXPLANATIONS[mode]?.[q.id] });
+      });
+    });
+
+  // Bitta javobli yozma savollar (type: "open"), kaliti a/b siz to'g'ridan-to'g'ri yoziladi
+  pools.pdf = WRITTEN_PDF_QUESTIONS.map(([code, text, show, keys]) => ({
+    q: { section: "open", topic: "Yozma topshiriq", type: "open", text }, key: { show, keys }, code,
+  }));
+
+  Object.entries(pools).forEach(([group, pool]) => {
+    const size = group === "pdf" ? WRITTEN_PDF_SIZE : WRITTEN_SIZE;
+    for (let start = 0, n = 1; start < pool.length; start += size, n++) {
+      const items = pool.slice(start, start + size);
+      const mode = `yozma${group}${n}`;
+      const byId = (pick) => Object.fromEntries(items.map((item, i) => [i + 1, pick(item)]));
+      WRITTEN_GROUPS[group].variants[n] = {
+        questions: items.map(({ q }, i) => ({ ...q, id: i + 1 })),
+        closed: {},
+        matching: {},
+        open: byId((item) => item.key),
+      };
+      EXPLANATIONS[mode] = byId((item) => item.note);
+      QUESTION_TOPICS[mode] = items.map((item) => item.code).join("");
+      MODE_CONFIG[mode] = {
+        label: `Yozma test: ${WRITTEN_GROUPS[group].title} (${n}-variant)`,
+        durationSec: WRITTEN_MINUTES * 60, hasTimer: true, rawScale: false,
+      };
+    }
+  });
+})();
 
 let currentMode = "dashboard";
 let selectedTopic = "ALL";
@@ -860,7 +939,6 @@ const logoutBtn = document.getElementById("logout-btn");
 const dashboardView = document.getElementById("dashboard-view");
 const guidesView = document.getElementById("guides-view");
 const guidesList = document.getElementById("guides-list");
-const handbooksList = document.getElementById("handbooks-list");
 const handbookReader = document.getElementById("handbook-reader");
 const handbookTitle = document.getElementById("handbook-title");
 const handbookFrame = document.getElementById("handbook-frame");
@@ -879,6 +957,8 @@ const attVariantsView = document.getElementById("att-variants-view");
 const topicMenuView = document.getElementById("topic-menu-view");
 const topicPartsView = document.getElementById("topic-parts-view");
 const topicVariantsView = document.getElementById("topic-variants-view");
+const writtenMenuView = document.getElementById("written-menu-view");
+const writtenVariantsView = document.getElementById("written-variants-view");
 const mapView = document.getElementById("map-view");
 const examLayout = document.getElementById("exam-layout");
 const topicToolbar = document.getElementById("topic-toolbar");
@@ -892,7 +972,7 @@ function normalizeText(value) {
     .replace(/ğ/g, "g")
     .replace(/[‘’ʻʼ`´']/g, "")
     .replace(/[–—−-]/g, "-")
-    .replace(/[“”".,;()]/g, " ")
+    .replace(/[“”"«».,;()]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -1329,7 +1409,8 @@ function topicBatch(code) {
   const learned = loadLearned();
   const finished = lastFinished();
   const other = Object.keys(QUESTION_TOPICS)
-    .filter((mode) => finished[mode] || /^topic(uz|jahon)/.test(mode))
+    // yozma testlar savollari o'z manbasidan olinadi, aks holda bitta savol ikki marta tushishi mumkin
+    .filter((mode) => !mode.startsWith("yozma") && (finished[mode] || /^topic(uz|jahon)/.test(mode)))
     .flatMap((mode) => testOf(mode).questions
       .filter((q, i) => QUESTION_TOPICS[mode][i] === code && !used.has(`${mode}|${q.id}`) && !learned[`${mode}|${q.id}`])
       .map((q) => practiceQuestion(mode, q)));
@@ -1454,9 +1535,7 @@ function renderGuides() {
       </article>
     `
   ).join("");
-  if (!handbooksList) return;
-  handbooksList.innerHTML = HANDBOOKS.map(
-    (h, i) => `
+  const cards = (textbook) => HANDBOOKS.map((h, i) => Boolean(h.textbook) !== textbook ? "" : `
       <article class="guide-item">
         <div>
           <strong>${h.title}</strong>
@@ -1466,9 +1545,23 @@ function renderGuides() {
           ? `<button type="button" class="btn btn-primary" data-handbook="${i}">O‘qish</button>`
           : `<span class="tag">Tez orada</span>`}
       </article>
-    `
-  ).join("");
+    `).join("");
+  document.getElementById("textbooks-list").innerHTML = cards(true);
+  document.getElementById("handbooks-list").innerHTML = cards(false);
 }
+
+// Qo'llanmalar qismlari: "Darsliklar" va "Qo'shimcha"
+guidesView?.querySelector(".guides-tabs").addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-part]");
+  if (!tab) return;
+  guidesView.querySelectorAll("[data-part]").forEach((btn) => {
+    const active = btn === tab;
+    btn.setAttribute("aria-pressed", active);
+    btn.classList.toggle("btn-primary", active);
+    btn.classList.toggle("btn-secondary", !active);
+    document.getElementById(btn.dataset.part).classList.toggle("hidden", !active);
+  });
+});
 
 // === ATAMALAR LUG'ATI (terms_data.js) ===
 const TERMS_INDEX = TERMS_DATA.map(([term, meaning, grades]) => ({
@@ -1517,7 +1610,7 @@ function closeHandbook() {
   handbookFrame.src = "about:blank";
 }
 
-handbooksList?.addEventListener("click", (e) => {
+guidesView?.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-handbook]");
   if (btn) openHandbook(Number(btn.dataset.handbook));
 });
@@ -1965,6 +2058,8 @@ function hideAllViews() {
   topicMenuView?.classList.add("hidden");
   topicPartsView?.classList.add("hidden");
   topicVariantsView?.classList.add("hidden");
+  writtenMenuView?.classList.add("hidden");
+  writtenVariantsView?.classList.add("hidden");
   mapView?.classList.add("hidden");
 }
 
@@ -2073,6 +2168,23 @@ function openSection(mode) {
     deactivateExamLock();
     renderTopicVariants(category);
     topicVariantsView?.classList.remove("hidden");
+    return;
+  }
+
+  if (mode === "written-menu") {
+    stopTimer();
+    deactivateExamLock();
+    renderWrittenMenu();
+    writtenMenuView?.classList.remove("hidden");
+    return;
+  }
+
+  const [, writtenGroup] = mode.match(/^written-list-([a-z]+)$/) || [];
+  if (writtenGroup) {
+    stopTimer();
+    deactivateExamLock();
+    renderWrittenVariants(writtenGroup);
+    writtenVariantsView?.classList.remove("hidden");
     return;
   }
 
@@ -2288,18 +2400,35 @@ function render() {
 
     box.append(rowA, rowB);
     optContainer.appendChild(box);
+  } else if (q.type === "open") {
+    const box = document.createElement("div");
+    box.className = "pair-box";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.autocomplete = "off";
+    input.className = "short-input";
+    input.value = answers[q.id] || "";
+    input.placeholder = "Javobni yozing...";
+    input.setAttribute("aria-label", "Javob");
+    input.addEventListener("input", (e) => {
+      answers[q.id] = e.target.value;
+      saveDraft();
+      renderMap();
+    });
+    box.appendChild(input);
+    optContainer.appendChild(box);
+  }
 
-    if (isPracticeMode() && !revealed[q.id]) {
-      const checkBtn = document.createElement("button");
-      checkBtn.type = "button";
-      checkBtn.className = "btn btn-secondary practice-check";
-      checkBtn.textContent = "Tekshirish";
-      checkBtn.addEventListener("click", () => {
-        checkBtn.remove();
-        revealAnswer(q);
-      });
-      optContainer.appendChild(checkBtn);
-    }
+  if (q.section === "open" && isPracticeMode() && !revealed[q.id]) {
+    const checkBtn = document.createElement("button");
+    checkBtn.type = "button";
+    checkBtn.className = "btn btn-secondary practice-check";
+    checkBtn.textContent = "Tekshirish";
+    checkBtn.addEventListener("click", () => {
+      checkBtn.remove();
+      revealAnswer(q);
+    });
+    optContainer.appendChild(checkBtn);
   }
 
   if (revealed[q.id]) revealAnswer(q);
@@ -2359,6 +2488,25 @@ function evaluateTest(questions = activeQuestions) {
           section: "Moslashtirish",
           userAnswer: userLetter || "Javobsiz",
           correctAnswer: rightLetter || "-",
+        });
+      }
+      binaryVector.push(isRight ? 1 : 0);
+      return;
+    }
+
+    if (q.type === "open") {
+      maxScore += 1;
+      sectionMax.openMax += 1;
+      const isRight = openAnswerMatches(keys.open[keyId], answers[q.id]);
+      if (isRight) {
+        openScore += 1;
+      } else {
+        mistakes.push({
+          id: q.id,
+          topic: q.topic,
+          section: "Yozma",
+          userAnswer: answers[q.id] || "Javobsiz",
+          correctAnswer: openAnswerText(keys.open[keyId]),
         });
       }
       binaryVector.push(isRight ? 1 : 0);
@@ -2642,6 +2790,33 @@ topicVariantsView?.addEventListener("click", (e) => {
   const btn = e.target.closest(".variant-btn");
   if (btn) openSection(`topic${btn.dataset.variant}`);
   else if (e.target.closest(".back-topic-btn")) openSection(`topic-parts-${topicVariantsView.dataset.section}`);
+});
+
+// Yozma testlar: bo'limlar va tanlangan bo'lim variantlari
+function renderWrittenMenu() {
+  writtenMenuView.querySelector(".dashboard-grid").innerHTML = Object.entries(WRITTEN_GROUPS).map(([key, { title, variants }]) =>
+    `<button type="button" class="menu-card" data-mode="written-list-${key}"><span class="menu-text"><span class="menu-title">${title}</span><span class="menu-desc">${Object.keys(variants).length} ta variant · ${WRITTEN_MINUTES} daqiqa</span></span></button>`
+  ).join("");
+}
+
+function renderWrittenVariants(group) {
+  const { title, variants } = WRITTEN_GROUPS[group];
+  writtenVariantsView.querySelector(".variants-title").textContent = `Yozma testlar: ${title}`;
+  writtenVariantsView.querySelector(".cert-variants-grid").innerHTML = Object.keys(variants).map(
+    (n) => `<button type="button" class="menu-card variant-btn" data-variant="${group}${n}"><span class="menu-title">${n}-variant</span><span class="variant-status"></span></button>`
+  ).join("");
+  renderVariantStatus(writtenVariantsView, (n) => `yozma${n}`);
+}
+
+writtenMenuView?.addEventListener("click", (e) => {
+  const card = e.target.closest(".menu-card");
+  if (card) openSection(card.dataset.mode);
+});
+
+writtenVariantsView?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".variant-btn");
+  if (btn) openSection(`yozma${btn.dataset.variant}`);
+  else if (e.target.closest(".back-written-btn")) openSection("written-menu");
 });
 
 certVariantsView?.addEventListener("click", (e) => {

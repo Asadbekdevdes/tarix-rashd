@@ -511,7 +511,7 @@ const RASCH_EXTRA = {
       36: {"a": {"show": "Genrix I", "keys": ["genrix+1", "genrix+birinchi"]}, "b": {"show": "Gabsburglar", "keys": ["gabsburg", "habsburg", "xabsburg"]}},
       37: {"a": {"show": "Mirzo Ulug'bek", "keys": ["ulugbek"]}, "b": {"show": "\"Tarixi arba' ulus\"", "keys": ["arba+ulus", "tort+ulus"]}},
       38: {"a": {"show": "Gretsiya", "keys": ["gretsiya", "yunon"]}, "b": {"show": "Lozanna shartnomasi", "keys": ["lozan"]}},
-      39: {"a": {"show": "Dodxoh", "keys": ["dodxoh", "dodhoh", "dodxox"]}, "b": {"show": "Jul", "keys": ["jul"]}},
+      39: {"a": {"show": "To'qsobo", "keys": ["toqsob", "toqsab"]}, "b": {"show": "Jul", "keys": ["jul"]}},
       40: {"a": {"show": "Shunchji (Fulin)", "keys": ["shunchji", "shunchi", "shunji", "shunchj", "fulin"]}, "b": {"show": "Romanovlar", "keys": ["romanov"]}},
       41: {"a": {"show": "Muravyov", "keys": ["muravyov", "muravyev", "muravev", "muravyo"]}, "b": {"show": "Muhammad Rahimxon I", "keys": ["rahim+1", "rahim+birinchi"]}},
       42: {"a": {"show": "\"Shuhrat\"", "keys": ["shuhrat"]}, "b": {"show": "\"Turon\"", "keys": ["turon"]}},
