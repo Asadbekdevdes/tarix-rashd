@@ -41,9 +41,23 @@ const ALLOWED_USERS = [
   { login: "muslima", password: "leo123", name: "Artikxajayeva Muslima" },
   { login: "mushtariybonu", password: "leo123", name: "Mirzamahmudova Mushtariy" },
   { login: "luckyboy", password: "leo123", name: "Olimjonov Asadbek" },
+
+  // Matematika o'quvchilari: subject: "math" bo'lsa faqat matematika ochiladi, yozilmasa tarix.
+  // Bitta odam ikkala fanda o'qisa, login bir xil bo'lishi mumkin, lekin parollar har xil bo'lishi shart: fan parolga qarab ochiladi.
+  { login: "matematika", password: "math2026", name: "Matematika o‘quvchisi", subject: "math" },
+  { login: "islomjon", password: "math123", name: "Muhammadjonov Islomjon", subject: "math" },
 ];
 
+const SUBJECT_SUBTITLES = {
+  history: "Tarix fanidan tayyorlov portali",
+  math: "Matematika fanidan tayyorlov portali",
+};
+const isMathUser = () => currentUser?.subject === "math";
+
 let currentUser = null;
+
+// Qurilmadagi saqlash nomi: bir xil login ikki fanda ishlatilsa ham natijalar aralashmaydi
+const storageLogin = () => (currentUser ? currentUser.login + (isMathUser() ? "_math" : "") : "guest");
 
 // Test yo'riqnomasiga mos baholash qoidalari (jami 55 xom ball)
 const SCORING_RULES = {
@@ -783,6 +797,54 @@ Object.keys(TERMS_TESTS).forEach((n) => {
   MODE_CONFIG[`atama${n}`] = { label: "Atamalar testi", durationSec: 60 * 60, hasTimer: true, rawScale: true };
 });
 
+// Matematika testlari math_variants.js dagi MATH_DATA dan yig'iladi. Rejim nomlari:
+// math1 (sertifikat), mathatt1 (attestatsiya), mathtA1 (mavzu), mathg7_1 (sinf).
+// Vaqtni o'zgartirish uchun shu yerdagi minutes ni almashtiring.
+const MATH_TYPES = {
+  cert: { title: "Milliy sertifikat", minutes: 150, size: 45 },
+  att: { title: "Attestatsiya", minutes: 90, size: 35 },
+  topic: { title: "Mavzulashtirilgan test", minutes: 20, size: 10 },
+  grade: { title: "Sinf bo‘yicha test", minutes: 30, size: 15 },
+};
+const MATH_VARIANTS = {};
+
+function addMathVariant(key, type, name, n, rows) {
+  const mode = `math${key}`;
+  const test = { title: `${n}-variant`, questions: [], closed: {}, matching: {}, open: {} };
+  const openKey = (v) => (Array.isArray(v) ? { num: v[0] / v[1], show: `${v[0]}/${v[1]}`.replace("-", "−") } : { num: v });
+  EXPLANATIONS[mode] = {};
+  rows.forEach(([code, text, ...rest], i) => {
+    const id = i + 1;
+    const q = { id, topic: MATH_TOPICS[code], text };
+    if (Array.isArray(rest[0])) {
+      const [options, right] = rest;
+      const isMatching = options.length === 6;
+      q.section = isMatching ? "matching" : "closed";
+      q.type = isMatching ? "matching" : "single";
+      q.options = options.map((opt, j) => `${"ABCDEF"[j]}) ${opt}`);
+      test[q.section][id] = "ABCDEF"[right];
+    } else {
+      const [labelA, labelB, a, b] = rest;
+      Object.assign(q, { section: "open", type: "open_pair", labelA, labelB });
+      test.open[id] = { a: openKey(a), b: openKey(b) };
+    }
+    test.questions.push(q);
+    EXPLANATIONS[mode][id] = rest[rest.length - 1];
+  });
+  MATH_VARIANTS[key] = test;
+  MODE_CONFIG[mode] = {
+    label: `Matematika. ${name} (${n}-variant)`,
+    durationSec: MATH_TYPES[type].minutes * 60, hasTimer: true, rawScale: type === "cert",
+  };
+}
+
+Object.entries(MATH_DATA.cert).forEach(([n, rows]) => addMathVariant(n, "cert", MATH_TYPES.cert.title, n, rows));
+Object.entries(MATH_DATA.att).forEach(([n, rows]) => addMathVariant(`att${n}`, "att", MATH_TYPES.att.title, n, rows));
+Object.entries(MATH_DATA.topic).forEach(([code, variants]) =>
+  Object.entries(variants).forEach(([n, rows]) => addMathVariant(`t${code}${n}`, "topic", MATH_TOPICS[code], n, rows)));
+Object.entries(MATH_DATA.grade).forEach(([grade, variants]) =>
+  Object.entries(variants).forEach(([n, rows]) => addMathVariant(`g${grade}_${n}`, "grade", `${grade}-sinf`, n, rows)));
+
 // Mavzulashtirilgan testlar: topicuz1, topicjahon1 ... (1-qism, topic_variants.js),
 // topicuzb1, topicjahonb1 ... (2-qism) va topicuzc1, topicjahonc1 ... (3-qism, topic_variants2.js)
 Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
@@ -819,8 +881,8 @@ function variantOf(mode) {
   if (writtenKey) return WRITTEN_GROUPS[writtenKey]?.variants[writtenN];
   const [, topicKey, topicN] = String(mode).match(/^topic([a-z]+)(\d+)$/) || [];
   if (topicKey) return TOPIC_CATEGORIES[topicKey]?.variants[topicN];
-  const [, kind, n] = String(mode).match(/^(cert|att|atama)(\w+)$/) || [];
-  return kind && { cert: CERT_VARIANTS, att: ATT_VARIANTS, atama: TERMS_TESTS }[kind][n];
+  const [, kind, n] = String(mode).match(/^(cert|att|atama|math)(\w+)$/) || [];
+  return kind && { cert: CERT_VARIANTS, att: ATT_VARIANTS, atama: TERMS_TESTS, math: MATH_VARIANTS }[kind][n];
 }
 
 // Shu fayldagi testlar: savollari va javob kalitlari
@@ -891,6 +953,14 @@ function testOf(mode) {
   });
 })();
 
+// Matematika mavzulari A–L kodlari bilan umumiy ro'yxatga qo'shiladi: "Mavzular bo'yicha bilim" va mashq uchun.
+// Yozma testlar yig'ilgandan keyin turishi shart, aks holda matematika savollari tarix yozma testlariga tushadi.
+Object.assign(TOPIC_NAMES, MATH_TOPICS);
+const MATH_CODES = Object.fromEntries(Object.entries(MATH_TOPICS).map(([code, name]) => [name, code]));
+Object.entries(MATH_VARIANTS).forEach(([key, { questions }]) => {
+  QUESTION_TOPICS[`math${key}`] = questions.map((q) => MATH_CODES[q.topic]).join("");
+});
+
 let currentMode = "dashboard";
 let selectedTopic = "ALL";
 let activeQuestions = BASE_QUESTIONS;
@@ -937,6 +1007,11 @@ const studentBadge = document.getElementById("student-name-badge");
 const logoutBtn = document.getElementById("logout-btn");
 
 const dashboardView = document.getElementById("dashboard-view");
+const mathView = document.getElementById("math-view");
+const mathListView = document.getElementById("math-list-view");
+const mathGuidesView = document.getElementById("math-guides-view");
+const mathMistakesDesc = document.getElementById("math-mistakes-desc");
+const subjectSubtitle = document.getElementById("subject-subtitle");
 const guidesView = document.getElementById("guides-view");
 const guidesList = document.getElementById("guides-list");
 const handbookReader = document.getElementById("handbook-reader");
@@ -992,10 +1067,23 @@ function answerKey(value) {
     .join(" ");
 }
 
-// Yozma javob kaliti ikki xil bo'ladi: tayyor javoblar ro'yxati yoki {show, keys}.
+// Yozma javob kaliti uch xil bo'ladi: tayyor javoblar ro'yxati, {show, keys} yoki {num} (matematika).
 // keys: "a+b" - ikkala o'zak ham bo'lishi shart; "2~a,b,c" - sanalganlardan kamida 2 tasi.
 // O'zak so'z boshiga solishtiriladi (qo'shimchalar halal bermasin), son esa to'liq mos kelishi kerak.
+// Matematikadagi yozma javobni songa aylantiradi: "7,2", "−3", "7/2", "x = 5", "60°". Son bo'lmasa NaN
+function answerNumber(value) {
+  const text = String(value || "")
+    .toLowerCase()
+    .replace(/[–—−]/g, "-")
+    .replace(/,/g, ".")
+    .replace(/\s+/g, "")
+    .replace(/^[a-z]+=/, "");
+  const [, top, bottom = "1"] = text.match(/^([-+]?\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?[°%]?$/) || [];
+  return Number(top) / Number(bottom);
+}
+
 function openAnswerMatches(key, value) {
+  if (key && "num" in key) return Math.abs(answerNumber(value) - key.num) < 1e-9;
   if (!key || !answerKey(value)) return false;
   if (Array.isArray(key)) return key.some((k) => answerKey(k) === answerKey(value));
 
@@ -1016,6 +1104,7 @@ function openAnswerMatches(key, value) {
 }
 
 function openAnswerText(key) {
+  if (key && "num" in key) return key.show || String(key.num).replace("-", "−").replace(".", ",");
   return (Array.isArray(key) ? key[0] : key?.show) || "-";
 }
 
@@ -1082,7 +1171,7 @@ let examDeadline = 0;
 let leaveCount = 0;
 let away = false; // hozir testdan tashqarida
 
-const draftKey = () => `leo_draft_${currentUser?.login}`;
+const draftKey = () => `leo_draft_${storageLogin()}`;
 
 function saveDraft() {
   if (!examActive || examSubmitted) return;
@@ -1216,8 +1305,7 @@ function startTimer() {
 }
 
 function getResultsStorageKey() {
-  const loginKey = currentUser ? currentUser.login : "guest";
-  return `tarix_rasch_results_${loginKey}`;
+  return `tarix_rasch_results_${storageLogin()}`;
 }
 
 function loadMyResults() {
@@ -1241,7 +1329,7 @@ function saveMyResult(record) {
 
 // === XATOLAR USTIDA ISHLASH ===
 const PRACTICE_SIZE = 20; // bir martada beriladigan savollar soni
-const learnedKey = () => `leo_learned_${currentUser?.login || "guest"}`;
+const learnedKey = () => `leo_learned_${storageLogin()}`;
 
 function loadLearned() {
   try {
@@ -1410,7 +1498,7 @@ function topicBatch(code) {
   const finished = lastFinished();
   const other = Object.keys(QUESTION_TOPICS)
     // yozma testlar savollari o'z manbasidan olinadi, aks holda bitta savol ikki marta tushishi mumkin
-    .filter((mode) => !mode.startsWith("yozma") && (finished[mode] || /^topic(uz|jahon)/.test(mode)))
+    .filter((mode) => !mode.startsWith("yozma") && (finished[mode] || /^(topic(uz|jahon)|matht)/.test(mode)))
     .flatMap((mode) => testOf(mode).questions
       .filter((q, i) => QUESTION_TOPICS[mode][i] === code && !used.has(`${mode}|${q.id}`) && !learned[`${mode}|${q.id}`])
       .map((q) => practiceQuestion(mode, q)));
@@ -1640,6 +1728,10 @@ Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
 
 Object.keys(TERMS_TESTS).forEach((n) => {
   RASCH_TITLES[`atama${n}`] = "Atamalar testi";
+});
+// Matematikadan faqat 55 bandli sertifikat variantlari o'qituvchiga yuboriladi
+Object.keys(MATH_DATA.cert).forEach((n) => {
+  RASCH_TITLES[`math${n}`] = `Matematika ${n}-variant`;
 });
 
 // Savol ballari. Yopiq savollar bir xil ballda, qolganlari guruhdagi qiyinligiga qarab:
@@ -2046,6 +2138,9 @@ function hideAllViews() {
   document.body.classList.remove("in-exam");
   window.scrollTo(0, 0);
   dashboardView?.classList.add("hidden");
+  mathView?.classList.add("hidden");
+  mathListView?.classList.add("hidden");
+  mathGuidesView?.classList.add("hidden");
   guidesView?.classList.add("hidden");
   termsView?.classList.add("hidden");
   resultsView?.classList.add("hidden");
@@ -2069,12 +2164,19 @@ function showDashboard() {
   currentMode = "dashboard";
   hideAllViews();
   const wrongCount = mistakePool().length;
-  if (mistakesDesc) mistakesDesc.textContent = wrongCount ? `${wrongCount} ta savol qayta ishlashni kutmoqda` : "Hozircha xato savol yo‘q";
+  const mistakesText = wrongCount ? `${wrongCount} ta savol qayta ishlashni kutmoqda` : "Hozircha xato savol yo‘q";
+  if (isMathUser()) {
+    mathMistakesDesc.textContent = mistakesText;
+    mathView.classList.remove("hidden");
+    return;
+  }
+  if (mistakesDesc) mistakesDesc.textContent = mistakesText;
   dashboardView?.classList.remove("hidden");
 }
 
 function openSection(mode) {
-  if (mode === "dashboard") {
+  // Matematika logini tarix bo'limlarini ocholmaydi
+  if (mode === "dashboard" || (isMathUser() && !/^(math.+|mistakes|practice|results)$/.test(mode))) {
     showDashboard();
     return;
   }
@@ -2185,6 +2287,21 @@ function openSection(mode) {
     deactivateExamLock();
     renderWrittenVariants(writtenGroup);
     writtenVariantsView?.classList.remove("hidden");
+    return;
+  }
+
+  if (mode === "math-guides") {
+    stopTimer();
+    deactivateExamLock();
+    mathGuidesView?.classList.remove("hidden");
+    return;
+  }
+
+  if (mode.startsWith("math-")) {
+    stopTimer();
+    deactivateExamLock();
+    renderMathList(mode);
+    mathListView?.classList.remove("hidden");
     return;
   }
 
@@ -2739,6 +2856,64 @@ dashboardView?.addEventListener("click", (e) => {
   openSection(card.dataset.mode);
 });
 
+// Matematika menyulari: "math-cert" va "math-att" variantlarni, "math-topics" va "math-grades" bo'limlarni,
+// "math-topic-A" va "math-grade-7" tanlangan bo'lim variantlarini ko'rsatadi
+const mathInfo = (type, count) => `${count} ta variant · ${MATH_TYPES[type].size} savol · ${MATH_TYPES[type].minutes} daqiqa`;
+
+function renderMathList(mode) {
+  const [, menu, item] = mode.match(/^math-([a-z]+)(?:-(\w+))?$/);
+  const type = { topics: "topic", grades: "grade" }[menu] || menu;
+  const grid = mathListView.querySelector(".dashboard-grid");
+  const isMenu = menu !== type;
+  const names = type === "topic" ? MATH_TOPICS : Object.fromEntries(Object.keys(MATH_DATA.grade).map((g) => [g, `${g}-sinf`]));
+
+  mathListView.dataset.back = item ? `math-${type}s` : "dashboard";
+  mathListView.querySelector(".variants-title").textContent = item ? names[item] : MATH_TYPES[type].title;
+  grid.classList.toggle("cert-variants-grid", !isMenu);
+  if (isMenu) {
+    grid.innerHTML = Object.entries(names).map(([key, name]) =>
+      `<button type="button" class="menu-card" data-mode="math-${type}-${key}"><span class="menu-text"><span class="menu-title">${name}</span><span class="menu-desc">${mathInfo(type, Object.keys(MATH_DATA[type][key]).length)}</span></span></button>`
+    ).join("");
+    return;
+  }
+  const variants = item ? MATH_DATA[type][item] : MATH_DATA[type];
+  const prefix = { cert: "math", att: "mathatt", topic: `matht${item}`, grade: `mathg${item}_` }[type];
+  grid.innerHTML = Object.keys(variants).map(
+    (n) => `<button type="button" class="menu-card variant-btn" data-variant="${n}" data-mode="${prefix}${n}"><span class="menu-title">${n}-variant</span><span class="variant-status"></span></button>`
+  ).join("");
+  renderVariantStatus(mathListView, (n) => `${prefix}${n}`);
+}
+
+// Formulalar qo'llanmasi: har mavzu ochiladigan karta, ichida formulalar jadvali va misol
+function renderMathGuides() {
+  const formulaTable = ([heading, rows]) =>
+    `<h4>${escapeHtml(heading)}</h4><table class="formula-table">${rows.map(([name, formula]) => `<tr><th scope="row">${escapeHtml(name)}</th><td>${escapeHtml(formula)}</td></tr>`).join("")}</table>`;
+  const { title, head, rows } = MATH_TRIG_TABLE;
+  const trig = `<h4>${title}</h4><table class="formula-table trig-table"><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr>${rows.map(([angle, ...v]) => `<tr><th scope="row">${angle}</th>${v.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+  mathGuidesView.querySelector(".guides-list").innerHTML = Object.entries(MATH_GUIDES).map(([code, { grades, parts, example }]) => `
+    <details class="formula-card">
+      <summary><strong>${MATH_TOPICS[code]}</strong><span>${grades}</span></summary>
+      ${parts.map(formulaTable).join("")}
+      ${code === "H" ? trig : ""}
+      <p class="formula-example"><strong>Misol.</strong> ${escapeHtml(example)}</p>
+      <button type="button" class="btn btn-primary" data-mode="math-topic-${code}">Shu mavzudan test</button>
+    </details>`).join("");
+}
+
+if (mathView) {
+  document.getElementById("math-cert-desc").textContent = mathInfo("cert", Object.keys(MATH_DATA.cert).length);
+  document.getElementById("math-att-desc").textContent = mathInfo("att", Object.keys(MATH_DATA.att).length);
+  document.getElementById("math-topics-desc").textContent = `${Object.keys(MATH_DATA.topic).length} ta mavzu, har birida 10 ta variant`;
+  document.getElementById("math-grades-desc").textContent = "5–11-sinflar, har birida 10 ta variant";
+  document.getElementById("math-guides-desc").textContent = `${Object.keys(MATH_GUIDES).length} ta mavzu bo‘yicha formulalar`;
+  renderMathGuides();
+  [mathView, mathListView, mathGuidesView].forEach((view) => view.addEventListener("click", (e) => {
+    const target = e.target.closest("[data-mode]");
+    if (target) openSection(target.dataset.mode);
+    else if (e.target.closest(".back-math-btn")) openSection(mathListView.dataset.back);
+  }));
+}
+
 // Attestatsiya variantlari tugmalari ro'yxatdan yasaladi
 if (attVariantsView) {
   attVariantsView.querySelector(".cert-variants-grid").innerHTML = ATT_KEYS.map(
@@ -2919,6 +3094,7 @@ loginForm?.addEventListener("submit", (e) => {
   if (studentBadge) {
     studentBadge.textContent = currentUser.name;
   }
+  if (subjectSubtitle) subjectSubtitle.textContent = SUBJECT_SUBTITLES[currentUser.subject || "history"];
   logoutBtn?.classList.remove("hidden");
   loginModal?.classList.add("hidden");
   loginForm.reset();
@@ -2935,6 +3111,7 @@ function logout() {
   flagged = {};
   currentIndex = 0;
   if (studentBadge) studentBadge.textContent = "Mehmon";
+  if (subjectSubtitle) subjectSubtitle.textContent = "Fanlardan tayyorlov portali";
   logoutBtn.classList.add("hidden");
   resultModal?.classList.add("hidden");
   hideAllViews();

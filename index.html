@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leo Study – tarix testlari</title>
-  <link rel="stylesheet" href="style.css?v=19" />
+  <title>Leo Study – tarix va matematika testlari</title>
+  <link rel="stylesheet" href="style.css?v=21" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
     // Kun/tun rejimi sahifa chizilishidan oldin qo'yiladi, aks holda ekran bir lahza oqarib ketadi
@@ -62,7 +62,7 @@
       <div class="logo">L</div>
       <div>
         <h1>Leo Study</h1>
-        <span class="subtitle">Tarix fanidan tayyorlov portali</span>
+        <span id="subject-subtitle" class="subtitle">Fanlardan tayyorlov portali</span>
       </div>
     </div>
 
@@ -135,6 +135,59 @@
         <span class="menu-text"><span class="menu-title">Natijalarim</span><span class="menu-desc">Ballar, xatolar, kuchsiz mavzular</span></span>
       </button>
     </div>
+  </section>
+
+  <!-- Matematika logini bilan kirganlar uchun bosh menyu -->
+  <section id="math-view" class="dashboard-view hidden">
+    <h2 class="dashboard-welcome">Bugun nimani mashq qilamiz?</h2>
+    <div class="dashboard-grid">
+      <button type="button" class="menu-card menu-card-main" data-mode="math-cert">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
+        <span class="menu-text"><span class="menu-title">Milliy sertifikat test</span><span id="math-cert-desc" class="menu-desc"></span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="math-att">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-4"/></svg>
+        <span class="menu-text"><span class="menu-title">Attestatsiya test</span><span id="math-att-desc" class="menu-desc"></span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="math-topics">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="menu-text"><span class="menu-title">Mavzulashtirilgan test</span><span id="math-topics-desc" class="menu-desc"></span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="math-grades">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>
+        <span class="menu-text"><span class="menu-title">Sinf bo‘yicha testlar</span><span id="math-grades-desc" class="menu-desc"></span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="math-guides">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5H7l6 7-6 7h10"/></svg>
+        <span class="menu-text"><span class="menu-title">Qo‘llanmalar</span><span id="math-guides-desc" class="menu-desc"></span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="mistakes">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5M9 12l2 2 4-4"/></svg>
+        <span class="menu-text"><span class="menu-title">Xatolar ustida ishlash</span><span id="math-mistakes-desc" class="menu-desc"></span></span>
+      </button>
+      <button type="button" class="menu-card" data-mode="results">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
+        <span class="menu-text"><span class="menu-title">Natijalarim</span><span class="menu-desc">Ballar, xatolar, kuchsiz mavzular</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Matematika: variantlar, mavzular va sinflar ro‘yxati (tugmalarni app.js yasaydi) -->
+  <section id="math-list-view" class="section-view hidden">
+    <div class="variants-header">
+      <button type="button" class="btn btn-secondary back-math-btn">Orqaga</button>
+      <h2 class="variants-title"></h2>
+    </div>
+    <div class="dashboard-grid"></div>
+  </section>
+
+  <!-- Matematika: formulalar qo‘llanmasi (kartalarni app.js math_variants.js'dan yasaydi) -->
+  <section id="math-guides-view" class="section-view hidden">
+    <div class="variants-header">
+      <button type="button" class="btn btn-secondary back-home-btn">Orqaga</button>
+      <h2 class="variants-title">Qo‘llanmalar: formulalar</h2>
+    </div>
+    <div class="guides-list"></div>
   </section>
 
   <!-- Milliy sertifikat test (variantlar oynasi) -->
@@ -494,6 +547,7 @@
   <script src="terms_data.js?v=1"></script>
   <script src="terms_test.js?v=1"></script>
   <script src="written_pdf.js?v=2"></script>
-  <script src="app.js?v=41"></script>
+  <script src="math_variants.js?v=2"></script>
+  <script src="app.js?v=45"></script>
 </body>
 </html>

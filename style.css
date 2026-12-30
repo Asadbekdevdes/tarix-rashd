@@ -364,6 +364,72 @@ textarea {
   color: var(--muted);
 }
 
+/* Matematika formulalari: ochiladigan kartalar */
+.formula-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0 20px;
+}
+
+.formula-card[open] {
+  padding-bottom: 18px;
+}
+
+.formula-card summary {
+  padding: 16px 0;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.formula-card summary span {
+  margin-left: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.formula-card h4 {
+  margin: 14px 0 8px;
+}
+
+.formula-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.formula-table th,
+.formula-table td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.formula-table th {
+  width: 40%;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.formula-table td {
+  font-weight: 600;
+}
+
+.trig-table th,
+.trig-table td {
+  width: 25%;
+  text-align: center;
+}
+
+.formula-example {
+  margin: 14px 0;
+  padding: 10px 14px;
+  background: var(--info-bg);
+  border-radius: 8px;
+}
+
 .guides-tabs {
   display: flex;
   gap: 10px;
