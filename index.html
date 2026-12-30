@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leo Study – tarix va matematika testlari</title>
-  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="style.css?v=22" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
     // Kun/tun rejimi sahifa chizilishidan oldin qo'yiladi, aks holda ekran bir lahza oqarib ketadi
@@ -98,6 +98,10 @@
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
         <span class="menu-text"><span class="menu-title">Milliy sertifikat test</span><span class="menu-desc">16 ta variant · 45 savol · 60 daqiqa</span></span>
       </button>
+      <button type="button" class="menu-card" data-mode="dek-menu">
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+        <span class="menu-text"><span class="menu-title">Ehtimoliy testlar va dekabr tahlili</span><span class="menu-desc">5 ta variant · 45 savol · 60 daqiqa</span></span>
+      </button>
       <button type="button" class="menu-card" data-mode="rasch-menu">
         <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
         <span class="menu-text"><span class="menu-title">Rasch mock test</span><span class="menu-desc">37 ta variant · 60 daqiqa</span></span>
@@ -188,6 +192,24 @@
       <h2 class="variants-title">Qo‘llanmalar: formulalar</h2>
     </div>
     <div class="guides-list"></div>
+  </section>
+
+  <!-- Dekabr imtihonlari tahlili va ehtimoliy testlar (ichini app.js dek_variants.js'dan to‘ldiradi) -->
+  <section id="dek-view" class="section-view hidden">
+    <div class="variants-header">
+      <button type="button" class="btn btn-secondary back-home-btn">Orqaga</button>
+      <h2 class="variants-title">Ehtimoliy testlar va dekabr tahlili</h2>
+    </div>
+    <div class="dashboard-grid"></div>
+    <div class="dek-analysis">
+      <div class="result-item topic-stats dek-wide">
+        <h3>Tahlil nimaga asoslangan</h3>
+        <p class="topic-stat-note">2026-yil 25-, 28- va 29-dekabrdagi 5 ta smenadan ishtirokchilar eslab yozgan 202 ta savol. Bu rasmiy to‘plam emas. 29-dekabr 1-smena va 30-dekabr savollari topilmagani uchun hisobga kirmagan. Ro‘yxat ehtimolni ko‘rsatadi, aynan shu savollar tushishiga kafolat bermaydi.</p>
+      </div>
+      <div class="result-item topic-stats"><h3>Qaysi sinflardan ko‘p tushdi</h3><ul id="dek-grades"></ul></div>
+      <div class="result-item topic-stats"><h3>Qaysi mavzulardan ko‘p tushdi</h3><ul id="dek-topics"></ul></div>
+      <div class="result-item topic-stats dek-wide"><h3>Ehtimoliy tushish nuqtalari</h3><ul id="dek-points"></ul></div>
+    </div>
   </section>
 
   <!-- Milliy sertifikat test (variantlar oynasi) -->
@@ -548,6 +570,7 @@
   <script src="terms_test.js?v=1"></script>
   <script src="written_pdf.js?v=2"></script>
   <script src="math_variants.js?v=2"></script>
-  <script src="app.js?v=45"></script>
+  <script src="dek_variants.js?v=1"></script>
+  <script src="app.js?v=46"></script>
 </body>
 </html>

@@ -845,6 +845,36 @@ Object.entries(MATH_DATA.topic).forEach(([code, variants]) =>
 Object.entries(MATH_DATA.grade).forEach(([grade, variants]) =>
   Object.entries(variants).forEach(([n, rows]) => addMathVariant(`g${grade}_${n}`, "grade", `${grade}-sinf`, n, rows)));
 
+// Dekabr imtihonlari tahlili asosidagi ehtimoliy testlar: dek1 ... dek5 (savollar dek_variants.js faylida)
+const DEK_VARIANTS = {};
+Object.entries(DEK_DATA).forEach(([n, rows]) => {
+  const mode = `dek${n}`;
+  const test = { questions: [], closed: {}, matching: {}, open: {} };
+  EXPLANATIONS[mode] = {};
+  rows.forEach(([code, text, ...rest], i) => {
+    const id = i + 1;
+    const q = { id, topic: TOPIC_NAMES[code], text };
+    if (Array.isArray(rest[0])) {
+      const [options, right, note, image] = rest;
+      const isMatching = options.length === 6;
+      q.section = isMatching ? "matching" : "closed";
+      q.type = isMatching ? "matching" : "single";
+      q.options = options.map((opt, j) => `${"ABCDEF"[j]}) ${opt}`);
+      if (image) q.image = image;
+      test[q.section][id] = "ABCDEF"[right];
+      EXPLANATIONS[mode][id] = note;
+    } else {
+      const [labelA, labelB, a, b, note] = rest;
+      Object.assign(q, { section: "open", type: "open_pair", labelA, labelB });
+      test.open[id] = { a, b };
+      EXPLANATIONS[mode][id] = note;
+    }
+    test.questions.push(q);
+  });
+  DEK_VARIANTS[n] = test;
+  MODE_CONFIG[mode] = { label: `Dekabr: ehtimoliy test (${n}-variant)`, durationSec: 60 * 60, hasTimer: true, rawScale: true };
+});
+
 // Mavzulashtirilgan testlar: topicuz1, topicjahon1 ... (1-qism, topic_variants.js),
 // topicuzb1, topicjahonb1 ... (2-qism) va topicuzc1, topicjahonc1 ... (3-qism, topic_variants2.js)
 Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
@@ -881,8 +911,8 @@ function variantOf(mode) {
   if (writtenKey) return WRITTEN_GROUPS[writtenKey]?.variants[writtenN];
   const [, topicKey, topicN] = String(mode).match(/^topic([a-z]+)(\d+)$/) || [];
   if (topicKey) return TOPIC_CATEGORIES[topicKey]?.variants[topicN];
-  const [, kind, n] = String(mode).match(/^(cert|att|atama|math)(\w+)$/) || [];
-  return kind && { cert: CERT_VARIANTS, att: ATT_VARIANTS, atama: TERMS_TESTS, math: MATH_VARIANTS }[kind][n];
+  const [, kind, n] = String(mode).match(/^(cert|att|atama|math|dek)(\w+)$/) || [];
+  return kind && { cert: CERT_VARIANTS, att: ATT_VARIANTS, atama: TERMS_TESTS, math: MATH_VARIANTS, dek: DEK_VARIANTS }[kind][n];
 }
 
 // Shu fayldagi testlar: savollari va javob kalitlari
@@ -961,6 +991,11 @@ Object.entries(MATH_VARIANTS).forEach(([key, { questions }]) => {
   QUESTION_TOPICS[`math${key}`] = questions.map((q) => MATH_CODES[q.topic]).join("");
 });
 
+// Ehtimoliy testlar ham shu yerda qo'shiladi: yozma testlar tarkibi va eski natijalar o'zgarmasligi uchun
+Object.entries(DEK_DATA).forEach(([n, rows]) => {
+  QUESTION_TOPICS[`dek${n}`] = rows.map(([code]) => code).join("");
+});
+
 let currentMode = "dashboard";
 let selectedTopic = "ALL";
 let activeQuestions = BASE_QUESTIONS;
@@ -1028,6 +1063,7 @@ const resultsView = document.getElementById("results-view");
 const resultsList = document.getElementById("results-list");
 const raschVariantsView = document.getElementById("rasch-variants-view");
 const certVariantsView = document.getElementById("cert-variants-view");
+const dekView = document.getElementById("dek-view");
 const attVariantsView = document.getElementById("att-variants-view");
 const topicMenuView = document.getElementById("topic-menu-view");
 const topicPartsView = document.getElementById("topic-parts-view");
@@ -1729,6 +1765,9 @@ Object.entries(TOPIC_CATEGORIES).forEach(([key, cat]) => {
 Object.keys(TERMS_TESTS).forEach((n) => {
   RASCH_TITLES[`atama${n}`] = "Atamalar testi";
 });
+Object.keys(DEK_VARIANTS).forEach((n) => {
+  RASCH_TITLES[`dek${n}`] = `Dekabr ehtimoliy ${n}-variant`;
+});
 // Matematikadan faqat 55 bandli sertifikat variantlari o'qituvchiga yuboriladi
 Object.keys(MATH_DATA.cert).forEach((n) => {
   RASCH_TITLES[`math${n}`] = `Matematika ${n}-variant`;
@@ -2149,6 +2188,7 @@ function hideAllViews() {
   timerBox?.classList.add("hidden");
   raschVariantsView?.classList.add("hidden");
   certVariantsView?.classList.add("hidden");
+  dekView?.classList.add("hidden");
   attVariantsView?.classList.add("hidden");
   topicMenuView?.classList.add("hidden");
   topicPartsView?.classList.add("hidden");
@@ -2237,6 +2277,14 @@ function openSection(mode) {
     deactivateExamLock();
     renderVariantStatus(certVariantsView, (n) => `cert${n}`);
     certVariantsView?.classList.remove("hidden");
+    return;
+  }
+
+  if (mode === "dek-menu") {
+    stopTimer();
+    deactivateExamLock();
+    renderVariantStatus(dekView, (n) => `dek${n}`);
+    dekView?.classList.remove("hidden");
     return;
   }
 
@@ -2993,6 +3041,36 @@ writtenVariantsView?.addEventListener("click", (e) => {
   if (btn) openSection(`yozma${btn.dataset.variant}`);
   else if (e.target.closest(".back-written-btn")) openSection("written-menu");
 });
+
+// Dekabr tahlili: tugmalar va diagrammalar dek_variants.js dagi ma'lumotdan yasaladi
+if (dekView) {
+  const { total, grades, topics, points } = DEK_ANALYSIS;
+  const bars = (rows) => {
+    const max = Math.max(...rows.map((r) => r.count));
+    return rows
+      .map(({ name, count, extra }) => `
+        <li class="topic-stat">
+          <div class="topic-stat-head"><span>${name}</span><strong>${count} ta · ${Math.round((count / total) * 100)}%</strong></div>
+          <div class="topic-stat-row"><div class="topic-stat-track"><div class="share" style="width:${(count / max) * 100}%"></div></div></div>
+          ${extra ? `<span class="topic-stat-note">${extra}</span>` : ""}
+        </li>`)
+      .join("");
+  };
+  dekView.querySelector(".dashboard-grid").innerHTML = Object.keys(DEK_VARIANTS)
+    .map((n) => `<button type="button" class="menu-card variant-btn" data-variant="${n}"><span class="menu-title">${n}-variant</span><span class="variant-status"></span></button>`)
+    .join("");
+  dekView.querySelector("#dek-grades").innerHTML = bars(grades.map(([name, count]) => ({ name, count })));
+  dekView.querySelector("#dek-topics").innerHTML = bars(
+    topics.map(([code, count, shifts]) => ({ name: TOPIC_NAMES[code], count, extra: `5 ta smenadan ${shifts} tasida uchragan` }))
+  );
+  dekView.querySelector("#dek-points").innerHTML = points
+    .map(([title, text]) => `<li class="topic-stat"><strong>${title}</strong><div class="topic-stat-note">${text}</div></li>`)
+    .join("");
+  dekView.addEventListener("click", (e) => {
+    const btn = e.target.closest(".variant-btn");
+    if (btn) openSection(`dek${btn.dataset.variant}`);
+  });
+}
 
 certVariantsView?.addEventListener("click", (e) => {
   const btn = e.target.closest(".variant-btn");

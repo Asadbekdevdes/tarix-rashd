@@ -1041,6 +1041,27 @@ body.reading {
 .topic-stat-track .good { background: #16a34a; }
 .topic-stat-track .mid { background: #f59e0b; }
 .topic-stat-track .weak { background: #dc2626; }
+.topic-stat-track .share { background: var(--primary); }
+
+/* Dekabr tahlili: keng ekranda ikki ustun */
+.dek-analysis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.dek-analysis .topic-stats {
+  margin: 0;
+}
+
+.dek-analysis .topic-stat-head strong {
+  white-space: nowrap;
+}
+
+.dek-wide {
+  grid-column: 1 / -1;
+}
 
 .topic-stat-note {
   color: var(--muted);
